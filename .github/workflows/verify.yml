@@ -25,7 +25,7 @@ jobs:
     name: Build & test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Check nginx.conf in the same image and at the same place as in the web container. The upstream "sync" exists
       # only in the Compose network, but nginx -t has to resolve the name.
