@@ -52,7 +52,7 @@
 		"@tiptap/extension-highlight": "^3.22.1",
 		"@tiptap/pm": "^3.22.2",
 		"@tiptap/react": "^3.22.2",
-		"@tiptap/starter-kit": "^3.22.1",
+		"@tiptap/starter-kit": "^3.35.1",
 		"express": "^5.2.1",
 		"fractional-indexing": "^4.0.0",
 		"parse5": "^8.0.1",
