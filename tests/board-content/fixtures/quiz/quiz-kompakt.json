@@ -1,0 +1,17 @@
+{
+	"titel": "Mini-Quiz",
+	"fragen": [
+		{
+			"frage": "Welcher Trigger startet jeden Morgen?",
+			"antworten": ["Manual Trigger", "Schedule Trigger", "Webhook", "Email Trigger"],
+			"richtig": 1,
+			"begruendung": "Der Schedule Trigger startet zu festgelegten Zeiten."
+		},
+		{
+			"frage": "Welcher Baustein ist eine Action?",
+			"antworten": ["Montag 9:00", "Neue E-Mail", "Nachricht in Slack posten", "Externes System"],
+			"richtig": 2,
+			"begruendung": "Eine Action ist das Y in „Wenn X passiert, dann Y“."
+		}
+	]
+}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<title>Start here</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			.wrap {
+				display: flex;
+				flex: 1;
+				gap: 56px;
+			}
+			.left {
+				display: flex;
+				flex: none;
+				flex-direction: column;
+				gap: 16px;
+				width: 920px;
+			}
+			.prompt {
+				margin: 0;
+				padding: 24px 80px 24px 28px;
+				border: 2px solid var(--slide-card-border);
+				border-radius: var(--radius-lg);
+				background: var(--color-surface-muted);
+				font-family: var(--font-sans);
+				font-size: 27px;
+				line-height: 1.45;
+				white-space: pre-wrap;
+			}
+			.right {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				gap: 20px;
+				min-width: 0;
+			}
+			.does {
+				display: flex;
+				flex-direction: column;
+				gap: 18px;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+				font-size: 27px;
+				line-height: 1.3;
+			}
+			.does li {
+				display: flex;
+				align-items: center;
+				gap: 18px;
+			}
+			.does .demo-step {
+				width: 44px;
+				height: 44px;
+				font-size: 24px;
+			}
+			.planned {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			.planned li {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				padding-bottom: 12px;
+				border-bottom: 2px solid var(--color-border);
+				font-size: 24px;
+				line-height: 1.3;
+			}
+			.planned li:last-child {
+				padding-bottom: 0;
+				border-bottom: 0;
+			}
+			.spacer {
+				margin-top: 12px;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+		<header class="bw-slide__titlebar">
+			<div class="bw-slide__heading">
+				<span class="bw-slide__section">Build with your agent</span>
+				<h1 class="bw-slide__title">Start here</h1>
+			</div>
+			<span class="bw-slide__meta">17 / 17</span>
+		</header>
+		<main class="bw-slide__body">
+			<div class="wrap">
+				<div class="left">
+					<span class="demo-label">Give this to your agent</span>
+<pre class="prompt" data-miro="code" data-miro-titel="Prompt: build my course slides">I run workshops and want to build the slides for my course on the Boardwalk board in this project.
+
+My course is about: [describe it in two sentences].
+The first slides should show: [what the group sees first].
+
+Use the rules and the example slides in this project. Ask me before you invent any content. Before you finish a slide, look at a picture of it and fix what looks wrong. In the end, tell me what I still have to do so the slides appear on my board.</pre>
+					<p class="demo-caption">Replace the two parts in square brackets with your own words.</p>
+				</div>
+				<div class="right">
+					<span class="demo-label">What your agent does</span>
+					<ol class="does">
+						<li><span class="demo-step">1</span><span>Reads the rules and the slides of this demo</span></li>
+						<li><span class="demo-step">2</span><span>Builds your slides and checks a picture of each</span></li>
+						<li><span class="demo-step">3</span><span>Tells you what is left to put them on your board</span></li>
+					</ol>
+					<span class="demo-label spacer">Not there yet</span>
+					<ul class="planned">
+						<li>Slides on a running board, without a server update <span class="demo-tag">Planned</span></li>
+						<li>A connection for agents (API and MCP) <span class="demo-tag">Planned</span></li>
+						<li>An English interface <span class="demo-tag">Planned</span></li>
+					</ul>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>

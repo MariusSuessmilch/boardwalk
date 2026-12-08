@@ -1,0 +1,684 @@
+/* Etappe 5: Darstellung von Text, Zeichnung, Form, Pfeil, Bild, PDF, Embed, Datei-Karte, Video (Weltebene, Seiten-Einheiten).
+   Größen, die vom Board-Maßstab abhängen, setzen die Komponenten inline (PAGE_UNIT). */
+
+/* Radierer: Shapes, die beim Loslassen gelöscht werden */
+.board-shape[data-erasing] {
+	opacity: 0.3;
+}
+
+/* Text */
+.board-text {
+	text-align: left;
+}
+.board-text[data-auto] {
+	width: max-content;
+}
+.board-text .board-text-body {
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	outline: none;
+}
+.board-text[data-auto] .board-text-body {
+	overflow-wrap: normal;
+}
+/* Leerer Text: Platzhalter, nur Darstellung (auf hellen und dunklen Folien lesbar; Druckansicht blendet ihn aus) */
+.board-text-placeholder {
+	color: #9e9e9e;
+	white-space: nowrap;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.board-text[data-editing],
+.board-geo[data-editing],
+.board-arrow-label[data-editing] {
+	cursor: text;
+}
+
+/* Zeichnung: Treffer über die Geometrie, nicht über die (große) SVG-Fläche */
+.board-draw {
+	overflow: visible;
+	pointer-events: none;
+}
+
+/* Form */
+.board-geo-svg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	overflow: visible;
+}
+.board-geo-label {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	line-height: 1.3;
+	overflow-wrap: break-word;
+}
+.board-geo-text {
+	width: 100%;
+	outline: none;
+}
+
+/* Pfeil */
+.board-arrow {
+	pointer-events: none;
+}
+.board-arrow svg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	overflow: visible;
+}
+.board-arrow-label {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	min-width: 1em;
+	max-width: 20em;
+	padding: 0.15em 0.4em;
+	border-radius: 0.3em;
+	background: rgba(250, 250, 250, 0.92);
+	color: #212121;
+	line-height: 1.3;
+	text-align: center;
+	white-space: pre-wrap;
+	pointer-events: auto;
+}
+.board-arrow-text {
+	outline: none;
+}
+
+/* Bild: die Wurzel schneidet nicht ab, damit der Download-Knopf über der Oberkante stehen kann; ein inneres Feld schneidet das Bild ab */
+.board-image-clip {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	background: rgba(33, 33, 33, 0.04);
+}
+.board-image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: fill;
+	pointer-events: none;
+	-webkit-user-drag: none;
+}
+.board-media-error {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	color: #8a8a8a;
+	text-align: center;
+}
+
+/* Knopf „Herunterladen“ an Bildern: über der Oberkante rechts, nur bei Auswahl oder Hover (Größe setzt die Komponente) */
+.board-shape-download {
+	position: absolute;
+	right: 0;
+	bottom: 100%;
+	display: grid;
+	place-items: center;
+	margin-bottom: 12px;
+	padding: 0;
+	background: #212121;
+	color: #fff;
+	text-decoration: none;
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		opacity 0.15s,
+		background-color 0.15s;
+}
+.board-shape-download::after {
+	/* Brücke über den Abstand, damit der Hover beim Wechsel vom Bild zum Knopf nicht abreißt */
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 100%;
+	height: 12px;
+}
+.board-shape-download[data-innen] {
+	right: 12px;
+	bottom: auto;
+	top: 12px;
+	margin: 0;
+}
+.board-shape-download[data-innen]::after {
+	display: none;
+}
+.board-shape-download svg {
+	width: 60%;
+	height: 60%;
+}
+.board-shape-download:hover {
+	background: #3a3a3a;
+}
+.board-shape-download:focus-visible {
+	outline: 6px solid var(--board-pink, #db73a6);
+	outline-offset: 2px;
+	opacity: 1;
+}
+.board-image:hover .board-shape-download,
+.board-image[data-selected] .board-shape-download {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* Großes Bild über der Vorschau, bis es geladen ist */
+.board-image .board-image-full {
+	position: absolute;
+	inset: 0;
+}
+
+/* PDF */
+.board-pdf {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: #fff;
+	box-shadow: 0 0 0 2px rgba(33, 33, 33, 0.12);
+}
+.board-pdf-page {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #f5f5f5;
+}
+.board-pdf-page img {
+	display: block;
+	max-width: 100%;
+	max-height: 100%;
+	pointer-events: none;
+	-webkit-user-drag: none;
+}
+.board-pdf-bar {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	background: #212121;
+	color: #fafafa;
+}
+.board-pdf-title {
+	flex: 1;
+	opacity: 0.7;
+}
+.board-pdf-count {
+	min-width: 4.5em;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+.board-pdf-bar button {
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: none;
+	background: #87cdcb;
+	color: #212121;
+	font: inherit;
+	font-size: 1.4em;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+}
+.board-pdf-bar button:disabled {
+	background: #444;
+	color: #888;
+	cursor: default;
+}
+.board-pdf-download {
+	background: #87cdcb;
+	color: #212121;
+	font-weight: 500;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.board-pdf-title {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Embed: dunkler Rahmen mit Griffleiste, iframe dauerhaft bedienbar */
+.board-embed {
+	display: flex;
+	overflow: hidden;
+	background: #212121;
+	box-shadow: 0 0 0 2px rgba(33, 33, 33, 0.12);
+}
+.board-embed-bar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	display: flex;
+	align-items: center;
+	color: rgba(250, 250, 250, 0.8);
+	font-weight: 500;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.board-embed iframe {
+	display: block;
+	flex: 1;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	background: #000;
+}
+.board-embed-placeholder {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.15em;
+	background: #000;
+	color: rgba(250, 250, 250, 0.85);
+	line-height: 1;
+	overflow: hidden;
+}
+.board-embed-placeholder-label {
+	color: rgba(250, 250, 250, 0.6);
+	white-space: nowrap;
+}
+.board-embed .board-media-error {
+	color: #bbb;
+}
+
+/*
+ * Notizblock: oberstes Blatt wie eine Note, darunter zwei Blätter, die gerade nach unten herausschauen und je etwas
+ * schmaler werden (Box-Schatten mit negativer Ausdehnung, kein eigenes DOM, in Note-Einheiten mitskaliert). Die Blätter
+ * sind ein Stück dunkler als die Notizfarbe, keine Kanten. Oben ein feiner Verlauf als Leimkante.
+ */
+.board-note.board-note-pad {
+	--pad-sheet-1: color-mix(in srgb, var(--pad-fill) 94%, #212121);
+	--pad-sheet-2: color-mix(in srgb, var(--pad-fill) 88%, #212121);
+	background: linear-gradient(rgba(33, 33, 33, 0.06), rgba(33, 33, 33, 0) 16px), var(--pad-fill);
+	box-shadow:
+		0 1px 2px rgba(33, 33, 33, 0.1),
+		0 calc(var(--pad-offset) + 4px) 0 -4px var(--pad-sheet-1),
+		0 calc(2 * var(--pad-offset) + 8px) 0 -8px var(--pad-sheet-2),
+		0 calc(2 * var(--pad-offset) + 12px) 18px -8px rgba(33, 33, 33, 0.22);
+}
+/* Übersicht: nur Block und Blätter */
+.board-note.board-note-pad[data-small] {
+	background: var(--pad-fill);
+	box-shadow:
+		0 calc(var(--pad-offset) + 4px) 0 -4px var(--pad-sheet-1),
+		0 calc(2 * var(--pad-offset) + 8px) 0 -8px var(--pad-sheet-2);
+}
+/* Kennzeichnung oben rechts (klein, dezent), damit sie nicht wie die Autorzeile einer Note wirkt */
+.board-note-pad-label {
+	position: absolute;
+	top: 9px;
+	right: 10px;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	opacity: 0.42;
+	white-space: nowrap;
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.board-note-pad-label svg {
+	flex: none;
+}
+.board-note-pad-warning {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 100%;
+	margin-top: 6px;
+	padding: 4px 8px;
+	border-radius: var(--ui-radius-s, 6px);
+	background: var(--ui-danger, #c0392b);
+	color: #fff;
+	font-size: 13px;
+	line-height: 1.3;
+	text-align: left;
+}
+
+/* Platzhalter für eine Shape, deren Darstellung fehlschlägt (kaputte Daten) */
+.board-shape-error {
+	background: #fff;
+	border: 1px dashed var(--ui-danger, #c0392b);
+	color: var(--ui-danger, #c0392b);
+	white-space: nowrap;
+}
+
+/*
+ * Datei-Karte (Text, Code, Office): im Grundmaß 960 breit gezeichnet und per transform skaliert. Aussehen wie die
+ * Kopiertext-Karten (board.css, .board-doc): weiß, Rundung 20, feiner Rand, weicher Schatten, Board-Schrift; links das Kürzel der
+ * Art, rechts der dunkle Knopf. Farbe des Kürzel-Felds je Gruppe.
+ */
+.board-file-card {
+	position: absolute;
+	left: 0;
+	top: 0;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	transform-origin: 0 0;
+	border-radius: 20px;
+	background: #fff;
+	box-shadow:
+		0 0 0 2px rgba(33, 33, 33, 0.12),
+		0 8px 24px rgba(33, 33, 33, 0.08);
+	color: #212121;
+	font-family: var(--board-font);
+}
+.board-file-head {
+	flex: none;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	padding: 0 28px 0 32px;
+}
+.board-file-kuerzel {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 88px;
+	height: 88px;
+	border-radius: 20px;
+	background: #e1f2f1;
+	color: #0f6a67;
+	font-size: 26px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+.board-file-kuerzel[data-gruppe='office'] {
+	background: #f7e6ef;
+	color: #8f3a66;
+}
+.board-file-kuerzel[data-gruppe='video'] {
+	background: #e9e8f6;
+	color: #4a4590;
+}
+.board-file-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+.board-file-name {
+	display: flex;
+	min-width: 0;
+	font-size: 36px;
+	font-weight: 500;
+	line-height: 1.15;
+	white-space: pre;
+}
+.board-file-name-vorn {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.board-file-name-hinten {
+	flex: none;
+}
+.board-file-art {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 26px;
+	font-weight: 500;
+	color: #0f6a67;
+}
+.board-file-download {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	height: 104px;
+	padding: 0 36px;
+	border-radius: 52px;
+	background: #212121;
+	color: #fff;
+	font-size: 30px;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.15s;
+}
+.board-file-download:hover {
+	background: #3a3a3a;
+}
+.board-file-download:focus-visible {
+	outline: 6px solid var(--board-pink, #db73a6);
+	outline-offset: 2px;
+}
+.board-file-download svg {
+	flex: none;
+	width: 40px;
+	height: 40px;
+}
+.board-file-hinweis {
+	flex: none;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	padding: 0 32px;
+	border-top: 2px solid rgba(33, 33, 33, 0.08);
+	font-size: 24px;
+	color: #6b6b6b;
+}
+.board-file-vorschau {
+	flex: 1;
+	min-height: 0;
+	box-sizing: border-box;
+	margin: 0 32px 32px;
+	padding: 24px;
+	overflow: hidden;
+	border-radius: 12px;
+	background: #f5f5f5;
+}
+.board-file-code {
+	margin: 0;
+	font-family: ui-monospace, Menlo, Consolas, monospace;
+	font-size: 24px;
+	line-height: 34px;
+	white-space: pre;
+	color: #212121;
+}
+.board-file-leer {
+	font-size: 26px;
+	color: #8a8a8a;
+}
+.board-file-tabelle {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+	font-size: 24px;
+	line-height: 1.2;
+}
+.board-file-tabelle td {
+	overflow: hidden;
+	padding: 9px 12px;
+	border-bottom: 2px solid rgba(33, 33, 33, 0.08);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.board-file-tabelle tr[data-kopf] td {
+	font-weight: 700;
+	background: #e9e9e9;
+}
+
+/* Video: schwarze Fläche mit dunkler Leiste oben (Leiste und Link wie beim PDF-Betrachter) */
+.board-videoshape {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: #000;
+	box-shadow: 0 0 0 2px rgba(33, 33, 33, 0.12);
+}
+.board-videoshape-druck {
+	overflow: visible;
+	background: transparent;
+	box-shadow: none;
+}
+.board-videoshape-title {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 500;
+}
+.board-videoshape-art {
+	flex: none;
+	white-space: nowrap;
+	opacity: 0.7;
+}
+.board-videoshape-download {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 0.4em;
+}
+.board-videoshape-download svg {
+	width: 1.1em;
+	height: 1.1em;
+}
+.board-videoshape-stage {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #000;
+}
+.board-videoshape-start {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+}
+.board-videoshape-play {
+	display: grid;
+	place-items: center;
+	width: 5.5em;
+	height: 5.5em;
+	border-radius: 50%;
+	background: rgba(250, 250, 250, 0.92);
+	color: #212121;
+	transition: transform 0.15s;
+}
+.board-videoshape-start:hover .board-videoshape-play {
+	transform: scale(1.06);
+}
+.board-videoshape-start:focus-visible .board-videoshape-play {
+	outline: 6px solid var(--board-pink, #db73a6);
+	outline-offset: 4px;
+}
+.board-videoshape-play svg {
+	width: 55%;
+	height: 55%;
+	margin-left: 6%;
+}
+.board-videoshape-player {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	background: #000;
+}
+.board-videoshape-fehler {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	padding: 0.5em 0.8em;
+	background: rgba(192, 57, 43, 0.92);
+	color: #fff;
+	text-align: center;
+}
+
+/* Platzhalter eines laufenden Uploads (Weltebene): Kopf der Datei-Karte mit Balken statt Knopf, ohne Klicks */
+.board-upload {
+	position: absolute;
+	pointer-events: none;
+}
+.board-upload-card[data-fehler],
+.board-upload[data-zustand='fehler'] .board-upload-card {
+	box-shadow:
+		0 0 0 6px #c0392b,
+		0 8px 24px rgba(33, 33, 33, 0.08);
+}
+.board-file-kuerzel[data-fehler] {
+	background: #f8e1de;
+	color: #c0392b;
+	font-size: 56px;
+}
+.board-upload-balken {
+	display: block;
+	height: 14px;
+	overflow: hidden;
+	border-radius: 7px;
+	background: #e9e9e9;
+}
+.board-upload-fuellung {
+	display: block;
+	height: 100%;
+	border-radius: 7px;
+	background: var(--board-teal, #87cdcb);
+	transition: width 0.2s linear;
+}
+.board-upload-fuellung[data-unbestimmt] {
+	width: 30%;
+	animation: board-upload-lauf 1.2s ease-in-out infinite;
+}
+@keyframes board-upload-lauf {
+	0% {
+		transform: translateX(-100%);
+	}
+	100% {
+		transform: translateX(340%);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.board-upload-fuellung[data-unbestimmt] {
+		width: 100%;
+		animation: none;
+		opacity: 0.5;
+	}
+}
+.board-upload-text {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
+	font-size: 26px;
+	font-weight: 500;
+	line-height: 1.2;
+	color: #0f6a67;
+}
+.board-upload-text[data-fehler] {
+	color: #c0392b;
+}

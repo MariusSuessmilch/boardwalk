@@ -1,0 +1,266 @@
+/*
+ * Shared stylesheet of the sample slides, loaded after the theme.
+ *
+ * the files in theme/ are unchanged copies of content-quellen/demo/theme/. This file holds only what the
+ * slides need beyond the theme (try-it area, keyboard key, prompt box, table, a spoken sentence, small layout helpers), built
+ * from the theme's tokens. Atkinson Hyperlegible Mono is not available yet, so code uses the --font-mono fallback stack.
+ */
+
+body {
+	margin: 0;
+}
+.bw-slide strong {
+	font-weight: 700;
+}
+.bw-slide code {
+	font-family: var(--font-mono);
+	font-size: 0.86em;
+}
+
+/* ---------- Layout helpers ---------- */
+.sample-col {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-6);
+	min-width: 0;
+}
+.sample-row {
+	display: flex;
+	gap: var(--slide-gap);
+	min-width: 0;
+}
+.sample-fill {
+	flex: 1;
+	min-height: 0;
+}
+.sample-caption {
+	color: var(--color-text-muted);
+	font-size: var(--slide-text-caption);
+	line-height: 1.35;
+}
+.sample-label {
+	color: var(--module-accent-dark);
+	font-size: var(--slide-text-label);
+	font-weight: 700;
+	letter-spacing: var(--tracking-label);
+	line-height: 1.2;
+	text-transform: uppercase;
+}
+
+/* ---------- Try-it area: an empty, clearly framed place to work in ---------- */
+.sample-try {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-3);
+	min-width: 0;
+	padding: var(--space-6);
+	border: 3px dashed var(--color-border-strong);
+	border-radius: var(--slide-radius);
+	background: var(--slide-bg);
+	color: var(--color-text-muted);
+	text-align: center;
+}
+.sample-try__title {
+	color: var(--slide-text);
+	font-size: var(--slide-text-body);
+	font-weight: 700;
+	line-height: 1.2;
+}
+.sample-try__hint {
+	font-size: var(--slide-text-caption);
+	line-height: 1.35;
+}
+/* The note pad and other tools leave this corner free: the label sits at the top, the area stays empty. */
+.sample-try--top {
+	justify-content: flex-start;
+}
+
+/* ---------- Keyboard key ---------- */
+.sample-kbd {
+	display: inline-grid;
+	place-items: center;
+	min-width: 1.7em;
+	height: 1.55em;
+	padding: 0 0.4em;
+	border: 2px solid var(--color-border-strong);
+	border-bottom-width: 4px;
+	border-radius: var(--radius-sm);
+	background: var(--slide-bg);
+	color: var(--slide-text);
+	font-family: var(--font-mono);
+	font-size: 0.8em;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+	vertical-align: 0.08em;
+}
+
+/* ---------- Code block (copy button sits top right, keep 64 px free there) ---------- */
+.sample-code {
+	margin: 0;
+	padding: var(--space-6) 72px var(--space-6) var(--space-6);
+	border: 2px solid var(--slide-card-border);
+	border-radius: var(--radius-lg);
+	background: var(--color-surface-muted);
+	color: var(--slide-text);
+	font-family: var(--font-mono);
+	font-size: 21px;
+	line-height: 1.45;
+	white-space: pre;
+	overflow: hidden;
+	tab-size: 2;
+}
+.sample-code b {
+	color: var(--module-accent-dark);
+	font-weight: 700;
+}
+.sample-code i {
+	color: var(--color-text-muted);
+	font-style: normal;
+}
+
+/* ---------- Table ---------- */
+.sample-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: var(--slide-text-caption);
+	line-height: 1.3;
+}
+.sample-table th,
+.sample-table td {
+	padding: 14px 20px;
+	border-bottom: 2px solid var(--color-border);
+	text-align: left;
+	vertical-align: top;
+}
+.sample-table thead th {
+	color: var(--color-text-muted);
+	font-size: var(--slide-text-label);
+	font-weight: 700;
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+}
+.sample-table tbody th {
+	white-space: nowrap;
+}
+.sample-table tbody tr:last-child > * {
+	border-bottom: 0;
+}
+.sample-kbd svg {
+	width: 0.9em;
+	height: 0.9em;
+	stroke-width: 3;
+}
+
+/* ---------- Compact card: the theme card with less padding, for slides with several cards ---------- */
+.sample-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	min-width: 0;
+	padding: 28px 32px;
+	border: 2px solid var(--slide-card-border);
+	border-radius: var(--slide-radius);
+	background: var(--slide-card-bg);
+	font-size: var(--slide-text-caption);
+	line-height: 1.4;
+}
+.sample-card__title {
+	font-size: var(--slide-text-body);
+	font-weight: 700;
+	line-height: 1.2;
+}
+.sample-card .sample-card__where {
+	margin-top: auto;
+	color: var(--color-text-muted);
+}
+.sample-card--accent {
+	border-color: var(--module-accent);
+	background: var(--module-accent-soft);
+}
+
+/* ---------- Step number (the theme's list key, smaller) ---------- */
+.sample-step {
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	flex: none;
+	border-radius: var(--radius-lg);
+	background: var(--module-accent-dark);
+	color: var(--slide-on-accent);
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+/* ---------- Tag: a word in a pill, for states such as "Planned" (never colour alone) ---------- */
+.sample-tag {
+	display: inline-flex;
+	align-items: center;
+	height: 34px;
+	padding: 0 14px;
+	border: 2px solid var(--color-warning);
+	border-radius: var(--radius-full);
+	background: var(--color-warning-subtle);
+	color: var(--color-warning);
+	font-size: 20px;
+	font-weight: 700;
+	letter-spacing: var(--tracking-label);
+	line-height: 1;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+/* ---------- Plain list with a marker in the accent colour ---------- */
+.sample-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.sample-list li {
+	position: relative;
+	padding-left: 28px;
+}
+.sample-list li::before {
+	content: '';
+	position: absolute;
+	top: 0.55em;
+	left: 4px;
+	width: 10px;
+	height: 10px;
+	border-radius: var(--radius-full);
+	background: var(--module-accent-dark);
+}
+
+/* ---------- Something a person says to their agent: a quote with a bar, in the accent colour ---------- */
+.sample-say {
+	position: relative;
+	margin: 0;
+	padding: 4px 0 4px 24px;
+	color: var(--slide-text);
+	font-size: var(--slide-text-body);
+	font-style: italic;
+	line-height: 1.35;
+}
+.sample-say::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 6px;
+	border-radius: var(--radius-full);
+	background: var(--module-accent);
+}
+
+:root {
+	--slide-width: 1920px;
+	--slide-height: 1080px;
+}

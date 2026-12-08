@@ -1,0 +1,66 @@
+{
+	"board": "uXjVH5lK5XY=",
+	"abgeglichen_am": "2026-10-11",
+	"frames": [
+		{
+			"frame": "300",
+			"titel": "Cowork",
+			"x": 500,
+			"y": 9000,
+			"breite": 3200,
+			"höhe": 2400,
+			"gruppe": "cowork",
+			"folie": "cowork/01-intro"
+		},
+		{
+			"frame": "200",
+			"titel": "Tag 2",
+			"x": 100,
+			"y": 5000,
+			"breite": 20534,
+			"höhe": 5200,
+			"gruppe": "tag02",
+			"folie": "tag02/01-titel"
+		},
+		{
+			"frame": "900",
+			"titel": "Zweitage",
+			"x": 0,
+			"y": 0,
+			"breite": 3200,
+			"höhe": 2400,
+			"gruppe": "zweitage-tag1",
+			"folie": "zweitage/tag1/01"
+		},
+		{
+			"frame": "101",
+			"titel": "Check-In",
+			"x": 3600,
+			"y": 1000,
+			"breite": 3200,
+			"höhe": 2400,
+			"gruppe": "tag01",
+			"folie": "tag01/05-checkin"
+		},
+		{
+			"frame": "100",
+			"titel": "Titel",
+			"x": 200,
+			"y": 1000,
+			"breite": 3200,
+			"höhe": 2401,
+			"gruppe": "tag01",
+			"folie": "tag01/01-titel"
+		},
+		{
+			"frame": "800",
+			"titel": "Sonstiges",
+			"x": 0,
+			"y": 0,
+			"breite": 3200,
+			"höhe": 2400,
+			"gruppe": "sonstige",
+			"folie": "weitere/x"
+		}
+	]
+}

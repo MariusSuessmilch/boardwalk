@@ -1,0 +1,389 @@
+/* Werkzeug-Oberfläche über dem Board: Kontext-Leiste an der Auswahl, Stil-Flyout am Werkzeug, Text-Toolbar,
+   Emoji, Hinweise. Die Ebene lässt Zeiger durch; nur die Bedienelemente fangen sie. */
+.board-tools-layer {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+	font-family: var(--board-font);
+	color: var(--board-dark, #212121);
+}
+.board-tools-layer > * {
+	pointer-events: auto;
+}
+.board-tools-layer button {
+	font: inherit;
+	color: inherit;
+}
+
+/* Farbfeld (Palette, Chip, Toolbar) */
+.board-swatch {
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: 1px solid rgba(33, 33, 33, 0.18);
+	border-radius: 50%;
+	cursor: pointer;
+}
+.board-swatch[aria-pressed='true'] {
+	box-shadow:
+		0 0 0 2px #fff,
+		0 0 0 4px var(--ui-selected-fg, #0f6a67);
+}
+
+/* Kontext-Leiste über der Auswahl (schwebend, folgt der Kamera) */
+.board-context-bar,
+.board-text-toolbar {
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 4px;
+	border-radius: var(--ui-radius, 8px);
+	background: #fff;
+	box-shadow:
+		0 1px 2px rgba(0, 0, 0, 0.08),
+		0 4px 14px rgba(0, 0, 0, 0.12);
+	white-space: nowrap;
+	will-change: transform;
+}
+
+/* Stil: Chips mit Palette (kompakt) bzw. alle Optionen (inline im Flyout) */
+.board-style {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+.board-style-inline {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 10px;
+	width: 148px;
+}
+.board-style-item {
+	position: relative;
+	display: inline-flex;
+}
+.board-style-chip .board-swatch {
+	width: 20px;
+	height: 20px;
+	pointer-events: none;
+}
+.board-style-size {
+	font-size: 13px;
+	font-weight: 700;
+}
+.board-style-popover {
+	top: calc(100% + 8px);
+	left: 50%;
+	transform: translateX(-50%);
+}
+.board-style-colors {
+	display: grid;
+	grid-template-columns: repeat(4, 22px);
+	gap: 8px;
+	justify-content: space-between;
+}
+.board-style-inline .board-style-colors {
+	grid-template-columns: repeat(4, 22px);
+	row-gap: 10px;
+}
+.board-style-row {
+	display: flex;
+	gap: 4px;
+}
+.board-style-row button {
+	flex: 1;
+	display: grid;
+	place-items: center;
+	min-width: 32px;
+	height: 30px;
+	padding: 0;
+	border: none;
+	border-radius: var(--ui-radius-s, 6px);
+	background: #f2f2f2;
+	/* Knöpfe erben die Schrift sonst nicht (im Flyout am Werkzeug stand S/M/L/XL in der Systemschrift) */
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+}
+.board-style-row button:hover {
+	background: var(--ui-hover, #e9e9e9);
+}
+.board-style-row button[aria-pressed='true'],
+.board-style-row button[aria-pressed='true']:hover {
+	background: var(--ui-selected-bg, #bfe4e2);
+	color: var(--ui-selected-fg, #0f6a67);
+}
+
+/* Text-Toolbar */
+.board-text-toolbar > button,
+.board-text-tool > button:not(.board-swatch) {
+	display: inline-grid;
+	place-items: center;
+	min-width: 32px;
+	height: 32px;
+	padding: 0 6px;
+	border: none;
+	border-radius: var(--ui-radius-s, 6px);
+	background: transparent;
+	font-size: 14px;
+	cursor: pointer;
+}
+.board-text-toolbar > button:hover,
+.board-text-tool > button:not(.board-swatch):hover {
+	background: var(--ui-hover, #e9e9e9);
+}
+.board-text-toolbar button[aria-pressed='true']:not(.board-swatch),
+.board-text-tool > button[aria-expanded='true']:not(.board-swatch) {
+	background: var(--ui-selected-bg, #bfe4e2);
+	color: var(--ui-selected-fg, #0f6a67);
+}
+.board-text-toolbar .board-swatch {
+	width: 20px;
+	height: 20px;
+	margin: 0 6px;
+}
+.board-text-tool {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+.board-text-size {
+	font-size: 12px !important;
+	font-weight: 700;
+}
+.board-text-sep {
+	width: 1px;
+	height: 20px;
+	margin: 0 4px;
+	background: rgba(33, 33, 33, 0.12);
+}
+.board-text-popover {
+	position: absolute;
+	top: calc(100% + 10px);
+	left: -8px;
+	display: grid;
+	grid-template-columns: repeat(4, 28px);
+	gap: 6px;
+	padding: 8px;
+	border-radius: var(--ui-radius, 8px);
+	background: #fff;
+	box-shadow:
+		0 2px 6px rgba(0, 0, 0, 0.1),
+		0 12px 36px rgba(0, 0, 0, 0.18);
+	z-index: 1;
+}
+.board-text-popover .board-swatch {
+	justify-self: center;
+}
+.board-text-popover button[data-size] {
+	height: 28px;
+	padding: 0;
+	border: 1px solid rgba(33, 33, 33, 0.15);
+	border-radius: var(--ui-radius-s, 6px);
+	background: #fff;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+}
+.board-text-popover button[data-size][aria-pressed='true'] {
+	border-color: transparent;
+	background: var(--ui-selected-bg, #bfe4e2);
+	color: var(--ui-selected-fg, #0f6a67);
+}
+.board-popover-clear {
+	grid-column: 1 / -1;
+	height: 24px;
+	border: 1px solid rgba(33, 33, 33, 0.15);
+	border-radius: var(--ui-radius-s, 6px);
+	background: #fff;
+	font-size: 12px !important;
+	cursor: pointer;
+}
+
+/*
+ * Emoji: Knopf in der Werkzeugleiste, Panel rechts daneben (nach oben ausgerichtet). Doppelte Klasse, weil chrome.css
+ * (`.ui-panel`: Zentrieren, Innenabstand) nach tools.css lädt.
+ */
+.board-emoji-panel.ui-panel {
+	bottom: 0;
+	left: calc(100% + 10px);
+	z-index: 2;
+	flex-direction: column;
+	align-items: stretch;
+	width: 320px;
+	max-height: min(420px, calc(100vh - 32px));
+	padding: 0;
+	overflow: hidden;
+}
+.board-emoji-panel header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 6px 6px 6px 14px;
+	border-bottom: 1px solid rgba(33, 33, 33, 0.1);
+	font-size: 14px;
+	font-weight: 700;
+}
+.board-emoji-panel header .ui-btn {
+	width: 30px;
+	height: 30px;
+}
+.board-emoji-panel p {
+	margin: 0;
+	padding: 8px 14px;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+	font-size: 11px;
+	line-height: 1.35;
+	color: #666;
+}
+.board-emoji-groups {
+	padding: 8px 12px 12px;
+	overflow-y: auto;
+}
+.board-emoji-label {
+	margin: 4px 2px;
+	font-size: 11px;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+	color: #888;
+}
+.board-emoji-row {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 4px;
+	margin-bottom: 6px;
+}
+.board-emoji-row button {
+	padding: 4px;
+	border: 1px solid transparent;
+	border-radius: var(--ui-radius-s, 6px);
+	background: transparent;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+.board-emoji-row button:hover {
+	background: var(--ui-hover, #e9e9e9);
+}
+
+/* Emoji-Platzier-Modus: Vorschau am Zeiger. Position und Zoom setzt EmojiPreview per Transform; Größe wie das
+   gesetzte Emoji (Schrift xl, eine Zeile, mindestens eine Schriftgröße breit). Fängt keine Zeiger. */
+.board-tools-layer > .board-emoji-preview {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: max-content;
+	transform-origin: 0 0;
+	opacity: 0.55;
+	white-space: nowrap;
+	pointer-events: none;
+	visibility: hidden;
+	will-change: transform;
+}
+
+/* Hinweis (z. B. Datei nicht erlaubt) unten mittig über der Folien-Navigation; auch lange Meldungen mit der Liste der
+   erlaubten Arten bleiben lesbar (mehrzeilig, Rundung statt Pille) */
+.board-notice {
+	position: absolute;
+	bottom: 76px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: max-content;
+	max-width: min(560px, calc(100% - 32px));
+	padding: 10px 18px;
+	border-radius: 16px;
+	background: var(--board-dark, #212121);
+	color: #fff;
+	font-size: 14px;
+	line-height: 1.45;
+	text-align: center;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Ablege-Rahmen: gestrichelt um den Ausschnitt, solange eine Datei darüber gezogen wird; fängt keine Zeiger ab */
+.board-tools-layer > .board-ablage {
+	position: absolute;
+	inset: 12px;
+	display: grid;
+	place-items: center;
+	border: 3px dashed var(--board-teal, #87cdcb);
+	border-radius: 16px;
+	background: rgba(135, 205, 203, 0.08);
+	pointer-events: none;
+}
+.board-ablage-pille {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 26px;
+	border-radius: 999px;
+	background: var(--board-dark, #212121);
+	color: #fff;
+	font-size: 20px;
+	font-weight: 600;
+	box-shadow: 0 8px 28px rgba(33, 33, 33, 0.22);
+}
+.board-ablage-pille svg {
+	width: 24px;
+	height: 24px;
+}
+
+/* Touch: Knöpfe mindestens 44 × 44 px. Farbfelder bleiben Kreise (32 px), ihre Trefferfläche wächst per ::after auf
+   44 × 44; das Raster der Paletten hat dafür 44 px Abstand von Mitte zu Mitte. */
+@media (pointer: coarse) {
+	.board-swatch {
+		position: relative;
+		width: 32px;
+		height: 32px;
+	}
+	.board-swatch::after {
+		content: '';
+		position: absolute;
+		inset: -7px;
+		border-radius: 50%;
+	}
+	.board-style-colors {
+		grid-template-columns: repeat(4, 32px);
+		gap: 12px;
+	}
+	.board-style-inline {
+		width: 188px;
+	}
+	.board-style-inline .board-style-colors {
+		grid-template-columns: repeat(4, 32px);
+		row-gap: 12px;
+	}
+	.board-style-row button {
+		min-width: 44px;
+		height: 44px;
+	}
+	.board-text-toolbar > button,
+	.board-text-tool > button:not(.board-swatch) {
+		min-width: 44px;
+		height: 44px;
+	}
+	.board-text-toolbar .board-swatch {
+		width: 32px;
+		height: 32px;
+	}
+	.board-text-popover {
+		grid-template-columns: repeat(4, 44px);
+		gap: 4px;
+	}
+	.board-text-popover button[data-size],
+	.board-popover-clear {
+		height: 44px;
+	}
+	.board-emoji-panel header .ui-btn {
+		width: 44px;
+		height: 44px;
+	}
+	.board-emoji-row button {
+		min-height: 44px;
+	}
+}

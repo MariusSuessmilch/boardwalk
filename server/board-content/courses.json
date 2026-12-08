@@ -1,0 +1,11 @@
+{
+	"version": 1,
+	"courses": [
+		{
+			"id": "demo",
+			"name": "Boardwalk demo",
+			"order": 6,
+			"guide": "public"
+		}
+	]
+}

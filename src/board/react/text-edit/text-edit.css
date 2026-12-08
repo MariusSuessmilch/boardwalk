@@ -1,0 +1,118 @@
+/* Schalter „Folientext bearbeiten“ oben rechts und die Liste der geänderten Texte darunter */
+.te-wrap {
+	position: relative;
+	display: inline-flex;
+}
+.board-topright .te-toggle[aria-pressed='true'],
+.board-topright .te-toggle[aria-pressed='true']:hover {
+	background: var(--ui-selected-bg);
+	color: var(--ui-selected-fg);
+}
+.te-pop {
+	position: absolute;
+	top: calc(100% + 12px);
+	right: 0;
+	z-index: 5;
+	box-sizing: border-box;
+	width: min(360px, calc(100vw - 2 * var(--ui-gap)));
+	max-height: min(60vh, 520px);
+	overflow-y: auto;
+	padding: 12px 14px 14px;
+	border-radius: var(--ui-radius);
+	background: var(--ui-panel);
+	color: var(--ui-text);
+	box-shadow: var(--ui-shadow-high);
+	font-family: var(--board-font);
+	font-size: 14px;
+	line-height: 1.35;
+	text-align: left;
+}
+.te-pop p {
+	margin: 0;
+}
+.te-hint {
+	color: var(--ui-muted);
+	font-size: 13px;
+}
+.te-head {
+	margin: 12px 0 6px;
+	font: 500 13px/1.2 var(--board-font);
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: var(--ui-accent-text);
+}
+.te-none {
+	color: var(--ui-muted);
+}
+.te-list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.te-item {
+	display: grid;
+	gap: 4px;
+	padding: 8px 10px 10px;
+	border: 1px solid var(--ui-line);
+	border-radius: var(--ui-radius-s);
+}
+.te-orig,
+.te-new {
+	overflow-wrap: anywhere;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 4;
+	overflow: hidden;
+}
+.te-orig {
+	color: var(--ui-muted);
+	text-decoration: line-through;
+}
+.te-tag {
+	display: inline-block;
+	min-width: 56px;
+	margin-right: 6px;
+	color: var(--ui-muted);
+	font-size: 12px;
+	text-decoration: none;
+}
+.te-action {
+	justify-self: start;
+	min-height: 32px;
+	padding: 0 10px;
+	border: 1px solid var(--ui-line);
+	border-radius: var(--ui-radius-s);
+	background: transparent;
+	color: var(--ui-accent-text);
+	font: 500 13px var(--board-font);
+	cursor: pointer;
+}
+.te-action:hover {
+	background: var(--ui-hover);
+}
+.te-action:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 2px;
+}
+@media (pointer: coarse) {
+	.te-action {
+		min-height: 44px;
+		padding: 0 14px;
+	}
+}
+
+/* Liste im Einstellungs-Dialog: kein Popover */
+.te-pop.te-inline {
+	position: static;
+	width: auto;
+	max-height: none;
+	margin-top: 12px;
+	padding: 0;
+	box-shadow: none;
+	overflow: visible;
+}
+.te-inline .te-head:first-child {
+	margin-top: 0;
+}

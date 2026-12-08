@@ -1,0 +1,11 @@
+{
+	"name": "boardwalk",
+	"image": "mcr.microsoft.com/devcontainers/typescript-node:1-22",
+	"forwardPorts": [3002, 5173, 3001],
+	"postCreateCommand": "npm install",
+	"customizations": {
+		"vscode": {
+			"extensions": ["esbenp.prettier-vscode", "dbaeumer.vscode-eslint"]
+		}
+	}
+}

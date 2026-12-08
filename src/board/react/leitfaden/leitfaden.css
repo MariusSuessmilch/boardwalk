@@ -1,0 +1,283 @@
+/*
+ * Trainer-Leitfaden: Seitenpanel rechts im Board (zwischen Panel oben rechts und Zoom-Leiste, deckt beide nicht ab) und
+ * dasselbe als eigenes Fenster (/leitfaden). Eigene Tokens mit Rückfall auf die Werte aus chrome.css, weil das
+ * Fenster ohne Board-CSS lädt.
+ */
+.lf-panel {
+	--lf-gap: var(--ui-gap, 16px);
+	--lf-text: #212121;
+	--lf-muted: #6f6f6f;
+	--lf-line: rgba(33, 33, 33, 0.1);
+	--lf-hover: var(--ui-hover, #e9e9e9);
+	/* Akzent für Überzeile und Listenmarker: dunkles Teal (Pink heißt im Board nur „live“) */
+	--lf-akzent: var(--ui-accent-text, #0f6a67);
+	--lf-teal-dark: #0f6a67;
+	--lf-focus: var(--ui-focus, #212121);
+	/* oben: Panel oben rechts (44, Touch 52) + Abstand; unten: Zoom-Leiste (44) + Abstand */
+	position: absolute;
+	top: calc(var(--lf-gap) + 44px + 8px);
+	right: var(--lf-gap);
+	bottom: calc(var(--lf-gap) + 44px + 8px);
+	width: min(360px, calc(100% - 2 * var(--lf-gap)));
+	display: flex;
+	flex-direction: column;
+	border-radius: var(--ui-radius, 8px);
+	background: #fff;
+	box-shadow: var(--ui-shadow, 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.12));
+	color: var(--lf-text);
+	font-family: var(--board-font);
+	overflow: hidden;
+}
+.lf-panel[data-eingeklappt] {
+	bottom: auto;
+}
+/* Bühne (Präsentieren): Das Panel im Board blendet mit der übrigen Oberfläche aus und kommt danach wieder */
+aside.lf-panel {
+	transition: opacity var(--ui-fade-in, 220ms) var(--ui-ease-out, ease-out);
+}
+aside.lf-panel[data-verborgen] {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		opacity var(--ui-fade-out, 180ms) var(--ui-ease-out, ease-out),
+		visibility 0s linear var(--ui-fade-out, 180ms);
+}
+@media (prefers-reduced-motion: reduce) {
+	aside.lf-panel,
+	aside.lf-panel[data-verborgen] {
+		transition: none;
+	}
+}
+
+/* Kopf: Ort (Tag, Folie), Titel, Knöpfe; darunter Format und Angaben (Dauer, Übung ab 14:00 …) */
+.lf-kopf {
+	display: flex;
+	flex: none;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 12px 8px 4px 16px;
+}
+.lf-panel[data-eingeklappt] .lf-kopf {
+	padding-bottom: 10px;
+}
+.lf-titel {
+	flex: 1;
+	min-width: 0;
+	padding-top: 2px;
+}
+.lf-ort {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--lf-akzent);
+}
+.lf-titel h2 {
+	margin: 3px 0 0;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+.lf-aktionen {
+	display: flex;
+	flex: none;
+	gap: 2px;
+}
+.lf-aktionen button {
+	display: inline-grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: var(--ui-radius-s, 6px);
+	background: transparent;
+	color: var(--lf-text);
+	cursor: pointer;
+}
+.lf-aktionen button:hover {
+	background: var(--lf-hover);
+}
+.lf-aktionen button:focus-visible,
+.lf-nochmal:focus-visible {
+	outline: 2px solid var(--lf-focus);
+	outline-offset: -2px;
+}
+/* Aufgeklappt zeigt der Pfeil nach oben (einklappen), eingeklappt nach unten (aufklappen) */
+.lf-einklappen[aria-expanded='true'] svg {
+	transform: rotate(180deg);
+}
+.lf-meta {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 4px 16px 12px;
+	border-bottom: 1px solid var(--lf-line);
+}
+.lf-meta > span {
+	padding: 2px 9px;
+	border-radius: 999px;
+	background: #f2f2f2;
+	font-size: 12px;
+	line-height: 18px;
+	color: #4a4a4a;
+}
+.lf-meta .lf-zeit {
+	background: #dff2f1;
+	color: var(--lf-teal-dark);
+}
+.lf-meta b {
+	font-weight: 700;
+}
+/* „· Vorschlag“ an Zeitangaben: Der Trainer darf es anders legen */
+.lf-vorschlag {
+	opacity: 0.75;
+}
+
+/* Text: Abschnitte als kleine Überschriften, Listen mit CI-Markern */
+.lf-text {
+	flex: 1;
+	min-height: 0;
+	padding: 2px 16px 16px;
+	overflow: auto;
+	font-size: 14px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.lf-text h2,
+.lf-text h3,
+.lf-text h4,
+.lf-text h5,
+.lf-text h6 {
+	margin: 16px 0 4px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--lf-muted);
+}
+.lf-text p {
+	margin: 4px 0 8px;
+}
+.lf-text ul,
+.lf-text ol {
+	margin: 4px 0 8px;
+	padding-left: 1.35em;
+}
+.lf-text li {
+	margin: 4px 0;
+	padding-left: 2px;
+}
+.lf-text li::marker {
+	color: var(--lf-akzent);
+	font-weight: 700;
+}
+.lf-text strong {
+	font-weight: 700;
+}
+.lf-text code {
+	padding: 1px 4px;
+	border-radius: 4px;
+	background: #f2f2f2;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.86em;
+}
+.lf-text a {
+	color: #2a7f7c;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+/* „Vorschlag“, „bitte prüfen“ aus dem Handbuch */
+.lf-marke {
+	display: inline-block;
+	padding: 0 7px;
+	border-radius: 999px;
+	background: #f2f2f2;
+	color: #4a4a4a;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 18px;
+	vertical-align: 1px;
+	white-space: nowrap;
+}
+/* „→ Folie N“ hinter der Überleitung */
+.lf-leise {
+	color: var(--lf-muted);
+	white-space: nowrap;
+}
+.lf-hinweis {
+	margin: 0;
+	padding: 12px 16px 16px;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--lf-muted);
+}
+.lf-fuer-alle {
+	flex: none;
+	margin: 0;
+	padding: 8px 16px;
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--lf-teal-dark);
+	background: rgba(135, 205, 203, 0.18);
+	border-bottom: 1px solid var(--lf-line);
+}
+.lf-nochmal {
+	display: block;
+	margin-top: 10px;
+	height: 32px;
+	padding: 0 14px;
+	border: none;
+	border-radius: 999px;
+	background: #87cdcb;
+	color: var(--lf-text);
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+/* Schmale Fenster (Notebook 1280 × 800): etwas schmaler */
+@media (max-width: 1320px) {
+	.lf-panel {
+		width: min(330px, calc(100% - 2 * var(--lf-gap)));
+	}
+}
+
+@media (pointer: coarse) {
+	.lf-panel {
+		top: calc(var(--lf-gap) + 52px + 8px);
+	}
+}
+
+/* Eigenes Fenster (/leitfaden): ganze Fläche, größere Schrift fürs Lesen auf Abstand */
+.lf-fenster {
+	position: absolute;
+	inset: 0;
+	background: #fafafa;
+}
+.lf-fenster .lf-panel {
+	inset: 0;
+	width: auto;
+	border-radius: 0;
+	box-shadow: none;
+	background: #fafafa;
+}
+.lf-fenster .lf-kopf,
+.lf-fenster .lf-meta,
+.lf-fenster .lf-text,
+.lf-fenster .lf-hinweis {
+	padding-left: max(20px, calc((100% - 720px) / 2));
+	padding-right: max(20px, calc((100% - 720px) / 2));
+}
+.lf-fenster .lf-titel h2 {
+	font-size: 22px;
+}
+.lf-fenster .lf-text {
+	font-size: 16px;
+}

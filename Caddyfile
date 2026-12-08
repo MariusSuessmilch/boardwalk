@@ -1,0 +1,27 @@
+# HTTPS vor dem Board: Caddy holt und erneuert das Zertifikat selbst und reicht alles an nginx (web) weiter.
+# Die Adresse kommt aus BOARD_DOMAIN (docker-compose.yml).
+{
+	# Fehlerzeilen (z. B. web nicht erreichbar) enthielten sonst die URI samt Einladungstoken (?token=) oder
+	# Gruppenlink (/g/<token>), auch im Referer einer Folgeanfrage. Cookie- und Authorization-Header schwärzt Caddy
+	# von sich aus.
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>uri replace "(entfernt)"
+				request>headers>Referer delete
+			}
+		}
+	}
+}
+
+{$BOARD_DOMAIN} {
+	# Browser bleiben ein Jahr lang bei HTTPS, auch wenn jemand http:// eintippt oder einem alten Link folgt
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:80
+}
+
+# Alles über http, auch über die IP-Adresse, geht auf https. Vorläufig (302), solange die Adresse nicht endgültig ist.
+:80 {
+	redir https://{$BOARD_DOMAIN}{uri} 302
+}

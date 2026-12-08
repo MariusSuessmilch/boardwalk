@@ -1,0 +1,5 @@
+{
+	"entry": ["src/main.tsx", "server/sync.ts", "server/cli.ts"],
+	"project": ["src/**/*.{ts,tsx}", "server/**/*.ts"],
+	"ignoreDependencies": ["tslib"]
+}

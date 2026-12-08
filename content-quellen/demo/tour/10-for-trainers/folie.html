@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<title>For trainers</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			.grid {
+				display: grid;
+				flex: 1;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				grid-template-rows: repeat(2, minmax(0, 1fr));
+				gap: 24px 32px;
+				min-width: 0;
+			}
+			.grid .demo-card {
+				padding: 24px 28px;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+		<header class="bw-slide__titlebar">
+			<div class="bw-slide__heading">
+				<span class="bw-slide__section">Tour</span>
+				<h1 class="bw-slide__title">What trainers get on top</h1>
+			</div>
+			<span class="bw-slide__meta">10 / 17</span>
+		</header>
+		<main class="bw-slide__body">
+			<div class="grid">
+				<div class="demo-card">
+					<h2 class="demo-card__title">Hide slides</h2>
+					<p>Keep the next exercise covered until it is time. Participants cannot open a hidden slide.</p>
+					<p class="demo-card__where">Eye icon at the top right</p>
+				</div>
+				<div class="demo-card">
+					<h2 class="demo-card__title">Shared timer</h2>
+					<p>Set a time box. Everyone sees the time running down.</p>
+					<p class="demo-card__where">Clock at the top right</p>
+				</div>
+				<div class="demo-card">
+					<h2 class="demo-card__title">Follow a person</h2>
+					<p>Your view moves with theirs. Presenting to the whole group is built but switched off.</p>
+					<p class="demo-card__where">People list, „Folgen“ (follow)</p>
+				</div>
+				<div class="demo-card">
+					<h2 class="demo-card__title">Laser pointer</h2>
+					<p>Point at something. The trace fades after a moment.</p>
+					<p class="demo-card__where">Toolbar, <kbd class="demo-kbd">K</kbd></p>
+				</div>
+				<div class="demo-card demo-card--accent">
+					<h2 class="demo-card__title">Trainer guide</h2>
+					<p>Notes on each slide, next to it. Normally only trainers and freelancers see them. On this demo everyone can: open the guide now.</p>
+					<p class="demo-card__where">„Leitfaden“, last button at the top right</p>
+				</div>
+				<div class="demo-card">
+					<h2 class="demo-card__title">Print view</h2>
+					<p>One row of slides with everything on them, ready to print as PDF. No button yet.</p>
+					<p class="demo-card__where"><code>/neu/druck/&lt;room&gt;/&lt;row&gt;</code></p>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>

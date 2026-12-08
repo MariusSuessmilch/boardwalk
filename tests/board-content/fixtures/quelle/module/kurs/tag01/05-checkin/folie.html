@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Check-In
+  zum Modul</title>
+<meta name="folie-mass" content="1200x900">
+<meta name="miro-quelle" content=" https://docs.n8n.io/a/ " data-label="n8n Docs ·   A">
+<meta name="miro-quelle" content="https://example.com/b" data-lage="unter">
+<meta name="miro-kopiertext" content="beispiel-prompt.txt" data-titel="Prompt: Beispiel">
+<meta name="miro-kopiertext" content="ohne-titel.txt" data-art="doc">
+<link rel="stylesheet" href="../../folien-basis.css">
+<style>
+  body { display: flex; flex-direction: column; }
+  .body { color: red; }
+  .logo { background-image: url("../../bilder/mit%20leer/bild%201.png"); }
+</style></head>
+<body>
+  <div class="module-stripe">KURS MODUL</div>
+  <img class="logo" src="../../../../design/logos/n8n_logo.svg" alt="n8n">
+  <svg viewBox="0 0 10 10"><defs><marker id="arrow"><path d="M0 0L1 1"/></marker></defs>
+    <line x1="0" y1="0" x2="5" y2="5" marker-end="url(#arrow)"/>
+    <image href="../../bilder/n8n/node.png" x="0" y="0" width="5" height="5"/>
+    <use href="#arrow"/>
+  </svg>
+  <p style="background: url('../../bilder/n8n/node.png')">Öffne <a href="https://huggingface.co/spaces" data-miro="link">huggingface.co/spaces</a></p>
+  <div data-miro="code" data-miro-titel="Ausdruck">{{ $json.x }}</div>
+</body></html>

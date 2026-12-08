@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>File viewer</title>
+		<!-- Interactive area with a large file (here a tiny dummy file): asks the board for the files of the area and shows their sizes. No network. The top right corner stays free for the board's close button. -->
+		<style>
+			html,
+			body {
+				margin: 0;
+				width: 100%;
+				height: 100%;
+			}
+			body {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background: #ffffff;
+				color: #1d1c1a;
+				font-family: sans-serif;
+				font-size: 28px;
+			}
+		</style>
+	</head>
+	<body>
+		<p id="line" data-test="viewer-line">Asking the board for the file.</p>
+		<script>
+			const line = document.getElementById('line')
+			addEventListener('message', (e) => {
+				if (e.source !== parent) return
+				const d = e.data
+				if (!d || typeof d !== 'object') return
+				if (d.typ === 'board-dateien-fehlen') line.textContent = 'The file is missing.'
+				else if (d.typ === 'board-dateien' && d.dateien) {
+					const buffer = d.dateien['dummy.wasm']
+					line.textContent = buffer instanceof ArrayBuffer ? 'dummy.wasm: ' + buffer.byteLength + ' bytes' : 'Files incomplete.'
+				}
+			})
+			if (parent !== window) parent.postMessage({ typ: 'board-dateien-bitte' }, '*')
+		</script>
+	</body>
+</html>

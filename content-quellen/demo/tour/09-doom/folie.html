@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<meta name="kursboard-datei" content="source-and-licences.md" data-titel="Source and licences" />
+		<title>Does it run Doom?</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			/*
+			 * Play area: the screen of the engine. On the board "Play" starts doom.html here; the board passes it the engine
+			 * and game data from build/doom/ (data-interaktiv-dateien), Esc belongs to the game (data-interaktiv-esc).
+			 * 744 × 619: a bar of 60 px, below it 744 × 559 (4:3). The still image is a dark screen, no screenshot, so no
+			 * Freedoom graphics are in Git.
+			 */
+			.screen {
+				position: relative;
+				flex: none;
+				width: 744px;
+				height: 619px;
+				overflow: hidden;
+				border-radius: var(--slide-radius);
+				background: var(--neutral-900);
+				box-shadow: var(--shadow-md);
+			}
+			.screen__bar {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				height: 60px;
+				padding: 0 24px;
+				border-bottom: 3px solid var(--module-accent);
+				background: var(--neutral-900);
+				color: var(--neutral-400);
+				font-size: 16px;
+			}
+			.screen__bar b {
+				color: var(--neutral-0);
+				font-size: 18px;
+				font-weight: 700;
+			}
+			.screen__start {
+				position: absolute;
+				left: 50%;
+				top: 55%;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 18px;
+				transform: translate(-50%, -50%);
+				white-space: nowrap;
+			}
+			.play {
+				border-color: var(--neutral-0);
+				background: var(--neutral-0);
+				color: var(--neutral-900);
+			}
+			.play svg {
+				fill: var(--module-accent-dark);
+				stroke: none;
+			}
+			.screen__hint {
+				padding: 6px 16px;
+				border-radius: var(--radius-full);
+				background: var(--neutral-800);
+				color: var(--neutral-200);
+				font-size: 20px;
+			}
+			.stage {
+				display: flex;
+				flex: none;
+				flex-direction: column;
+				gap: 10px;
+				width: 744px;
+			}
+			.stage .demo-caption {
+				font-size: 16px;
+			}
+			.side {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				gap: 16px;
+				min-width: 0;
+			}
+			.side .demo-card {
+				gap: 8px;
+				padding: 20px 28px;
+				font-size: 21px;
+				line-height: 1.38;
+			}
+			.side .demo-card__title {
+				font-size: 24px;
+			}
+			.keys {
+				display: grid;
+				grid-template-columns: auto 1fr;
+				align-items: center;
+				gap: 8px 16px;
+			}
+			.keys > span:nth-child(odd) {
+				display: flex;
+				gap: 6px;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+		<header class="bw-slide__titlebar">
+			<div class="bw-slide__heading">
+				<span class="bw-slide__section">Tour</span>
+				<h1 class="bw-slide__title">Does it run Doom?</h1>
+			</div>
+			<span class="bw-slide__meta">9 / 17</span>
+		</header>
+		<main class="bw-slide__body">
+			<div class="stage">
+			<div
+				class="screen"
+				data-interaktiv="doom.html"
+				data-interaktiv-titel="Freedoom"
+				data-interaktiv-dateien="build/doom/doom.js build/doom/doom.wasm build/doom/freedoom1.wad"
+				data-interaktiv-esc="spiel"
+			>
+				<div class="screen__bar"><b>Freedoom: Phase 1</b><span>Doom engine, built from source</span></div>
+				<div class="screen__start">
+					<button class="bw-slide-button play" type="button" data-interaktiv-start>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" /></svg>Play
+					</button>
+					<span class="screen__hint">You play for yourself. The others keep seeing the slide.</span>
+				</div>
+			</div>
+			<p class="demo-caption">Not affiliated with id Software. The game shown is Freedoom. Doom is a trademark of its owner.</p>
+			</div>
+			<div class="side">
+				<div class="demo-card">
+					<h2 class="demo-card__title">What runs here</h2>
+					<p>
+						“It runs Doom” is the classic test of what a device can do. This is the Doom engine of 1993, open
+						source since 1997 under the GPL, with the free game data of the <strong>Freedoom</strong> project.
+						It runs as WebAssembly in your browser, without sound and without network. Source and licences are in the
+						file below the slide.
+					</p>
+				</div>
+				<div class="demo-card">
+					<h2 class="demo-card__title">How to play</h2>
+					<div class="keys">
+						<span
+							><kbd class="demo-kbd" aria-label="Up arrow"
+								><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6" /></svg></kbd
+							><kbd class="demo-kbd" aria-label="Down arrow"
+								><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg></kbd
+						></span>
+						<span>walk</span>
+						<span
+							><kbd class="demo-kbd" aria-label="Left arrow"
+								><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" /></svg></kbd
+							><kbd class="demo-kbd" aria-label="Right arrow"
+								><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></kbd
+						></span>
+						<span>turn</span>
+						<span><kbd class="demo-kbd">Space</kbd></span>
+						<span>fire</span>
+						<span><kbd class="demo-kbd">E</kbd></span>
+						<span>open doors, press switches</span>
+						<span><kbd class="demo-kbd">Esc</kbd></span>
+						<span>game menu, <kbd class="demo-kbd">Enter</kbd> picks</span>
+					</div>
+				</div>
+				<div class="demo-card">
+					<h2 class="demo-card__title">Back to the board</h2>
+					<p>„Fertig“ (done) at the top right, or a click beside the game. Then the arrow keys move through the slides again.</p>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>

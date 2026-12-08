@@ -1,0 +1,71 @@
+{
+	"titel": "How well do you know Boardwalk?",
+	"fragen": [
+		{
+			"frage": "Who can move or change the slides on a board?",
+			"antworten": [
+				"Only the trainer",
+				"Everyone who has joined",
+				"Nobody, the slides are fixed",
+				"The person who created the board"
+			],
+			"richtig": 2,
+			"begruendung": "Slides come from the course files and stay where they are. Everything people add lies on top of them or beside them."
+		},
+		{
+			"frage": "How does a guest join a course board?",
+			"antworten": [
+				"With the group link and a name",
+				"With an invitation email",
+				"With a password from the trainer",
+				"With an account they create first"
+			],
+			"richtig": 0,
+			"begruendung": "The group link opens a page where the guest types a name. No account and no email address are needed."
+		},
+		{
+			"frage": "You start the interactive example on slide 8. Who sees it running?",
+			"antworten": [
+				"Everyone on the board",
+				"Everyone on the same slide",
+				"Only the trainer",
+				"Only you"
+			],
+			"richtig": 3,
+			"begruendung": "An interactive area runs only for the person who starts it. The others keep seeing the slide."
+		},
+		{
+			"frage": "What do participants see after the trainer resolves a question?",
+			"antworten": [
+				"Who chose which answer",
+				"Only the number of correct answers",
+				"How the group answered, without names",
+				"Nothing until the quiz ends"
+			],
+			"richtig": 2,
+			"begruendung": "After resolving, everyone sees the correct answer, the explanation and the distribution of the answers. Names stay with the trainer."
+		},
+		{
+			"frage": "Which file opens in place on the board, so you can read it there?",
+			"antworten": [
+				"A PDF",
+				"A Word document",
+				"A PowerPoint file",
+				"An Excel sheet"
+			],
+			"richtig": 0,
+			"begruendung": "A PDF opens in a viewer on the board. Office files become a file card that you download."
+		},
+		{
+			"frage": "Who can open the trainer guide on this demo board?",
+			"antworten": [
+				"Everyone on the board",
+				"Only trainers",
+				"Only people with an account",
+				"Only the person who created the board"
+			],
+			"richtig": 0,
+			"begruendung": "In a normal course only trainers and freelancers see the guide. This demo makes it public, so everyone can look at it."
+		}
+	]
+}

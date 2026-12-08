@@ -1,0 +1,12 @@
+@import './board/react/fonts.css';
+
+body {
+	margin: 0;
+	overflow: hidden;
+	font-family: var(--board-font);
+}
+
+#root {
+	position: fixed;
+	inset: 0;
+}

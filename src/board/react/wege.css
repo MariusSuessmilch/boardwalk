@@ -1,0 +1,27 @@
+/* Zwei Wege (WegeLayer.tsx): Weiche, Spuren und Zusammenführung unter den Folien, nie anklickbar */
+.board-wege,
+.board-wege * {
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.board-wege {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+.board-wege-svg {
+	position: absolute;
+	overflow: visible;
+}
+/* Beschriftung an der Weiche: wie die Wegmarke auf den Folien eine Pille in der Farbe des Wegs */
+.board-weg-schild {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	padding: 0.28em 0.95em 0.22em;
+	border-radius: 999px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	line-height: 1.2;
+	white-space: nowrap;
+}

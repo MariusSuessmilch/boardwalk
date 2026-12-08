@@ -1,0 +1,98 @@
+/* Druckansicht des Backups (/neu/druck/<roomId>/<gruppe>): Seiten untereinander, je Frame eine Druckseite. */
+html,
+body {
+	margin: 0 !important;
+	padding: 0 !important;
+	height: auto !important;
+	overflow: visible !important;
+	background: #fff;
+}
+#root {
+	position: static !important;
+	inset: auto !important;
+}
+
+.druck-root {
+	--board-dark: #212121;
+	--board-teal: #87cdcb;
+	--board-pink: #db73a6;
+	--board-light: #fafafa;
+	--board-canvas: #e6e6e6;
+	color: var(--board-dark);
+	font-family: var(--board-font);
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+}
+
+/* Für Playwright im DOM, nie im PDF */
+.druck-status {
+	display: none;
+}
+
+/* Rückfall: Download-Knöpfe sind Bedienhilfe, nie im PDF (die Shapes zeichnen sie im Druckmodus ohnehin nicht) */
+.druck-root .board-shape-download,
+.druck-root [data-testid='datei-herunterladen'] {
+	display: none;
+}
+
+/* Platzhalter leerer Texte ist Bedienhilfe auf dem Board, kein Inhalt */
+.druck-root .board-text-placeholder {
+	display: none;
+}
+
+.druck-seite {
+	position: relative;
+	overflow: hidden;
+	background: #fff;
+	break-after: page;
+	break-inside: avoid;
+}
+.druck-seite:last-of-type {
+	break-after: auto;
+}
+
+/* Frame in Board-Einheiten, per zoom auf die Seite gebracht; darin die Weltebene, auf den Frame verschoben */
+.druck-frame {
+	position: relative;
+	overflow: hidden;
+}
+.druck-welt {
+	position: absolute;
+}
+
+/* Kopiertext- und Datei-Karten: Kopier- und Herunterladen-Knopf (beide .board-doc-copy) haben im Ausdruck nichts verloren */
+.druck-root .board-doc-copy {
+	display: none;
+}
+
+/* Zusatzseite „Freie Fläche“ (Shapes außerhalb der Folien): Kopfzeile, darunter der Ausschnitt; Maße aus free-area.ts */
+.druck-frei-kopf {
+	position: absolute;
+	top: 0;
+	display: flex;
+	align-items: baseline;
+	gap: 16px;
+	box-sizing: border-box;
+	padding-top: 18px;
+	border-bottom: 2px solid var(--board-teal);
+	white-space: nowrap;
+	overflow: hidden;
+}
+.druck-frei-titel {
+	flex: none;
+	margin: 0;
+	font-size: 20px;
+	font-weight: 700;
+}
+.druck-frei-ort {
+	min-width: 0;
+	margin: 0;
+	font-size: 14px;
+	color: #616161;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.druck-frei-flaeche {
+	position: absolute;
+	overflow: hidden;
+}

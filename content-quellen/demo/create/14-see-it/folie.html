@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<meta name="kursboard-datei" content="retro-questions.csv" data-titel="Retro questions" />
+		<title>See it: one sentence, one element</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			.cols {
+				display: grid;
+				flex: 1;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 40px;
+			}
+			.col {
+				display: flex;
+				flex-direction: column;
+				gap: 18px;
+				min-width: 0;
+			}
+			.col .demo-say {
+				min-height: 100px;
+				font-size: 30px;
+			}
+			.arrow {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				color: var(--color-text-muted);
+				font-size: var(--slide-text-label);
+				font-weight: 700;
+				letter-spacing: var(--tracking-label);
+				text-transform: uppercase;
+			}
+			.arrow::after {
+				content: '';
+				flex: 1;
+				height: 3px;
+				border-radius: var(--radius-full);
+				background: var(--color-border);
+			}
+			.element {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				justify-content: center;
+				gap: 18px;
+				min-width: 0;
+				padding: 24px 28px;
+				border: 2px solid var(--slide-card-border);
+				border-radius: var(--slide-radius);
+				background: var(--slide-card-bg);
+			}
+			/* Plain-text box with a copy button at its top right (the board adds the button, keep 64 px free there) */
+			.prompt {
+				margin: 0;
+				padding: 20px 80px 20px 24px;
+				border: 2px solid var(--slide-card-border);
+				border-radius: var(--radius-lg);
+				background: var(--slide-bg);
+				font-family: var(--font-sans);
+				font-size: 26px;
+				line-height: 1.4;
+				white-space: pre-wrap;
+			}
+			.file {
+				display: flex;
+				align-items: center;
+				gap: 20px;
+				padding: 24px;
+				border: 2px solid var(--slide-card-border);
+				border-radius: var(--radius-lg);
+				background: var(--slide-bg);
+				font-size: 28px;
+				font-weight: 700;
+				line-height: 1.2;
+			}
+			.file svg {
+				flex: none;
+				width: 52px;
+				height: 52px;
+				color: var(--module-accent-dark);
+				stroke-width: 2;
+			}
+			.file .file__sub {
+				display: block;
+				color: var(--color-text-muted);
+				font-size: 22px;
+				font-weight: 400;
+			}
+			.quiz {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				padding: 20px;
+				border: 2px solid var(--slide-card-border);
+				border-radius: var(--radius-lg);
+				background: var(--slide-bg);
+				box-shadow: var(--shadow-md);
+			}
+			.quiz__q {
+				font-size: 25px;
+				font-weight: 700;
+				line-height: 1.2;
+			}
+			.quiz ul {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			.quiz li {
+				padding: 8px 14px;
+				border: 2px solid var(--color-border-strong);
+				border-radius: var(--radius-md);
+				font-size: 21px;
+				line-height: 1.2;
+			}
+			.quiz li.is-right {
+				border-color: var(--module-accent);
+				background: var(--module-accent-soft);
+				font-weight: 700;
+			}
+			.note {
+				color: var(--color-text-muted);
+				font-size: 21px;
+				line-height: 1.35;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+		<header class="bw-slide__titlebar">
+			<div class="bw-slide__heading">
+				<span class="bw-slide__section">Build with your agent</span>
+				<h1 class="bw-slide__title">See it: one sentence, one element</h1>
+			</div>
+			<span class="bw-slide__meta">14 / 17</span>
+		</header>
+		<main class="bw-slide__body">
+			<div class="cols">
+				<div class="col">
+					<p class="demo-say">Put a copy button on a prompt that groups our sticky notes.</p>
+					<span class="arrow">You get</span>
+					<div class="element">
+<pre class="prompt" data-miro="code" data-miro-titel="Prompt: group the notes">Group the sticky notes into three themes.
+Give each theme a short name.</pre>
+						<p class="note">A real copy button. Click the icon at the top right of the box.</p>
+					</div>
+				</div>
+				<div class="col">
+					<p class="demo-say">Add the questions for our retro as a file to download.</p>
+					<span class="arrow">You get</span>
+					<div class="element">
+						<div class="file">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5" />
+							</svg>
+							<span>Retro questions<span class="file__sub">Table, ready to download</span></span>
+						</div>
+						<p class="note">A real file. It waits on a card below this slide, with its button „Herunterladen“.</p>
+					</div>
+				</div>
+				<div class="col">
+					<p class="demo-say">Add a quiz with four answers per question.</p>
+					<span class="arrow">You get</span>
+					<div class="element">
+						<div class="quiz" aria-hidden="true">
+							<span class="quiz__q">How does a guest join a course board?</span>
+							<ul>
+								<li class="is-right">With the group link and a name</li>
+								<li>With an invitation email</li>
+								<li>With a password from the trainer</li>
+							</ul>
+						</div>
+						<p class="note">A picture of the card. The working quiz is on slide 7.</p>
+					</div>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>

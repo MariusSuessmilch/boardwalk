@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<title>One board per group</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			.steps {
+				display: grid;
+				flex: 1;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 32px;
+				min-width: 0;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			.steps .demo-card {
+				gap: 18px;
+				padding: 28px 28px 24px;
+				font-size: 26px;
+				line-height: 1.38;
+			}
+			.steps .demo-card__title {
+				line-height: 1.15;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+		<header class="bw-slide__titlebar">
+			<div class="bw-slide__heading">
+				<span class="bw-slide__section">Tour</span>
+				<h1 class="bw-slide__title">One board per group</h1>
+			</div>
+			<span class="bw-slide__meta">11 / 17</span>
+		</header>
+		<main class="bw-slide__body">
+			<ol class="steps">
+				<li class="demo-card">
+					<span class="demo-step">1</span>
+					<h2 class="demo-card__title">A template per course</h2>
+					<p>Trainers prepare it once: notes, hidden slides, material next to the slides.</p>
+					<p class="demo-card__where">Menu ☰, „Vorlagen“ (templates)</p>
+				</li>
+				<li class="demo-card">
+					<span class="demo-step">2</span>
+					<h2 class="demo-card__title">A board for each group</h2>
+					<p>Created from the template, with everything on it. It stays for the whole course.</p>
+					<p class="demo-card__where">Menu ☰, „Kurs-Boards …“, then „Neues Kurs-Board“</p>
+				</li>
+				<li class="demo-card">
+					<span class="demo-step">3</span>
+					<h2 class="demo-card__title">The group link</h2>
+					<p>Participants open it and type a name. No account. A new link makes the old one invalid.</p>
+					<p class="demo-card__where">„Link kopieren“, „Link erneuern“</p>
+				</li>
+				<li class="demo-card">
+					<span class="demo-step">4</span>
+					<h2 class="demo-card__title">Slides stay as they were</h2>
+					<p>A board keeps the slides it had when it was created. Later changes go to new boards.</p>
+					<p class="demo-card__where">Frozen when the board is created</p>
+				</li>
+			</ol>
+		</main>
+	</body>
+</html>

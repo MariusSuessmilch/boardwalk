@@ -1,0 +1,2895 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "Boardwalk API",
+		"version": "0.0.0",
+		"description": "HTTP-Schnittstelle des Sync-Servers (Port 3002).\n\n**Auth:** Die meisten Endpunkte erfordern ein gültiges Session-Token, entweder als `session`-Cookie (nach Nutzung eines Invite-Links) oder im `Authorization: Bearer <token>`-Header."
+	},
+	"servers": [{ "url": "http://localhost:3002", "description": "Lokaler Sync-Server" }],
+	"tags": [
+		{ "name": "health", "description": "Server-Status" },
+		{ "name": "auth", "description": "Authentifizierung und Nutzerverwaltung" },
+		{ "name": "rooms", "description": "Board-Raumverwaltung und Reset" },
+		{ "name": "board", "description": "Board-Dateien, Leitfaden und eingefrorene Folienstände" },
+		{ "name": "kurs-boards", "description": "Kurs-Boards je Gruppe mit Gruppenlink" },
+		{
+			"name": "api-keys",
+			"description": "API-Schlüssel für Maschinen und die ersten Routen, die sie annehmen"
+		}
+	],
+	"components": {
+		"securitySchemes": {
+			"bearerAuth": {
+				"type": "http",
+				"scheme": "bearer",
+				"bearerFormat": "HMAC-SHA256 session token",
+				"description": "Session-Token aus dem Cookie oder Authorization-Header. Format: `Bearer <token>`"
+			},
+			"cookieAuth": {
+				"type": "apiKey",
+				"in": "cookie",
+				"name": "session",
+				"description": "URL-enkodiertes Session-Token im `session`-Cookie (30 Tage gültig, HttpOnly: per Skript nicht lesbar)"
+			},
+			"apiKeyAuth": {
+				"type": "http",
+				"scheme": "bearer",
+				"bearerFormat": "bw_<8 Hex>_<Geheimnis>",
+				"description": "API-Schlüssel für Maschinen im Header `Authorization: Bearer bw_…`. Nur dort, nie in der Adresse (400) und nie in einem Cookie; nur an Routen, die ihn ausdrücklich nennen."
+			}
+		},
+		"schemas": {
+			"BoardAssetUploadResponse": {
+				"type": "object",
+				"properties": {
+					"url": {
+						"type": "string",
+						"description": "Relative URL des gespeicherten Assets (inhaltsadressiert, SHA-256 des Inhalts)",
+						"example": "/board/assets/2026-04-20/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.png"
+					},
+					"bytes": {
+						"type": "integer",
+						"description": "Größe der abgelegten Datei in Bytes",
+						"example": 48213
+					}
+				},
+				"required": ["url", "bytes"]
+			},
+			"BoardAssetError": {
+				"type": "object",
+				"properties": {
+					"error": { "type": "string", "description": "Meldung für Menschen, deutsch" },
+					"grund": {
+						"type": "string",
+						"enum": [
+							"raum-ungueltig",
+							"endung-ungueltig",
+							"leer",
+							"nicht-angemeldet",
+							"keine-berechtigung",
+							"zu-gross",
+							"raum-voll",
+							"art-nicht-erlaubt",
+							"typ-ungueltig",
+							"inhalt-passt-nicht",
+							"zu-viele",
+							"fehler",
+							"pfad-ungueltig",
+							"download-ungueltig",
+							"nicht-gefunden"
+						],
+						"description": "Maschinenlesbarer Grund. Upload: raum-ungueltig, endung-ungueltig, leer (400); nicht-angemeldet (401); keine-berechtigung (403); zu-gross, raum-voll (413); art-nicht-erlaubt, typ-ungueltig, inhalt-passt-nicht (415); zu-viele (429); fehler (500). Abruf: pfad-ungueltig, download-ungueltig (400); nicht-angemeldet (401); keine-berechtigung (403); nicht-gefunden (404)."
+					},
+					"grenzeBytes": {
+						"type": "integer",
+						"description": "Bei 413: die überschrittene Grenze in Bytes (Gruppe der Datei bzw. Kontingent des Raums)"
+					}
+				},
+				"required": ["error", "grund"]
+			},
+			"BoardAssetEndung": {
+				"type": "string",
+				"enum": [
+					"png",
+					"jpg",
+					"jpeg",
+					"gif",
+					"webp",
+					"pdf",
+					"mp4",
+					"webm",
+					"mov",
+					"txt",
+					"md",
+					"csv",
+					"json",
+					"html",
+					"htm",
+					"css",
+					"js",
+					"ts",
+					"py",
+					"xml",
+					"yaml",
+					"yml",
+					"sql",
+					"svg",
+					"docx",
+					"xlsx",
+					"pptx"
+				],
+				"description": "Art der Datei (Groß/Klein egal, genau einmal). Fehlt sie, gilt der Altweg über den Content-Type.",
+				"example": "xlsx"
+			},
+			"ErrorResponse": {
+				"type": "object",
+				"properties": { "error": { "type": "string" } },
+				"required": ["error"]
+			},
+			"KursBoardsListResponse": {
+				"type": "object",
+				"properties": {
+					"boards": {
+						"type": "array",
+						"items": { "$ref": "#/components/schemas/KursBoardInfo" },
+						"description": "Eigene zuerst, dann Datum absteigend, dann Name; ohne E-Mail des Erstellers"
+					},
+					"namensmuster": {
+						"type": "string",
+						"description": "Muster für den Namen neuer Kurs-Boards (Einstellung `BOARD_NAME_PATTERN`): `{date}`, `{course}`, `{trainer}`, `{group}`",
+						"example": "{date} {course} {trainer} Gruppe {group}"
+					},
+					"zeitzone": {
+						"type": "string",
+						"description": "IANA-Zeitzone für „heute“ im Formular (Einstellung `BOARD_TIMEZONE`); leer = Zeitzone des Browsers",
+						"example": ""
+					}
+				},
+				"required": ["boards", "namensmuster", "zeitzone"]
+			},
+			"KursBoardInfo": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Raum des Kurs-Boards",
+						"example": "k-2026-11-19-demo-3f9a1c"
+					},
+					"modul": { "$ref": "#/components/schemas/BoardModul" },
+					"datum": {
+						"type": "string",
+						"example": "2026-11-19",
+						"description": "Kursdatum `JJJJ-MM-TT`"
+					},
+					"trainer": { "type": "string", "example": "Tina" },
+					"gruppe": { "type": "string", "example": "1" },
+					"name": { "type": "string", "example": "2026-11-19 Demo Tina Gruppe 1" },
+					"stand": {
+						"type": "string",
+						"description": "Eingefrorener Folienstand",
+						"example": "demo@0123456789ab"
+					},
+					"erstelltVonName": { "type": "string", "example": "Tina Trainer" },
+					"erstelltAm": { "type": "string", "format": "date-time" },
+					"eigenes": {
+						"type": "boolean",
+						"description": "Vom abfragenden Konto angelegt (E-Mail, Groß-/Kleinschreibung egal)"
+					},
+					"darfLinkErneuern": {
+						"type": "boolean",
+						"description": "Trainer immer, Freelancer nur bei eigenen Boards"
+					},
+					"darfLoeschen": {
+						"type": "boolean",
+						"description": "Trainer immer, Freelancer nur bei eigenen Boards"
+					},
+					"link": { "$ref": "#/components/schemas/KursBoardLink" }
+				},
+				"required": [
+					"id",
+					"modul",
+					"datum",
+					"trainer",
+					"gruppe",
+					"name",
+					"stand",
+					"erstelltVonName",
+					"erstelltAm",
+					"eigenes",
+					"darfLinkErneuern",
+					"darfLoeschen",
+					"link"
+				]
+			},
+			"BoardModul": {
+				"type": "string",
+				"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+				"description": "Kursmodul (Kurs-ID): eine Kennung aus dem Kursindex des Servers (`server/board-content/courses.json`, den der Content-Import schreibt); `/auth/status` listet sie für Staff unter `boards`. Gilt je Nutzer (ohne Angabe der Standardkurs des Index). Ein Board ist (Raum, Modul): Jeder Raum (courseId) kann für jedes Modul ein eigenes Board haben; Teilnehmer sehen das Board ihres Moduls, Staff wählt im Menü.",
+				"example": "demo"
+			},
+			"KursBoardLink": {
+				"type": "object",
+				"properties": {
+					"token": {
+						"type": "string",
+						"description": "Geheimer Gruppenlink-Token (32 Zeichen, base64url); Beitritt über `/g/<token>`",
+						"example": "k3Jx0aVQm9b1uYcTn5ZpWq8RdLhE2sFo"
+					},
+					"version": {
+						"type": "integer",
+						"description": "1 beim Anlegen, plus 1 je Erneuern",
+						"example": 1
+					},
+					"erneuertAm": {
+						"type": ["string", "null"],
+						"format": "date-time",
+						"description": "`null`, solange der Link nie erneuert wurde"
+					}
+				},
+				"required": ["token", "version", "erneuertAm"]
+			},
+			"CreateKursBoardResponse": {
+				"type": "object",
+				"properties": {
+					"board": { "$ref": "#/components/schemas/KursBoardInfo" },
+					"link": { "$ref": "#/components/schemas/KursBoardLink" },
+					"hinweise": {
+						"type": "array",
+						"items": { "type": "string" },
+						"description": "Nicht abbrechende Hinweise, z. B. Dateien, die in der Vorlage fehlen (`Datei in der Vorlage fehlt: …`)"
+					}
+				},
+				"required": ["board", "link", "hinweise"]
+			},
+			"KursBoardFeldError": {
+				"type": "object",
+				"properties": {
+					"error": {
+						"type": "string",
+						"example": "Bitte ein gültiges Datum im Format JJJJ-MM-TT angeben."
+					},
+					"feld": {
+						"type": "string",
+						"enum": ["modul", "datum", "trainer", "gruppe"],
+						"description": "Das fehlerhafte Feld"
+					}
+				},
+				"required": ["error", "feld"]
+			},
+			"CreateKursBoardRequest": {
+				"type": "object",
+				"properties": {
+					"modul": { "$ref": "#/components/schemas/BoardModul" },
+					"datum": {
+						"type": "string",
+						"description": "Gültiges Datum `JJJJ-MM-TT`",
+						"example": "2026-11-19"
+					},
+					"trainer": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 40,
+						"description": "1 bis 40 Zeichen, ohne Zeilenumbrüche und Steuerzeichen",
+						"example": "Tina"
+					},
+					"gruppe": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 40,
+						"description": "1 bis 40 Zeichen, ohne Zeilenumbrüche und Steuerzeichen",
+						"example": "1"
+					}
+				},
+				"required": ["modul", "datum", "trainer", "gruppe"]
+			},
+			"KursBoardLinkResponse": {
+				"type": "object",
+				"properties": { "link": { "$ref": "#/components/schemas/KursBoardLink" } },
+				"required": ["link"]
+			},
+			"DeleteKursBoardResponse": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string" },
+					"dateienEntfernt": {
+						"type": "boolean",
+						"description": "`false`, wenn der Eintrag gelöscht ist, die Dateien auf dem Server aber nicht entfernt werden konnten; das Board bleibt unerreichbar"
+					},
+					"hinweis": {
+						"type": "string",
+						"description": "Nur bei `dateienEntfernt: false`: Hinweis für den Administrator"
+					}
+				},
+				"required": ["id", "dateienEntfernt"]
+			},
+			"DeleteKursBoardRequest": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"description": "Genauer Name des Boards (`KursBoardInfo.name`) als Bestätigung",
+						"example": "2026-11-19 Demo Tina Gruppe 1"
+					}
+				},
+				"required": ["name"]
+			},
+			"GruppeInfoResponse": {
+				"type": "object",
+				"properties": {
+					"board": {
+						"type": "object",
+						"properties": {
+							"name": { "type": "string", "example": "2026-11-19 Demo Tina Gruppe 1" },
+							"modul": { "$ref": "#/components/schemas/BoardModul" },
+							"id": {
+								"type": "string",
+								"description": "Raum des Kurs-Boards, nur für Staff (Adresse `/?board=<id>`)",
+								"example": "k-2026-11-19-demo-3f9a1c"
+							}
+						},
+						"required": ["name", "modul"]
+					},
+					"angemeldet": {
+						"type": "boolean",
+						"description": "`true` für Staff, für Gäste dieser Link-Version und für eingeladene Teilnehmer dieses Boards"
+					},
+					"staff": {
+						"type": "boolean",
+						"description": "Trainer oder Freelancer (keine Gast-Sitzung)"
+					}
+				},
+				"required": ["board", "angemeldet", "staff"]
+			},
+			"OkResponse": {
+				"type": "object",
+				"properties": { "ok": { "type": "boolean" } },
+				"required": ["ok"]
+			},
+			"GruppeJoinRequest": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 40,
+						"description": "Anzeigename des Gasts, 1 bis 40 Zeichen, ohne Steuerzeichen",
+						"example": "Gina"
+					}
+				},
+				"required": ["name"]
+			},
+			"LeitfadenResponse": {
+				"type": "object",
+				"properties": {
+					"version": { "type": "number", "enum": [2] },
+					"modul": { "type": "string", "example": "demo" },
+					"quelle": {
+						"type": "object",
+						"properties": {
+							"repo": { "type": "string", "example": "course-materials" },
+							"commit": { "type": "string" },
+							"handbuch": {
+								"type": "string",
+								"description": "Ordner des Trainerhandbuchs relativ zur Quelle",
+								"example": "build/demo"
+							},
+							"importiertAm": { "type": "string", "example": "2026-10-15T09:00:00.000Z" },
+							"dateien": {
+								"type": "object",
+								"additionalProperties": { "type": "string" },
+								"description": "Je Kapiteldatei SHA-256 über den extrahierten Inhalt",
+								"example": { "tag01.html": "1429fde8…" }
+							}
+						},
+						"required": ["repo", "commit", "handbuch", "importiertAm", "dateien"]
+					},
+					"folien": {
+						"type": "array",
+						"items": { "$ref": "#/components/schemas/LeitfadenFolie" },
+						"description": "In Kursreihenfolge"
+					}
+				},
+				"required": ["version", "modul", "quelle", "folien"]
+			},
+			"LeitfadenFolie": {
+				"type": "object",
+				"properties": {
+					"frameId": {
+						"type": "string",
+						"description": "`ContentFrame.id` im Manifest",
+						"example": "frame:3458764678670236994"
+					},
+					"folie": { "type": "string", "example": "tag01/05-checkin" },
+					"gruppe": { "type": "string", "example": "tag01" },
+					"nr": {
+						"type": "string",
+						"description": "Nummer im Kurstag laut Handbuch",
+						"example": "5"
+					},
+					"titel": { "type": "string", "example": "Check-In" },
+					"format": { "type": "string", "example": "Übung + Plenum" },
+					"angaben": {
+						"type": "array",
+						"items": { "$ref": "#/components/schemas/LeitfadenAngabe" },
+						"description": "Zeit- und Ablaufangaben aus dem Kopf des Handbuchs (Dauer, Übung ab 14:00 …)"
+					},
+					"html": {
+						"type": "string",
+						"description": "Bereinigtes HTML (Allowlist: h2–h6, p, ul, ol, li, strong, em, code, a mit http(s), span.lf-marke, span.lf-leise)",
+						"example": "<h3>Ziel / Kernbotschaft</h3>\n<p>Jede Person notiert eine Aufgabe …</p>"
+					}
+				},
+				"required": ["frameId", "folie", "gruppe", "nr", "titel", "format", "angaben", "html"]
+			},
+			"LeitfadenAngabe": {
+				"type": "object",
+				"properties": {
+					"label": { "type": "string", "example": "Dauer" },
+					"wert": { "type": "string", "example": "~3 Min." },
+					"zusatz": { "type": "string", "example": "vor 13:00" },
+					"vorschlag": {
+						"type": "boolean",
+						"description": "Im Handbuch mit „· Vorschlag“ gekennzeichnet"
+					}
+				},
+				"required": ["label", "vorschlag"]
+			},
+			"BoardResetAllResponse": {
+				"type": "object",
+				"properties": {
+					"success": {
+						"type": "boolean",
+						"description": "`false`, wenn mindestens ein Board scheiterte"
+					},
+					"results": {
+						"type": "array",
+						"items": { "$ref": "#/components/schemas/BoardResetResult" }
+					},
+					"errors": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"courseId": { "type": "string" },
+								"modul": { "$ref": "#/components/schemas/BoardModul" },
+								"error": { "type": "string" }
+							},
+							"required": ["courseId", "modul", "error"]
+						}
+					}
+				},
+				"required": ["success", "results", "errors"]
+			},
+			"BoardResetResult": {
+				"type": "object",
+				"properties": {
+					"courseId": { "type": "string", "example": "001" },
+					"modul": { "$ref": "#/components/schemas/BoardModul" },
+					"previousGeneration": { "type": "integer", "example": 0 },
+					"generation": {
+						"type": "integer",
+						"description": "Neue Generation; Arbeitsdokument heißt jetzt `<courseId>/arbeit@<generation>` (andere Module: `<courseId>/<modul>/arbeit@<generation>`)",
+						"example": 1
+					},
+					"archiveFile": {
+						"type": ["string", "null"],
+						"description": "Archiv der alten Generation relativ zu server/data/board (andere Module: `<courseId>/<modul>/backups/…`), `null` wenn sie leer war",
+						"example": "001/backups/arbeit-2026-10-14T06-00-00-000Z.bin"
+					},
+					"closedConnections": {
+						"type": "integer",
+						"description": "Verbindungen zur alten Generation, die der Server schließen musste (verbundene Clients wechseln meist vorher selbst)"
+					},
+					"removedAssets": {
+						"type": "integer",
+						"description": "Entfernte Bilder/PDFs ohne Verweis"
+					}
+				},
+				"required": [
+					"courseId",
+					"modul",
+					"previousGeneration",
+					"generation",
+					"archiveFile",
+					"closedConnections",
+					"removedAssets"
+				]
+			},
+			"BoardResetResponse": {
+				"allOf": [
+					{ "$ref": "#/components/schemas/BoardResetResult" },
+					{
+						"type": "object",
+						"properties": { "success": { "type": "boolean" } },
+						"required": ["success"]
+					}
+				]
+			},
+			"AuthStatusResponse": {
+				"type": "object",
+				"properties": {
+					"authenticated": { "type": "boolean" },
+					"rootFolder": {
+						"type": ["string", "null"],
+						"description": "Kurs, dessen Boards direkt im Raumordner liegen (zweiteilige Dokumentnamen, `rootFolder` im Kursindex); `null`, wenn kein Kurs das Merkmal hat. Fehlt, wenn nicht angemeldet."
+					},
+					"defaultModul": {
+						"type": ["string", "null"],
+						"description": "Standardkurs des Index (`default`, sonst der erste nach `order`); `null` bei leerem Index. Fehlt, wenn nicht angemeldet."
+					},
+					"user": {
+						"type": "object",
+						"properties": {
+							"email": {
+								"type": "string",
+								"format": "email",
+								"description": "Fehlt bei Gästen eines Kurs-Boards (ihre interne Kennung verlässt den Server nicht)"
+							},
+							"name": { "type": "string" },
+							"role": { "$ref": "#/components/schemas/UserRole" },
+							"courseId": { "type": "string" },
+							"modul": { "$ref": "#/components/schemas/BoardModul" },
+							"boards": {
+								"type": "array",
+								"items": { "$ref": "#/components/schemas/BoardInfo" },
+								"description": "Nur für Trainer und Freelancer: alle Module, deren Board sie öffnen dürfen (Menü „Vorlagen“, Kurs-Boards anlegen, im eigenen Raum über `?modul=`)"
+							}
+						},
+						"required": ["name", "role", "courseId", "modul"]
+					}
+				},
+				"required": ["authenticated"]
+			},
+			"UserRole": { "type": "string", "enum": ["trainer", "freelancer", "teilnehmer"] },
+			"BoardInfo": {
+				"type": "object",
+				"properties": {
+					"modul": { "$ref": "#/components/schemas/BoardModul" },
+					"name": { "type": "string", "example": "Boardwalk demo" }
+				},
+				"required": ["modul", "name"]
+			},
+			"WsTokenResponse": {
+				"type": "object",
+				"properties": {
+					"token": {
+						"type": "string",
+						"description": "WebSocket-Token für die Hocuspocus-Auth-Nachricht an `/board-ws`; zwei Minuten gültig, an Nutzer und sessionVersion gebunden, an HTTP-Routen ungültig"
+					}
+				},
+				"required": ["token"]
+			},
+			"MeResponse": {
+				"type": "object",
+				"properties": {
+					"email": {
+						"type": "string",
+						"format": "email",
+						"description": "Fehlt bei Gästen eines Kurs-Boards"
+					},
+					"name": { "type": "string" },
+					"role": { "$ref": "#/components/schemas/UserRole" },
+					"modul": { "$ref": "#/components/schemas/BoardModul" },
+					"gast": {
+						"type": "boolean",
+						"enum": [true],
+						"description": "Nur bei Gästen eines Kurs-Boards"
+					}
+				},
+				"required": ["name", "role", "modul"]
+			},
+			"UsersListResponse": {
+				"type": "object",
+				"properties": {
+					"users": { "type": "array", "items": { "$ref": "#/components/schemas/PublicUser" } }
+				},
+				"required": ["users"]
+			},
+			"PublicUser": {
+				"type": "object",
+				"properties": {
+					"email": { "type": "string", "format": "email", "example": "anna@example.com" },
+					"name": { "type": "string", "example": "Anna Müller" },
+					"role": { "$ref": "#/components/schemas/UserRole" },
+					"courseId": { "type": "string", "example": "2026-04-20" },
+					"modul": { "$ref": "#/components/schemas/BoardModul" },
+					"inviteExpiresAt": {
+						"type": "string",
+						"format": "date-time",
+						"example": "2026-04-23T10:00:00.000Z",
+						"description": "Ablauf des Einladungslinks (Standard 14 Tage ab Ausstellung, `INVITE_TTL_DAYS`). Bis dahin beliebig oft nutzbar."
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time",
+						"example": "2026-04-09T10:00:00.000Z"
+					},
+					"sessionVersion": {
+						"type": "integer",
+						"minimum": 0,
+						"example": 0,
+						"description": "Steht auch im Session-Token; Hochzählen beendet alle Sitzungen des Nutzers. Fehlt = 0."
+					}
+				},
+				"required": ["email", "name", "role", "courseId", "modul", "createdAt"]
+			},
+			"CreateUserResponse": {
+				"type": "object",
+				"properties": {
+					"user": { "$ref": "#/components/schemas/PublicUser" },
+					"inviteUrl": { "type": "string", "example": "/auth/invite?token=abc123" }
+				},
+				"required": ["user", "inviteUrl"]
+			},
+			"CreateUserRequest": {
+				"type": "object",
+				"properties": {
+					"email": { "type": "string", "format": "email", "example": "anna@example.com" },
+					"name": { "type": "string", "example": "Anna Müller" },
+					"role": { "$ref": "#/components/schemas/UserRole" },
+					"courseId": { "type": "string", "example": "2026-04-20" },
+					"modul": { "$ref": "#/components/schemas/BoardModul" }
+				},
+				"required": ["email", "name", "role"]
+			},
+			"SuccessResponse": {
+				"type": "object",
+				"properties": { "success": { "type": "boolean" } },
+				"required": ["success"]
+			},
+			"PatchUserRequest": {
+				"type": "object",
+				"properties": {
+					"role": { "$ref": "#/components/schemas/UserRole" },
+					"courseId": { "type": "string", "example": "2026-04-20" },
+					"modul": { "$ref": "#/components/schemas/BoardModul" }
+				}
+			},
+			"ApiKeysListResponse": {
+				"type": "object",
+				"properties": {
+					"keys": { "type": "array", "items": { "$ref": "#/components/schemas/ApiKeyListItem" } }
+				},
+				"required": ["keys"]
+			},
+			"ApiKeyListItem": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string", "example": "0a1b2c3d" },
+					"name": { "type": "string", "example": "Upload-Agent" },
+					"scopes": { "type": "array", "items": { "$ref": "#/components/schemas/ApiScope" } },
+					"createdAt": { "type": "string", "format": "date-time" },
+					"lastUsedAt": { "type": ["string", "null"], "format": "date-time" },
+					"expiresAt": { "type": "string", "format": "date-time" },
+					"status": {
+						"type": "string",
+						"enum": ["active", "expired", "void"],
+						"description": "`void`: das Konto, das den Schlüssel erstellt hat, ist gelöscht oder kein Trainer mehr; der Schlüssel gilt nicht, bleibt aber sichtbar und lässt sich entfernen."
+					},
+					"mine": { "type": "boolean" },
+					"ownerName": { "type": ["string", "null"] }
+				},
+				"required": [
+					"id",
+					"name",
+					"scopes",
+					"createdAt",
+					"lastUsedAt",
+					"expiresAt",
+					"status",
+					"mine",
+					"ownerName"
+				]
+			},
+			"ApiScope": {
+				"type": "string",
+				"enum": ["read", "content:write", "boards:write", "results:read"],
+				"description": "Recht eines API-Schlüssels: `read` (Kurse lesen), `content:write` (Inhalte hochladen), `boards:write` (Vorlagen und Kurs-Boards ändern), `results:read` (Ergebnisse lesen). Es gibt kein Recht für die Nutzerverwaltung."
+			},
+			"CreateApiKeyResponse": {
+				"type": "object",
+				"properties": {
+					"key": {
+						"type": "string",
+						"description": "Der Schlüssel `bw_<8 Hex>_<32 Byte base64url>`. Er wird nur in dieser Antwort geliefert und nur als Hash gespeichert."
+					},
+					"id": { "type": "string" },
+					"name": { "type": "string" },
+					"scopes": { "type": "array", "items": { "$ref": "#/components/schemas/ApiScope" } },
+					"createdAt": { "type": "string", "format": "date-time" },
+					"expiresAt": { "type": "string", "format": "date-time" }
+				},
+				"required": ["key", "id", "name", "scopes", "createdAt", "expiresAt"]
+			},
+			"CreateApiKeyRequest": {
+				"type": "object",
+				"properties": {
+					"name": { "type": "string", "minLength": 1, "maxLength": 40, "example": "Upload-Agent" },
+					"scopes": {
+						"type": "array",
+						"items": { "$ref": "#/components/schemas/ApiScope" },
+						"minItems": 1
+					},
+					"days": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 365,
+						"description": "Laufzeit in Tagen, Standard 90, höchstens 365; `null` (unbegrenzt) ist nicht erlaubt"
+					}
+				},
+				"required": ["name", "scopes"]
+			},
+			"WhoamiResponse": {
+				"type": "object",
+				"properties": {
+					"user": { "type": "string", "description": "Name des Kontos, ohne E-Mail-Adresse" },
+					"role": { "$ref": "#/components/schemas/UserRole" },
+					"scopes": { "type": "array", "items": { "$ref": "#/components/schemas/ApiScope" } }
+				},
+				"required": ["user", "role", "scopes"]
+			},
+			"ApiCoursesResponse": {
+				"type": "object",
+				"properties": {
+					"uploads": {
+						"type": "boolean",
+						"description": "false, wenn der Server mit `BOARD_UPLOADS=off` läuft"
+					},
+					"courses": { "type": "array", "items": { "$ref": "#/components/schemas/ApiCourse" } }
+				},
+				"required": ["uploads", "courses"]
+			},
+			"ApiCourse": {
+				"type": "object",
+				"properties": {
+					"id": { "type": "string" },
+					"name": { "type": "string" },
+					"order": { "type": "number" },
+					"guide": { "type": "string", "enum": ["none", "staff", "public"] },
+					"source": {
+						"type": "string",
+						"enum": ["builtin", "uploaded", "both"],
+						"description": "`builtin`: Teil der Installation, `uploaded`: hochgeladen, `both`: beides (die hochgeladene Fassung gilt, solange `current` gesetzt ist)"
+					},
+					"current": {
+						"type": ["string", "null"],
+						"description": "Aktuelle hochgeladene Fassung (`<kurs>@<12 Hex>`) oder null"
+					},
+					"versions": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"stand": { "type": "string" },
+								"at": { "type": "string" },
+								"by": { "type": "string" },
+								"deletable": {
+									"type": "boolean",
+									"description": "true, wenn `DELETE …/versions/{stand}` sie löschen würde: nicht aktuell und von keinem Kurs-Board verwendet"
+								}
+							},
+							"required": ["stand", "at", "by", "deletable"]
+						}
+					},
+					"archived": { "type": "boolean" },
+					"manifestUrl": {
+						"type": "string",
+						"description": "Adresse des Manifests, das ein Client für diesen Kurs lädt"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"order",
+					"guide",
+					"source",
+					"current",
+					"versions",
+					"archived",
+					"manifestUrl"
+				]
+			},
+			"CourseErrorResponse": {
+				"type": "object",
+				"properties": {
+					"error": { "type": "string" },
+					"rule": { "type": "string" },
+					"file": { "type": "string" },
+					"line": { "type": "integer" },
+					"detail": { "type": "string" },
+					"findings": { "type": "array", "items": { "$ref": "#/components/schemas/CourseFinding" } }
+				},
+				"required": ["error", "rule", "detail"]
+			},
+			"CourseFinding": {
+				"type": "object",
+				"properties": {
+					"rule": { "type": "string" },
+					"file": { "type": "string" },
+					"line": { "type": "integer" },
+					"detail": { "type": "string" }
+				},
+				"required": ["rule", "detail"]
+			},
+			"CreateCourseRequest": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Ordnername: Kleinbuchstaben, Ziffern, einzelne Bindestriche, höchstens 40 Zeichen"
+					},
+					"name": { "type": "string" },
+					"order": { "type": "integer", "minimum": 0, "maximum": 9999 },
+					"guide": { "type": "string", "enum": ["none", "staff", "public"] }
+				},
+				"required": ["id", "name"]
+			},
+			"PatchCourseRequest": {
+				"type": "object",
+				"properties": {
+					"name": { "type": "string" },
+					"order": { "type": "integer", "minimum": 0, "maximum": 9999 },
+					"archived": { "type": "boolean" }
+				}
+			},
+			"CourseDraftResponse": {
+				"type": "object",
+				"properties": {
+					"revision": { "type": "integer" },
+					"updatedAt": { "type": "string" },
+					"files": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "object",
+							"properties": {
+								"sha256": {
+									"type": "string",
+									"description": "Hash der gespeicherten Bytes (bei Folien: der geprüften Serialisierung)"
+								},
+								"received": { "type": "string", "description": "Hash der Bytes, wie sie ankamen" },
+								"bytes": { "type": "integer" }
+							},
+							"required": ["sha256", "received", "bytes"]
+						}
+					}
+				},
+				"required": ["revision", "updatedAt", "files"]
+			},
+			"PutDraftFileResponse": {
+				"type": "object",
+				"properties": {
+					"path": { "type": "string" },
+					"sha256": { "type": "string" },
+					"received": { "type": "string" },
+					"bytes": { "type": "integer" },
+					"revision": { "type": "integer" }
+				},
+				"required": ["path", "sha256", "received", "bytes", "revision"]
+			},
+			"DeleteDraftFileResponse": {
+				"type": "object",
+				"properties": { "path": { "type": "string" }, "revision": { "type": "integer" } },
+				"required": ["path", "revision"]
+			},
+			"PublishCourseResponse": {
+				"type": "object",
+				"properties": {
+					"stand": { "type": "string" },
+					"previewUrl": { "type": "string" },
+					"current": { "type": "boolean" },
+					"removedFrames": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": { "id": { "type": "string" }, "title": { "type": "string" } },
+							"required": ["id", "title"]
+						},
+						"description": "Folien der bisherigen Fassung, die es nicht mehr gibt; Notizen und Texte daran verwaisen"
+					},
+					"findings": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": { "rule": { "type": "string" } },
+							"required": ["rule"]
+						},
+						"description": "Bei Erfolg immer leer"
+					}
+				},
+				"required": ["stand", "previewUrl", "current", "removedFrames", "findings"]
+			},
+			"PublishCourseRequest": {
+				"type": "object",
+				"properties": { "draftRevision": { "type": "integer" }, "activate": { "type": "boolean" } },
+				"required": ["draftRevision"]
+			},
+			"SetCurrentRequest": {
+				"type": "object",
+				"properties": { "stand": { "type": ["string", "null"] } },
+				"required": ["stand"]
+			}
+		},
+		"parameters": {}
+	},
+	"paths": {
+		"/": {
+			"get": {
+				"summary": "Health-Check",
+				"description": "Gibt einen einfachen Text-String zurück um zu prüfen ob der Server läuft.",
+				"tags": ["health"],
+				"responses": {
+					"200": {
+						"description": "Server läuft",
+						"content": {
+							"text/plain": { "schema": { "type": "string", "example": "boardwalk sync server" } }
+						}
+					}
+				}
+			}
+		},
+		"/board/assets": {
+			"post": {
+				"summary": "Datei fürs Board hochladen",
+				"description": "Speichert die Datei im Raum des Nutzers (courseId aus users.json bzw. Kurs-Board des Gasts) unter `server/data/board/<courseId>/assets/<sha256>.<ext>`. Mit `?raum=` (Vorlage `vorlage` oder ein Kurs-Board `k-…`) geht der Upload in diesen Raum, wenn das Konto dort schreiben darf (dieselbe Prüfung wie beim Board-Sync, `raumRecht`), sonst 403. Die Art steht in `?endung=` (Dateiname und MIME-Typ des Browsers sind unzuverlässig, der Dateiname geht nicht an den Server), der Rumpf ist die Datei roh als `application/octet-stream`. Der Inhalt muss zur Endung passen (erste Bytes bei Bild, PDF, Video, Office; gültiges UTF-8 ohne NUL bei Text). Grenzen je Gruppe: Bilder und PDF 20 MB, Videos (mp4, webm, mov) 50 MB, Text und Code 5 MB, Office (docx, xlsx, pptx) 20 MB; dazu 30 Uploads je Nutzer in 10 Minuten und 500 MB Dateien je Raum. Alle Rollen dürfen hochladen, wenn sie in den Raum schreiben dürfen (auch PDFs, auch Gäste über den Gruppenlink). Altweg ohne `endung` (nicht neu geladene Tabs): Content-Type `image/png`, `image/jpeg`, `image/gif`, `image/webp` oder `application/pdf`. Dateien ohne Verweis im Board werden nach 24 h gelöscht. Fehler tragen `grund`.",
+				"tags": ["board"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "$ref": "#/components/schemas/BoardAssetEndung" },
+						"required": false,
+						"description": "Art der Datei (Groß/Klein egal, genau einmal). Fehlt sie, gilt der Altweg über den Content-Type.",
+						"name": "endung",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"description": "Zielraum (genau einmal angeben): `vorlage` oder ein Kurs-Board `k-…`; ohne Angabe der eigene Raum",
+							"example": "k-2026-11-19-demo-3f9a1c"
+						},
+						"required": false,
+						"description": "Zielraum (genau einmal angeben): `vorlage` oder ein Kurs-Board `k-…`; ohne Angabe der eigene Raum",
+						"name": "raum",
+						"in": "query"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/octet-stream": { "schema": { "type": "string", "format": "binary" } },
+						"image/png": { "schema": { "type": "string", "format": "binary" } },
+						"image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+						"image/gif": { "schema": { "type": "string", "format": "binary" } },
+						"image/webp": { "schema": { "type": "string", "format": "binary" } },
+						"application/pdf": { "schema": { "type": "string", "format": "binary" } }
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Gespeichert (gleicher Inhalt ergibt dieselbe URL)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/BoardAssetUploadResponse" }
+							}
+						}
+					},
+					"400": {
+						"description": "Leere Datei (`leer`), ungültige `endung` (`endung-ungueltig`) oder ungültiger `raum` (`raum-ungueltig`)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert (`nicht-angemeldet`)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (`keine-berechtigung`): `raum` ist ein Raum, in den das Konto nicht schreiben darf",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					},
+					"413": {
+						"description": "Datei größer als die Grenze ihrer Gruppe (`zu-gross`) oder Speicherplatz des Raums (500 MB) erschöpft (`raum-voll`); `grenzeBytes` nennt die Grenze",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					},
+					"415": {
+						"description": "Art nicht erlaubt (`art-nicht-erlaubt`), Content-Type nicht `application/octet-stream` (`typ-ungueltig`) oder Inhalt passt nicht zur Endung (`inhalt-passt-nicht`)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					},
+					"429": {
+						"description": "Mehr als 30 Uploads in 10 Minuten (`zu-viele`); `Retry-After` nennt die Sekunden bis zum nächsten Versuch",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					},
+					"500": {
+						"description": "Speichern fehlgeschlagen (`fehler`)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					}
+				}
+			}
+		},
+		"/board/assets/{courseId}/{file}": {
+			"get": {
+				"summary": "Datei des Boards abrufen oder herunterladen",
+				"description": "Liefert eine hochgeladene Datei mit festem Content-Type aus der Art-Tabelle (`server/board/datei-arten.ts`), `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox; default-src 'none'` und `Cache-Control: private, max-age=31536000, immutable`. Text und Code kommen als `text/plain; charset=utf-8`, Office als `application/octet-stream`, beide immer als Anhang (`Content-Disposition: attachment`), nie als HTML oder SVG. Bild, PDF und Video haben ohne `download` keine `Content-Disposition` (Anzeige auf dem Board). Mit `?download=<Name>` kommt jede Datei als Anhang unter dem bereinigten Namen (`filename` ASCII-Ersatz, `filename*` UTF-8; Endung der Ablage erzwungen). `Range`-Anfragen werden mit 206 und `Content-Range` beantwortet (Spulen im Video). Nur für Mitglieder des Raums. Fehler tragen `grund`.",
+				"tags": ["board"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "example": "2026-04-20" },
+						"required": true,
+						"name": "courseId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"description": "SHA-256 des Inhalts plus Endung der Ablage (png, jpg, gif, webp, pdf, mp4, webm, mov, txt, md, csv, json, html, htm, css, js, ts, py, xml, yaml, yml, sql, svg, docx, xlsx, pptx)",
+							"example": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.png"
+						},
+						"required": true,
+						"description": "SHA-256 des Inhalts plus Endung der Ablage (png, jpg, gif, webp, pdf, mp4, webm, mov, txt, md, csv, json, html, htm, css, js, ts, py, xml, yaml, yml, sql, svg, docx, xlsx, pptx)",
+						"name": "file",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"description": "Name für den Download (Anzeigename, wird bereinigt; genau einmal). Leer ergibt einen Standardnamen wie `Bild.png`.",
+							"example": "Auswertung Q3.xlsx"
+						},
+						"required": false,
+						"description": "Name für den Download (Anzeigename, wird bereinigt; genau einmal). Leer ergibt einen Standardnamen wie `Bild.png`.",
+						"name": "download",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Die Datei (206 bei `Range`)",
+						"content": {
+							"image/png": { "schema": { "type": "string", "format": "binary" } },
+							"image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+							"image/gif": { "schema": { "type": "string", "format": "binary" } },
+							"image/webp": { "schema": { "type": "string", "format": "binary" } },
+							"application/pdf": { "schema": { "type": "string", "format": "binary" } },
+							"video/mp4": { "schema": { "type": "string", "format": "binary" } },
+							"video/webm": { "schema": { "type": "string", "format": "binary" } },
+							"text/plain": { "schema": { "type": "string", "format": "binary" } },
+							"application/octet-stream": { "schema": { "type": "string", "format": "binary" } }
+						}
+					},
+					"400": {
+						"description": "Ungültiger Raum oder Dateiname (`pfad-ungueltig`) oder mehrfacher `download` (`download-ungueltig`)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert (`nicht-angemeldet`)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					},
+					"403": {
+						"description": "Fremder Raum (`keine-berechtigung`)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					},
+					"404": {
+						"description": "Nicht gefunden (`nicht-gefunden`)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/BoardAssetError" } }
+						}
+					}
+				}
+			}
+		},
+		"/board/inhalt/{stand}/{pfad}": {
+			"get": {
+				"summary": "Datei eines eingefrorenen Folienstands abrufen",
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"description": "Liefert Manifest, Folien-HTML, Bilder und weitere Dateien des Stands, den ein Kurs-Board beim Anlegen eingefroren hat (`server/data/inhalte/<stand>/`). Nur mit gültiger Sitzung (Nutzer oder Gast eines Kurs-Boards, Cookie oder Bearer; wie `/board-content/` hinter nginx `auth_request`); der Stand ändert sich nie: `Cache-Control: private, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff`. Der Pfad kann mehrere Segmente haben (`manifest.json`, `docs/…`); Verzeichnisse, `..` und Pfade aus dem Stand heraus gibt es nicht.",
+				"tags": ["board"],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"description": "Folienstand `<modul>@<12 Hex>`",
+							"example": "demo@0123456789ab"
+						},
+						"required": true,
+						"description": "Folienstand `<modul>@<12 Hex>`",
+						"name": "stand",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"description": "Dateipfad im Stand, ggf. mit Schrägstrichen",
+							"example": "manifest.json"
+						},
+						"required": true,
+						"description": "Dateipfad im Stand, ggf. mit Schrägstrichen",
+						"name": "pfad",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Die Datei, Content-Type nach Endung",
+						"content": {
+							"application/octet-stream": { "schema": { "type": "string", "format": "binary" } }
+						}
+					},
+					"401": {
+						"description": "Keine gültige Sitzung",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Stand oder Datei unbekannt, ungültiger Stand oder Pfad",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"500": {
+						"description": "Auslieferung fehlgeschlagen",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/board/kurs-boards": {
+			"get": {
+				"summary": "Kurs-Boards auflisten",
+				"description": "Alle Kurs-Boards, eigene zuerst, dann Datum absteigend, dann Name. Je Eintrag der Gruppenlink (`link`), ob das Board vom abfragenden Konto stammt (`eigenes`) und ob es den Link erneuern darf; nie die E-Mail des Erstellers. Nur Trainer/Freelancer (Rolle live aus `users.json`), keine Gäste.",
+				"tags": ["kurs-boards"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"responses": {
+					"200": {
+						"description": "Liste der Kurs-Boards",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/KursBoardsListResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (nur Trainer/Freelancer)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			},
+			"post": {
+				"summary": "Kurs-Board anlegen",
+				"description": "Friert den aktuellen Folienstand des Moduls ein, legt einen neuen Raum `k-<datum>-<modul>-<6 Hex>` an, kopiert die Vorlage des Moduls dorthin und trägt das Board mit seinem Gruppenlink ein. Fehlen Dateien in der Vorlage, steht das in `hinweise`, das Board entsteht trotzdem. Scheitert das Eintragen nach der Kopie, wird der kopierte Raumordner wieder entfernt. Nur Trainer/Freelancer.",
+				"tags": ["kurs-boards"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": { "$ref": "#/components/schemas/CreateKursBoardRequest" }
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Kurs-Board angelegt",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CreateKursBoardResponse" }
+							}
+						}
+					},
+					"400": {
+						"description": "Ungültiges Feld; `feld` nennt das erste fehlerhafte (`modul`, `datum`, `trainer`, `gruppe`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/KursBoardFeldError" }
+							}
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (nur Trainer/Freelancer)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"500": {
+						"description": "Kopie der Vorlage oder Anlegen fehlgeschlagen",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"502": {
+						"description": "Folien des Moduls konnten nicht eingefroren werden",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/board/kurs-boards/{id}/link": {
+			"post": {
+				"summary": "Gruppenlink eines Kurs-Boards erneuern",
+				"description": "Erzeugt ein neues Link-Token (Version plus 1); der alte Link und alle Gast-Sitzungen dieses Boards werden ungültig, offene Gast-Verbindungen des Raums werden geschlossen (Staff bleibt verbunden). Trainer immer, Freelancer nur bei selbst angelegten Boards.",
+				"tags": ["kurs-boards"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "example": "k-2026-11-19-demo-3f9a1c" },
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Neuer Link",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/KursBoardLinkResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (Freelancer bei fremdem Board, Teilnehmer, Gäste)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Kurs-Board nicht gefunden",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"500": {
+						"description": "Link konnte nicht erneuert werden",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/board/kurs-boards/{id}": {
+			"delete": {
+				"summary": "Kurs-Board löschen",
+				"description": "Löscht ein Kurs-Board endgültig (Notizen, Zeichnungen, Dateien, Quiz-Ergebnisse); nicht rückgängig zu machen. Der Rumpf muss den genauen Namen des Boards tragen. Reihenfolge: Eintrag in `kurs-boards.json` (Gruppenlink und Gast-Sitzungen gelten sofort nicht mehr), offene Verbindungen schließen und Dokumente ohne Zurückschreiben entladen, Raumordner entfernen, eingefrorenen Folienstand entfernen, wenn kein anderes Board ihn braucht. Scheitert das Entfernen der Dateien, bleibt das Board unerreichbar und `dateienEntfernt` ist `false`. Trainer immer, Freelancer nur bei selbst angelegten Boards; Vorlagen lassen sich nicht löschen.",
+				"tags": ["kurs-boards"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "example": "k-2026-11-19-demo-3f9a1c" },
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": { "$ref": "#/components/schemas/DeleteKursBoardRequest" }
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Board gelöscht",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/DeleteKursBoardResponse" }
+							}
+						}
+					},
+					"400": {
+						"description": "Der Name im Rumpf stimmt nicht mit dem Namen des Boards überein (`feld: \"name\"`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/KursBoardFeldError" }
+							}
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (Freelancer bei fremdem Board, Teilnehmer, Gäste) oder Vorlage",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Kurs-Board nicht gefunden (auch beim zweiten Löschen)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"500": {
+						"description": "Der Eintrag konnte nicht entfernt werden; das Board bleibt unverändert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/auth/gruppe/{token}": {
+			"get": {
+				"summary": "Gruppenlink eines Kurs-Boards prüfen",
+				"description": "Öffentlich, Rate-Limit je IP. Liefert Name und Modul des Boards und ob die Sitzung der Anfrage schon dazugehört (Staff, Gast dieser Link-Version oder eingeladener Teilnehmer dieses Boards). Unbekannte und falsch geformte Token geben dieselbe 404-Antwort. Setzt keine Sitzung.",
+				"tags": ["auth"],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"description": "Gruppenlink-Token (32 Zeichen, base64url)",
+							"example": "k3Jx0aVQm9b1uYcTn5ZpWq8RdLhE2sFo"
+						},
+						"required": true,
+						"description": "Gruppenlink-Token (32 Zeichen, base64url)",
+						"name": "token",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Board des Gruppenlinks",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/GruppeInfoResponse" }
+							}
+						}
+					},
+					"404": {
+						"description": "Gruppenlink unbekannt (oder erneuert)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"429": {
+						"description": "Zu viele Anfragen von dieser IP (ein Rate-Limit für beide Gruppenlink-Routen); `Retry-After` nennt die Sekunden bis zum nächsten Versuch",
+						"headers": {
+							"Retry-After": {
+								"schema": {
+									"type": "string",
+									"description": "Sekunden bis zum nächsten Versuch",
+									"example": "42"
+								},
+								"required": true,
+								"description": "Sekunden bis zum nächsten Versuch"
+							}
+						},
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			},
+			"post": {
+				"summary": "Einem Kurs-Board als Gast beitreten",
+				"description": "Öffentlich, Rate-Limit je IP. Legt eine Gast-Sitzung für dieses Board an (Rolle `teilnehmer`, Name aus dem Rumpf, kein Eintrag in `users.json`) und setzt den `session`-Cookie (30 Tage). Jeder Beitritt gibt eine neue Kennung. Nur von der eigenen Seite: Sendet der Browser `Sec-Fetch-Site`, muss es `same-origin` sein, sonst muss ein vorhandener `Origin` zum Host passen (Schutz vor Login-CSRF); curl ohne beide Header ist erlaubt. Eine Staff-Sitzung bleibt unberührt (409). Ein erneuerter Link macht alle Gast-Sitzungen ungültig.",
+				"tags": ["auth"],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"description": "Gruppenlink-Token (32 Zeichen, base64url)",
+							"example": "k3Jx0aVQm9b1uYcTn5ZpWq8RdLhE2sFo"
+						},
+						"required": true,
+						"description": "Gruppenlink-Token (32 Zeichen, base64url)",
+						"name": "token",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/GruppeJoinRequest" } }
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Beigetreten, Session-Cookie gesetzt",
+						"headers": {
+							"Set-Cookie": {
+								"schema": {
+									"type": "string",
+									"description": "`session=<Token>; SameSite=Lax; Path=/; Max-Age=2592000`"
+								},
+								"required": true,
+								"description": "`session=<Token>; SameSite=Lax; Path=/; Max-Age=2592000`"
+							}
+						},
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/OkResponse" } }
+						}
+					},
+					"400": {
+						"description": "Name fehlt oder ist ungültig (1 bis 40 Zeichen, ohne Steuerzeichen)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Beitritt nicht von der eigenen Seite; es wird kein Cookie gesetzt",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Gruppenlink unbekannt (oder erneuert)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"409": {
+						"description": "Die Sitzung gehört einem Trainer oder Freelancer; sie bleibt bestehen",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"429": {
+						"description": "Zu viele Anfragen von dieser IP (ein Rate-Limit für beide Gruppenlink-Routen); `Retry-After` nennt die Sekunden bis zum nächsten Versuch",
+						"headers": {
+							"Retry-After": {
+								"schema": {
+									"type": "string",
+									"description": "Sekunden bis zum nächsten Versuch",
+									"example": "42"
+								},
+								"required": true,
+								"description": "Sekunden bis zum nächsten Versuch"
+							}
+						},
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/board/leitfaden/{modul}": {
+			"get": {
+				"summary": "Trainer-Leitfaden je Folie",
+				"description": "Ablauf und Hinweise für Trainer und Freelancer zu jeder Folie des Moduls, erzeugt vom Content-Import aus der Leitfaden-Quelle des Kurses (nach `server/board-content/<modul>/leitfaden.json`, nie unter `public/`). Das Board lädt ihn erst beim ersten Öffnen des Leitfaden-Panels. Rolle live aus `users.json`. Nur Trainer/Freelancer.",
+				"tags": ["board"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "example": "demo" },
+						"required": true,
+						"name": "modul",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Leitfaden des Moduls (`Cache-Control: private, no-cache`)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/LeitfadenResponse" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (nur Trainer/Freelancer)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Kein Leitfaden für dieses Modul",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/board/time": {
+			"get": {
+				"summary": "Serverzeit",
+				"description": "`Date.now()` des Servers. Jeder Client misst damit seinen Uhrversatz (halbe Antwortzeit als Laufzeit, `src/board/sync/server-clock.ts`), denn der Timer im Kurs-Dokument führt `endsAt` und `alarmAt` in Serverzeit. Ohne Anmeldung, die Antwort enthält nur die Uhrzeit.",
+				"tags": ["board"],
+				"responses": {
+					"200": {
+						"description": "Serverzeit in Unix-Millisekunden (`Cache-Control: no-store`)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": { "now": { "type": "integer", "example": 1794560400000 } },
+									"required": ["now"]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/board/rooms/reset-all": {
+			"post": {
+				"summary": "Alle Räume des Boards zurücksetzen",
+				"description": "Wie `POST /board/rooms/{courseId}/reset` für jedes Board mit Dokumenten (jeder Raum, jedes Modul). Fehler einzelner Boards stehen in `errors`, die übrigen werden trotzdem zurückgesetzt. Die Vorlage und die Kurs-Boards (`vorlage`, `k-…`) werden übersprungen. Läuft auch im 3-Wochen-Cron. Nur Trainer.",
+				"tags": ["rooms"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"responses": {
+					"200": {
+						"description": "Ergebnis je Board",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/BoardResetAllResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (nur Trainer)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"500": {
+						"description": "Reset fehlgeschlagen",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/board/rooms/{courseId}/reset": {
+			"post": {
+				"summary": "Board eines Raums zurücksetzen (neue Generation)",
+				"description": "Ein Board ist (Raum, Modul); `?modul=` wählt es, ohne Angabe der Standardkurs des Kursindex. Archiviert das Arbeitsdokument der aktuellen Generation nach `server/data/board/<courseId>/backups/` (andere Module: `<courseId>/<modul>/backups/`), zählt `kurs.session.arbeitGeneration` dieses Boards hoch (auch für nicht geladene Boards), schließt die Verbindungen zur alten Generation und entfernt Bilder/PDFs des Raums, auf die kein Board des Raums mehr verweist. Verbundene Clients wechseln auf ein leeres Board; andere Boards des Raums bleiben unberührt. Der Kurs-Zustand (ausgeblendete Folien, Timer) bleibt. Nur Trainer. Die Vorlage und Kurs-Boards (`vorlage`, `k-…`) werden nie zurückgesetzt (409).",
+				"tags": ["rooms"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "example": "001" },
+						"required": true,
+						"name": "courseId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"allOf": [
+								{ "$ref": "#/components/schemas/BoardModul" },
+								{ "description": "Modul des Boards; ohne Angabe der Standardkurs des Kursindex" }
+							]
+						},
+						"required": false,
+						"description": "Modul des Boards; ohne Angabe der Standardkurs des Kursindex",
+						"name": "modul",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Reset erfolgreich",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/BoardResetResponse" }
+							}
+						}
+					},
+					"400": {
+						"description": "Ungültige courseId oder ungültiges Modul",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (nur Trainer)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Board (Raum, Modul) hat keine Daten",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"409": {
+						"description": "Vorlage und Kurs-Boards bleiben dauerhaft und werden nicht zurückgesetzt",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"500": {
+						"description": "Reset fehlgeschlagen",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/auth/invite": {
+			"get": {
+				"summary": "Einladungslink annehmen und Session erstellen",
+				"description": "Validiert das Invite-Token, setzt einen Session-Cookie (30 Tage) und leitet zum Board weiter. Der Link ist bis `inviteExpiresAt` beliebig oft nutzbar (Standard 14 Tage ab Ausstellung, `INVITE_TTL_DAYS`). Nur als Top-Level-Navigation (Klick auf den Link): Sendet der Browser Fetch-Metadaten, muss `Sec-Fetch-Dest` `document` und `Sec-Fetch-Mode` `navigate` sein; Einbindung als Bild, per fetch oder im iframe wird ohne Cookie mit 403 abgewiesen (Schutz vor Login-CSRF). Ohne diese Header (ältere Browser, curl) gilt der Aufruf als Navigation. Ist eine gültige Sitzung eines anderen Kontos (oder eines Gasts) angemeldet, wird sie nicht ersetzt: Antwort 200 mit einer kleinen HTML-Seite (ohne Token), die sagt, wer angemeldet ist, mit den Wegen „Zum Board“ und „Zum anderen Konto wechseln“ (`POST` an dieselbe Adresse). Jede Antwort trägt `Referrer-Policy: no-referrer`.",
+				"tags": ["auth"],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"description": "Invite-Token aus dem Einladungslink",
+							"example": "abc123def456"
+						},
+						"required": true,
+						"description": "Invite-Token aus dem Einladungslink",
+						"name": "token",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": ["/", "/neu"],
+							"description": "Ziel nach dem Login: `/` (altes Board) oder `/neu` (neues Board). Andere Werte werden ignoriert. Ohne Angabe gilt die Server-Einstellung `INVITE_REDIRECT`, sonst `/`.",
+							"example": "/neu"
+						},
+						"required": false,
+						"description": "Ziel nach dem Login: `/` (altes Board) oder `/neu` (neues Board). Andere Werte werden ignoriert. Ohne Angabe gilt die Server-Einstellung `INVITE_REDIRECT`, sonst `/`.",
+						"name": "next",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Ein anderes Konto ist angemeldet: Seite mit der Wahl, kein Cookie (`Cache-Control: no-store`)",
+						"content": { "text/html": { "schema": { "type": "string" } } }
+					},
+					"302": {
+						"description": "Weiterleitung zum Board (`next` bzw. `INVITE_REDIRECT`, sonst `/`) mit gesetztem Session-Cookie"
+					},
+					"400": {
+						"description": "Ungültiger oder fehlender Token",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Top-Level-Navigation (z. B. `<img>`, fetch, iframe); es wird kein Cookie gesetzt",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"410": {
+						"description": "Einladungslink abgelaufen; es wird kein Cookie gesetzt",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			},
+			"post": {
+				"summary": "Zum Konto eines Einladungslinks wechseln",
+				"description": "Formular der Seite von `GET /auth/invite`, wenn ein anderes Konto angemeldet ist: meldet mit dem Invite-Token aus der Adresse an (Cookie wie beim Einladungslink) und leitet mit 303 weiter. Nur von der eigenen Seite (`Sec-Fetch-Site: same-origin`, sonst passender `Origin`) und als Navigation, sonst 403 ohne Cookie. `Referrer-Policy: no-referrer`.",
+				"tags": ["auth"],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"description": "Invite-Token aus dem Einladungslink",
+							"example": "abc123def456"
+						},
+						"required": true,
+						"description": "Invite-Token aus dem Einladungslink",
+						"name": "token",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": ["/", "/neu"],
+							"description": "Ziel nach dem Wechsel, wie bei GET"
+						},
+						"required": false,
+						"description": "Ziel nach dem Wechsel, wie bei GET",
+						"name": "next",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"303": {
+						"description": "Weiterleitung zum Board mit gesetztem Session-Cookie des anderen Kontos"
+					},
+					"400": {
+						"description": "Ungültiger oder fehlender Token",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Nicht von der eigenen Seite oder keine Navigation; kein Cookie",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"410": {
+						"description": "Einladungslink abgelaufen; kein Cookie",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/auth/status": {
+			"get": {
+				"summary": "Authentifizierungs-Status prüfen",
+				"description": "Gibt zurück ob der anfragende Client authentifiziert ist. Liest Token aus Cookie oder Authorization-Header. Name, Rolle, Raum und Modul stammen aus users.json bzw. beim Gast aus dem Kurs-Board, nie aus dem Token; gelöschte Nutzer, beendete Sitzungen (sessionVersion) und Gäste mit erneuertem Gruppenlink gelten als nicht authentifiziert. Für Trainer und Freelancer (Rolle aus users.json) zusätzlich `boards`: alle Module, deren Board sie öffnen dürfen (Menü „Vorlagen“, Kurs-Boards anlegen, im eigenen Raum über `?modul=`). Gäste eines Kurs-Boards (Beitritt über den Gruppenlink) haben keine `email`, dafür `gast: true`. Ist `courseId` ein Kurs-Board (Gast oder eingeladener Teilnehmer), steht `kursBoard: { id, name, stand }` (Name und eingefrorener Folienstand) dabei. Bei gültigem `session`-Cookie wird es mit demselben Token und der Restlaufzeit als HttpOnly neu gesetzt (Übergang für Cookies von vor HttpOnly).",
+				"tags": ["auth"],
+				"responses": {
+					"200": {
+						"description": "Auth-Status (immer 200, auch wenn nicht authentifiziert)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/AuthStatusResponse" }
+							}
+						}
+					}
+				}
+			}
+		},
+		"/auth/ws-token": {
+			"get": {
+				"summary": "Kurzlebiges Token für die Board-Anmeldung (WebSocket)",
+				"description": "Liefert ein WebSocket-Token für die Hocuspocus-Auth-Nachricht an `/board-ws`. Der Board-Client holt es vor jedem Verbindungsaufbau, weil er das HttpOnly-Cookie nicht lesen kann; das gilt für Nutzer und für Gäste eines Kurs-Boards. Zwei Minuten gültig, an das Konto und die sessionVersion gebunden; an HTTP-Routen gilt es nicht. Antwort mit `Cache-Control: no-store`. Anfragen mit fremdem `Origin` bekommen 403.",
+				"tags": ["auth"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"responses": {
+					"200": {
+						"description": "WebSocket-Token",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/WsTokenResponse" } }
+						}
+					},
+					"401": {
+						"description": "Keine gültige Sitzung",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Anfrage von fremder Herkunft (`Origin` passt nicht zur eigenen Adresse)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/auth/me": {
+			"get": {
+				"summary": "Eigene Nutzerdaten abrufen",
+				"description": "Gibt E-Mail, Name, Rolle und Kursmodul des authentifizierten Nutzers zurück, wie sie in users.json stehen. Gäste eines Kurs-Boards bekommen stattdessen `{ name, role, modul, gast: true }` ohne E-Mail.",
+				"tags": ["auth"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"responses": {
+					"200": {
+						"description": "Eigene Nutzerdaten",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/MeResponse" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/auth/users": {
+			"get": {
+				"summary": "Alle Nutzer auflisten",
+				"description": "Gibt alle registrierten Nutzer zurück (ohne Invite-Tokens). Für Trainer und Freelancer.",
+				"tags": ["auth"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"responses": {
+					"200": {
+						"description": "Liste aller Nutzer",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/UsersListResponse" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			},
+			"post": {
+				"summary": "Neuen Nutzer anlegen",
+				"description": "Erstellt einen neuen Nutzer und gibt einen Einladungslink zurück. Nur für Trainer. Ohne `modul` gilt der Standardkurs des Kursindex. Das Modul gilt je Nutzer: Ein Raum (courseId) kann Nutzer verschiedener Module haben, jedes Modul hat dort sein eigenes Board.",
+				"tags": ["auth"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/CreateUserRequest" } }
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Nutzer angelegt",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CreateUserResponse" }
+							}
+						}
+					},
+					"400": {
+						"description": "Ungültige Eingabe oder E-Mail bereits vorhanden",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (nur Trainer)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/auth/users/{email}": {
+			"patch": {
+				"summary": "Nutzer-Daten ändern",
+				"description": "Ändert Rolle, Kurs-ID und/oder Kursmodul eines Nutzers. Trainer können alles ändern, Freelancer nur Kurs-ID und Modul.",
+				"tags": ["auth"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"description": "URL-enkodierte E-Mail-Adresse",
+							"example": "anna%40example.com"
+						},
+						"required": true,
+						"description": "URL-enkodierte E-Mail-Adresse",
+						"name": "email",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/PatchUserRequest" } }
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Änderung erfolgreich",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuccessResponse" } }
+						}
+					},
+					"400": {
+						"description": "Ungültige Eingabe",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Nutzer nicht gefunden",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			},
+			"delete": {
+				"summary": "Nutzer entfernen",
+				"description": "Löscht den Nutzer dauerhaft aus der Datenbank. Nur für Trainer.",
+				"tags": ["auth"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"description": "URL-enkodierte E-Mail-Adresse",
+							"example": "anna%40example.com"
+						},
+						"required": true,
+						"description": "URL-enkodierte E-Mail-Adresse",
+						"name": "email",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Nutzer erfolgreich entfernt",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuccessResponse" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (nur Trainer)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Nutzer nicht gefunden",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/auth/users/{email}/invite": {
+			"post": {
+				"summary": "Einladungslink neu ausstellen",
+				"description": "Erzeugt ein neues Invite-Token mit voller Frist (Standard 14 Tage, `INVITE_TTL_DAYS`). Das alte Token gilt sofort nicht mehr, alle Sitzungen des Nutzers enden (sessionVersion +1). Nur für Trainer (Rolle aus users.json).",
+				"tags": ["auth"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"description": "URL-enkodierte E-Mail-Adresse",
+							"example": "anna%40example.com"
+						},
+						"required": true,
+						"description": "URL-enkodierte E-Mail-Adresse",
+						"name": "email",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Neuer Einladungslink",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CreateUserResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (nur Trainer)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Nutzer nicht gefunden",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/auth/check": {
+			"get": {
+				"summary": "Sitzung prüfen (für nginx)",
+				"description": "Prüft das Session-Token wie die anderen geschützten Routen (Signatur, Ablauf, sessionVersion) und ob der Nutzer noch in `users.json` steht bzw. der Gruppenlink eines Gasts noch gilt. nginx ruft die Route per `auth_request` vor jeder Datei unter `/board-content/` auf (Manifest, Folien-HTML, Vorschaubilder) und reicht dabei das Cookie weiter; ohne gültige Sitzung liefert nginx die Datei nicht aus. Die Antwort enthält keine Nutzerdaten. Gilt für jede Rolle.",
+				"tags": ["auth"],
+				"security": [{ "cookieAuth": [] }, { "bearerAuth": [] }],
+				"responses": {
+					"204": { "description": "Sitzung gültig (ohne Inhalt, `Cache-Control: no-store`)" },
+					"401": {
+						"description": "Kein, ungültiges oder abgelaufenes Token, beendete Sitzung, gelöschter Nutzer oder erneuerter Gruppenlink",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/keys": {
+			"get": {
+				"summary": "API-Schlüssel auflisten",
+				"description": "Alle API-Schlüssel ohne Geheimnis und ohne Hash. Nur Trainer, mit der Sitzung (Cookie); ein API-Schlüssel selbst wird hier nie angenommen. Schlüssel eines gelöschten oder herabgestuften Kontos stehen mit `status: void` in der Liste.",
+				"tags": ["api-keys"],
+				"security": [{ "cookieAuth": [] }, { "bearerAuth": [] }],
+				"responses": {
+					"200": {
+						"description": "Liste",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/ApiKeysListResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (nur Trainer)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			},
+			"post": {
+				"summary": "API-Schlüssel erstellen",
+				"description": "Erstellt einen Schlüssel für das Konto der Sitzung. Nur Trainer, mit der Sitzung (Cookie), Herkunftsprüfung wie bei anderen Schreibzugriffen. Der Schlüssel steht nur in dieser Antwort. Standardlaufzeit 90 Tage, höchstens 365; höchstens 20 gültige Schlüssel je Konto.",
+				"tags": ["api-keys"],
+				"security": [{ "cookieAuth": [] }, { "bearerAuth": [] }],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/CreateApiKeyRequest" } }
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Schlüssel erstellt (`Cache-Control: no-store`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CreateApiKeyResponse" }
+							}
+						}
+					},
+					"400": {
+						"description": "Ungültige Eingabe",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung oder fremde Herkunft",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"409": {
+						"description": "Schon 20 gültige Schlüssel",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/keys/{id}": {
+			"delete": {
+				"summary": "API-Schlüssel widerrufen",
+				"description": "Wirkt ab der nächsten Anfrage mit dem Schlüssel. Jeder Trainer darf jeden Schlüssel widerrufen, auch einen mit `status: void`.",
+				"tags": ["api-keys"],
+				"security": [{ "cookieAuth": [] }, { "bearerAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "example": "0a1b2c3d" },
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Widerrufen",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/SuccessResponse" } }
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung oder fremde Herkunft",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Kein solcher Schlüssel",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/whoami": {
+			"get": {
+				"summary": "Wer bin ich (API-Schlüssel oder Trainer-Sitzung)",
+				"description": "Name, Rolle und Rechte des Schlüssels (bei einer Trainer-Sitzung alle Rechte), ohne E-Mail-Adresse. Das Konto hinter einem Schlüssel wird bei jeder Anfrage geprüft: Es muss noch existieren und Trainer sein, sonst 401. Zu viele Fehlversuche von einer Adresse: 429.",
+				"tags": ["api-keys"],
+				"security": [{ "apiKeyAuth": [] }, { "cookieAuth": [] }],
+				"responses": {
+					"200": {
+						"description": "Konto und Rechte",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/WhoamiResponse" } }
+						}
+					},
+					"401": {
+						"description": "Kein gültiger Schlüssel",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Sitzung ohne Trainer-Rolle",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"429": {
+						"description": "Zu viele Fehlversuche",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/courses": {
+			"get": {
+				"summary": "Kurse auflisten",
+				"description": "Recht `read`: alle Kurse, mitgelieferte und hochgeladene, mit Herkunft, aktueller Fassung, Fassungsliste und Manifest-Adresse. `uploads` ist false, wenn der Server das Hochladen ausgeschaltet hat.",
+				"tags": ["api-keys"],
+				"security": [{ "apiKeyAuth": [] }, { "cookieAuth": [] }],
+				"responses": {
+					"200": {
+						"description": "Kurse",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/ApiCoursesResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Kein gültiger Schlüssel",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Dem Schlüssel fehlt das Recht `read`",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"429": {
+						"description": "Zu viele Fehlversuche",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			},
+			"post": {
+				"summary": "Hochgeladenen Kurs anlegen",
+				"description": "Recht `content:write`. Legt den Kurs mit leerem Entwurf an. Eine Kennung, die es als mitgelieferten Kurs gibt, ist erlaubt (die hochgeladene Fassung ersetzt ihn, sobald sie aktuell ist).",
+				"tags": ["courses"],
+				"security": [{ "apiKeyAuth": [] }, { "cookieAuth": [] }],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/CreateCourseRequest" } }
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Angelegt",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiCourse" } }
+						}
+					},
+					"400": {
+						"description": "Ungültige Kennung, Name oder Angaben",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Kein gültiger Schlüssel",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"403": {
+						"description": "Dem Schlüssel fehlt das Recht `content:write`, oder der Server hat das Hochladen ausgeschaltet (`rule: uploads-off`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"404": {
+						"description": "Kein hochgeladener Kurs mit dieser Kennung",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"409": {
+						"description": "`course-exists` (Kennung vergeben) oder `courses-limit` (höchstens 100 hochgeladene Kurse je Installation)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"429": {
+						"description": "Zu viele Anfragen (600 und 500 MB je Schlüssel in zehn Minuten), mehr als vier gleichzeitige Uploads je Schlüssel (`too-many-uploads`), Warteschlange der Prüfungen voll oder Warteschlange der Veröffentlichungen voll (`publish-queue-full`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"503": {
+						"description": "`registry-broken`: `courses.json` ist vorhanden, ließ sich aber nicht laden; jeder Schreibzugriff wird verweigert, bis die Datei wiederhergestellt ist",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/courses/{id}": {
+			"patch": {
+				"summary": "Name, Reihenfolge oder Archivierung ändern",
+				"tags": ["courses"],
+				"security": [{ "apiKeyAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "description": "Kennung des hochgeladenen Kurses" },
+						"required": true,
+						"description": "Kennung des hochgeladenen Kurses",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/PatchCourseRequest" } }
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Geändert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiCourse" } }
+						}
+					},
+					"400": {
+						"description": "Ungültige Angaben",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Kein gültiger Schlüssel",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"403": {
+						"description": "Dem Schlüssel fehlt das Recht `content:write`, oder der Server hat das Hochladen ausgeschaltet (`rule: uploads-off`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"404": {
+						"description": "Kein hochgeladener Kurs mit dieser Kennung",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"429": {
+						"description": "Zu viele Anfragen (600 und 500 MB je Schlüssel in zehn Minuten), mehr als vier gleichzeitige Uploads je Schlüssel (`too-many-uploads`), Warteschlange der Prüfungen voll oder Warteschlange der Veröffentlichungen voll (`publish-queue-full`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"503": {
+						"description": "`registry-broken`: `courses.json` ist vorhanden, ließ sich aber nicht laden; jeder Schreibzugriff wird verweigert, bis die Datei wiederhergestellt ist",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/courses/{id}/draft": {
+			"get": {
+				"summary": "Entwurf lesen",
+				"description": "Recht `read`: Revision und Hash jeder Datei im Entwurf. Der Push-Befehl lädt nur Dateien hoch, deren Hash abweicht.",
+				"tags": ["courses"],
+				"security": [{ "apiKeyAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "description": "Kennung des hochgeladenen Kurses" },
+						"required": true,
+						"description": "Kennung des hochgeladenen Kurses",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Entwurf",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseDraftResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Kein gültiger Schlüssel",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"403": {
+						"description": "Dem Schlüssel fehlt das Recht `content:write`, oder der Server hat das Hochladen ausgeschaltet (`rule: uploads-off`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"404": {
+						"description": "Kein hochgeladener Kurs mit dieser Kennung",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/courses/{id}/draft/files/{path}": {
+			"put": {
+				"summary": "Eine Datei in den Entwurf legen",
+				"description": "Recht `content:write`. Der Körper sind die rohen Bytes der Datei. Sie werden in eine temporäre Datei geschrieben, geprüft (in einem Worker, höchstens 5 s) und erst dann in den Entwurf gelegt; bei einem Befund bleibt der Entwurf unverändert (422 mit `rule`, `file`, `line`, `detail`). Folien werden als Serialisierung des geprüften Baums gespeichert.",
+				"tags": ["courses"],
+				"security": [{ "apiKeyAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{ "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+					{
+						"schema": {
+							"type": "string",
+							"description": "Pfad der Datei im Kurs, zum Beispiel `slides/a.html`"
+						},
+						"required": true,
+						"description": "Pfad der Datei im Kurs, zum Beispiel `slides/a.html`",
+						"name": "path",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Gespeichert",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/PutDraftFileResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Kein gültiger Schlüssel",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"403": {
+						"description": "Dem Schlüssel fehlt das Recht `content:write`, oder der Server hat das Hochladen ausgeschaltet (`rule: uploads-off`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"404": {
+						"description": "Kein hochgeladener Kurs mit dieser Kennung",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"409": {
+						"description": "Der Kurs ist archiviert",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"413": {
+						"description": "Datei oder Fassung zu groß",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"422": {
+						"description": "Pfad oder Inhalt abgelehnt",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"429": {
+						"description": "Zu viele Anfragen (600 und 500 MB je Schlüssel in zehn Minuten), mehr als vier gleichzeitige Uploads je Schlüssel (`too-many-uploads`), Warteschlange der Prüfungen voll oder Warteschlange der Veröffentlichungen voll (`publish-queue-full`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"503": {
+						"description": "`registry-broken`: `courses.json` ist vorhanden, ließ sich aber nicht laden; jeder Schreibzugriff wird verweigert, bis die Datei wiederhergestellt ist",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"summary": "Eine Datei aus dem Entwurf löschen",
+				"tags": ["courses"],
+				"security": [{ "apiKeyAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{ "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+					{
+						"schema": {
+							"type": "string",
+							"description": "Pfad der Datei im Kurs, zum Beispiel `slides/a.html`"
+						},
+						"required": true,
+						"description": "Pfad der Datei im Kurs, zum Beispiel `slides/a.html`",
+						"name": "path",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Gelöscht",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/DeleteDraftFileResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Kein gültiger Schlüssel",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"403": {
+						"description": "Dem Schlüssel fehlt das Recht `content:write`, oder der Server hat das Hochladen ausgeschaltet (`rule: uploads-off`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"404": {
+						"description": "Kein hochgeladener Kurs mit dieser Kennung",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"429": {
+						"description": "Zu viele Anfragen (600 und 500 MB je Schlüssel in zehn Minuten), mehr als vier gleichzeitige Uploads je Schlüssel (`too-many-uploads`), Warteschlange der Prüfungen voll oder Warteschlange der Veröffentlichungen voll (`publish-queue-full`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"503": {
+						"description": "`registry-broken`: `courses.json` ist vorhanden, ließ sich aber nicht laden; jeder Schreibzugriff wird verweigert, bis die Datei wiederhergestellt ist",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/courses/{id}/publish": {
+			"post": {
+				"summary": "Entwurf als unveränderliche Fassung veröffentlichen",
+				"description": "Recht `content:write`. Prüft den ganzen Entwurf (höchstens 60 s) und legt dann `inhalte/<stand>/` an. Die Fassungskennung deckt das Manifest und alle Dateien ab. Macht die Fassung nur mit `activate: true` aktuell. `removedFrames` nennt Folien, die es in der bisherigen Fassung gab und jetzt nicht mehr; die Veröffentlichung wird dadurch nicht verweigert. Ein Befund (422) veröffentlicht nichts.",
+				"tags": ["courses"],
+				"security": [{ "apiKeyAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "description": "Kennung des hochgeladenen Kurses" },
+						"required": true,
+						"description": "Kennung des hochgeladenen Kurses",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": { "$ref": "#/components/schemas/PublishCourseRequest" }
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Veröffentlicht",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/PublishCourseResponse" }
+							}
+						}
+					},
+					"400": {
+						"description": "Ungültige Anfrage",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Kein gültiger Schlüssel",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"403": {
+						"description": "Dem Schlüssel fehlt das Recht `content:write`, oder der Server hat das Hochladen ausgeschaltet (`rule: uploads-off`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"404": {
+						"description": "Kein hochgeladener Kurs mit dieser Kennung",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"409": {
+						"description": "`draft-changed` (andere Revision), `publish-in-progress`, `draft-corrupt` oder `versions-limit` (höchstens 200 Fassungen je Kurs)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"422": {
+						"description": "Befunde der Prüfung (`findings`) oder die Fassung ließ sich nicht aufbauen",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"429": {
+						"description": "Zu viele Anfragen (600 und 500 MB je Schlüssel in zehn Minuten), mehr als vier gleichzeitige Uploads je Schlüssel (`too-many-uploads`), Warteschlange der Prüfungen voll oder Warteschlange der Veröffentlichungen voll (`publish-queue-full`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"503": {
+						"description": "`registry-broken`: `courses.json` ist vorhanden, ließ sich aber nicht laden; jeder Schreibzugriff wird verweigert, bis die Datei wiederhergestellt ist",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/courses/{id}/versions/{stand}": {
+			"delete": {
+				"summary": "Eine Fassung löschen",
+				"description": "Recht `content:write`. Entfernt eine Fassung, die nicht aktuell ist und die kein Kurs-Board verwendet: Eintrag, Ordner `inhalte/<stand>/` und Leitfaden. Sonst 409 mit dem Grund (`version-current`, `version-in-use`).",
+				"tags": ["courses"],
+				"security": [{ "apiKeyAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{ "schema": { "type": "string" }, "required": true, "name": "id", "in": "path" },
+					{
+						"schema": { "type": "string", "description": "Fassung, `<kurs>@<12 Hex>`" },
+						"required": true,
+						"description": "Fassung, `<kurs>@<12 Hex>`",
+						"name": "stand",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Gelöscht",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiCourse" } }
+						}
+					},
+					"401": {
+						"description": "Kein gültiger Schlüssel",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"403": {
+						"description": "Dem Schlüssel fehlt das Recht `content:write`, oder der Server hat das Hochladen ausgeschaltet (`rule: uploads-off`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"404": {
+						"description": "Kein hochgeladener Kurs mit dieser Kennung",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"409": {
+						"description": "`version-current`, `version-in-use` oder `publish-in-progress`",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"429": {
+						"description": "Zu viele Anfragen (600 und 500 MB je Schlüssel in zehn Minuten), mehr als vier gleichzeitige Uploads je Schlüssel (`too-many-uploads`), Warteschlange der Prüfungen voll oder Warteschlange der Veröffentlichungen voll (`publish-queue-full`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"503": {
+						"description": "`registry-broken`: `courses.json` ist vorhanden, ließ sich aber nicht laden; jeder Schreibzugriff wird verweigert, bis die Datei wiederhergestellt ist",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/courses/{id}/current": {
+			"put": {
+				"summary": "Aktuelle Fassung setzen oder zurücknehmen",
+				"description": "Recht `content:write`. `stand` einer Fassung dieses Kurses, oder `null` (zurück zur mitgelieferten Fassung). Vorlage und neue Kurs-Boards nehmen danach diese Fassung; bestehende Kurs-Boards behalten ihre Folien. Geht auch mit `BOARD_UPLOADS=off`, damit sich eine schlechte Fassung zurücknehmen lässt.",
+				"tags": ["courses"],
+				"security": [{ "apiKeyAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "description": "Kennung des hochgeladenen Kurses" },
+						"required": true,
+						"description": "Kennung des hochgeladenen Kurses",
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/SetCurrentRequest" } }
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Gesetzt",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiCourse" } }
+						}
+					},
+					"400": {
+						"description": "Ungültige Anfrage",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Kein gültiger Schlüssel",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"403": {
+						"description": "Dem Schlüssel fehlt das Recht `content:write`, oder der Server hat das Hochladen ausgeschaltet (`rule: uploads-off`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"404": {
+						"description": "Kein hochgeladener Kurs mit dieser Kennung",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"409": {
+						"description": "Die Dateien der Fassung fehlen auf dem Server",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"429": {
+						"description": "Zu viele Anfragen (600 und 500 MB je Schlüssel in zehn Minuten), mehr als vier gleichzeitige Uploads je Schlüssel (`too-many-uploads`), Warteschlange der Prüfungen voll oder Warteschlange der Veröffentlichungen voll (`publish-queue-full`)",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					},
+					"503": {
+						"description": "`registry-broken`: `courses.json` ist vorhanden, ließ sich aber nicht laden; jeder Schreibzugriff wird verweigert, bis die Datei wiederhergestellt ist",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/CourseErrorResponse" }
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"webhooks": {}
+}

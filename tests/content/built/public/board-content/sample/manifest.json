@@ -1,0 +1,455 @@
+{
+	"version": 1,
+	"modul": "sample",
+	"quelle": {
+		"repo": "boardwalk",
+		"commit": "13dbaf4003c3585450e3a0aefde3573d7d124ffd",
+		"boardAbgeglichenAm": "2026-11-22",
+		"importiertAm": "2026-11-22T17:35:08.574Z"
+	},
+	"page": {
+		"id": "page:sample",
+		"name": "Sample course"
+	},
+	"course": {
+		"order": 1,
+		"guide": "staff",
+		"default": true
+	},
+	"frames": [
+		{
+			"id": "frame:sample-01-welcome",
+			"miroFrameId": "sample-01-welcome",
+			"folie": "basics/01-welcome",
+			"slug": "basics-01-welcome",
+			"gruppe": "basics",
+			"titel": "Sample course",
+			"x": 0,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/basics-01-welcome.html",
+				"thumb": "/board-content/sample/thumbs/basics-01-welcome.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/basics-01-welcome.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-02-text-blocks",
+			"miroFrameId": "sample-02-text-blocks",
+			"folie": "basics/02-text-blocks",
+			"slug": "basics-02-text-blocks",
+			"gruppe": "basics",
+			"titel": "Text blocks",
+			"x": 4567,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/basics-02-text-blocks.html",
+				"thumb": "/board-content/sample/thumbs/basics-02-text-blocks.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/basics-02-text-blocks.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-03-copy-texts",
+			"miroFrameId": "sample-03-copy-texts",
+			"folie": "basics/03-copy-texts",
+			"slug": "basics-03-copy-texts",
+			"gruppe": "basics",
+			"titel": "Two copy texts",
+			"x": 9134,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/basics-03-copy-texts.html",
+				"thumb": "/board-content/sample/thumbs/basics-03-copy-texts.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/basics-03-copy-texts.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [
+				{
+					"titel": "First prompt",
+					"url": "/board-content/sample/docs/basics-03-copy-texts-1.txt",
+					"herkunft": "quelle",
+					"format": "text",
+					"anker": 1
+				},
+				{
+					"titel": "Second prompt",
+					"url": "/board-content/sample/docs/basics-03-copy-texts-2.txt",
+					"herkunft": "quelle",
+					"format": "text",
+					"anker": 2
+				}
+			],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-04-download",
+			"miroFrameId": "sample-04-download",
+			"folie": "basics/04-download",
+			"slug": "basics-04-download",
+			"gruppe": "basics",
+			"titel": "A file to download",
+			"x": 13701,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/basics-04-download.html",
+				"thumb": "/board-content/sample/thumbs/basics-04-download.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/basics-04-download.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [
+				{
+					"titel": "Sample data",
+					"url": "/board-content/sample/docs/basics-04-download-1.csv",
+					"herkunft": "quelle",
+					"art": "datei",
+					"dateiname": "sample-data.csv",
+					"bytes": 51
+				}
+			],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-05-work-area",
+			"miroFrameId": "sample-05-work-area",
+			"folie": "basics/05-work-area",
+			"slug": "basics-05-work-area",
+			"gruppe": "basics",
+			"titel": "Work area",
+			"x": 18268,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/basics-05-work-area.html",
+				"thumb": "/board-content/sample/thumbs/basics-05-work-area.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/basics-05-work-area.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-06-no-guide-note",
+			"miroFrameId": "sample-06-no-guide-note",
+			"folie": "basics/06-no-guide-note",
+			"slug": "basics-06-no-guide-note",
+			"gruppe": "basics",
+			"titel": "A slide without a guide note",
+			"x": 22835,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/basics-06-no-guide-note.html",
+				"thumb": "/board-content/sample/thumbs/basics-06-no-guide-note.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/basics-06-no-guide-note.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-07-checklist",
+			"miroFrameId": "sample-07-checklist",
+			"folie": "basics/07-checklist",
+			"slug": "basics-07-checklist",
+			"gruppe": "basics",
+			"titel": "Checklist",
+			"x": 27402,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/basics-07-checklist.html",
+				"thumb": "/board-content/sample/thumbs/basics-07-checklist.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/basics-07-checklist.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-08-quiz",
+			"miroFrameId": "sample-08-quiz",
+			"folie": "features/08-quiz",
+			"slug": "features-08-quiz",
+			"gruppe": "features",
+			"titel": "A quiz",
+			"x": 0,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/features-08-quiz.html",
+				"thumb": "/board-content/sample/thumbs/features-08-quiz.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/features-08-quiz.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": [],
+			"quiz": [
+				{
+					"nr": 1,
+					"titel": "Sample quiz",
+					"url": "/board-content/sample/quiz/features-08-quiz-1.json",
+					"hash": "3b5319306c19",
+					"anzahl": 6,
+					"box": {
+						"x": 1280,
+						"y": 205,
+						"w": 2880,
+						"h": 1989
+					},
+					"akzent": "#3d7beb",
+					"akzentDunkel": "#1d56c9"
+				}
+			]
+		},
+		{
+			"id": "frame:sample-09-interactive",
+			"miroFrameId": "sample-09-interactive",
+			"folie": "features/09-interactive",
+			"slug": "features-09-interactive",
+			"gruppe": "features",
+			"titel": "A small interactive area",
+			"x": 4567,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/features-09-interactive.html",
+				"thumb": "/board-content/sample/thumbs/features-09-interactive.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/features-09-interactive.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": [],
+			"interaktiv": [
+				{
+					"nr": 1,
+					"titel": "Click counter",
+					"url": "/board-content/sample/interaktiv/features-09-interactive-1.html"
+				}
+			]
+		},
+		{
+			"id": "frame:sample-10-large-file",
+			"miroFrameId": "sample-10-large-file",
+			"folie": "features/10-large-file",
+			"slug": "features-10-large-file",
+			"gruppe": "features",
+			"titel": "A large file",
+			"x": 9134,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/features-10-large-file.html",
+				"thumb": "/board-content/sample/thumbs/features-10-large-file.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/features-10-large-file.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": [],
+			"interaktiv": [
+				{
+					"nr": 1,
+					"titel": "File viewer",
+					"url": "/board-content/sample/interaktiv/features-10-large-file-1.html",
+					"dateien": [
+						{
+							"name": "dummy.wasm",
+							"url": "/board-content/sample/interaktiv/features-10-large-file-1/dummy.wasm",
+							"bytes": 8
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "frame:sample-11-before-paths",
+			"miroFrameId": "sample-11-before-paths",
+			"folie": "features/11-before-paths",
+			"slug": "features-11-before-paths",
+			"gruppe": "features",
+			"titel": "Before the paths",
+			"x": 13701,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/features-11-before-paths.html",
+				"thumb": "/board-content/sample/thumbs/features-11-before-paths.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/features-11-before-paths.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-12-path-a",
+			"miroFrameId": "sample-12-path-a",
+			"folie": "features/12-path-a",
+			"slug": "features-12-path-a",
+			"gruppe": "features",
+			"titel": "Path A",
+			"x": 18268,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/features-12-path-a.html",
+				"thumb": "/board-content/sample/thumbs/features-12-path-a.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/features-12-path-a.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-13-path-b",
+			"miroFrameId": "sample-13-path-b",
+			"folie": "features/13-path-b",
+			"slug": "features-13-path-b",
+			"gruppe": "features",
+			"titel": "Path B",
+			"x": 18268,
+			"y": 10200,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/features-13-path-b.html",
+				"thumb": "/board-content/sample/thumbs/features-13-path-b.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/features-13-path-b.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-14-after-paths",
+			"miroFrameId": "sample-14-after-paths",
+			"folie": "features/14-after-paths",
+			"slug": "features-14-after-paths",
+			"gruppe": "features",
+			"titel": "After the paths",
+			"x": 22835,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/sample/slides/features-14-after-paths.html",
+				"thumb": "/board-content/sample/thumbs/features-14-after-paths.webp",
+				"thumbSmall": "/board-content/sample/thumbs-s/features-14-after-paths.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		}
+	],
+	"wege": [
+		{
+			"vor": "frame:sample-11-before-paths",
+			"nach": "frame:sample-14-after-paths",
+			"oben": {
+				"frames": [
+					"frame:sample-12-path-a"
+				],
+				"weg": "Path A",
+				"farbe": "#659df2",
+				"schrift": "#212121"
+			},
+			"unten": {
+				"frames": [
+					"frame:sample-13-path-b"
+				],
+				"weg": "Path B",
+				"farbe": "#212121",
+				"schrift": "#ffffff"
+			}
+		}
+	],
+	"gruppenNamen": {
+		"basics": "Basics",
+		"features": "Features"
+	},
+	"schriften": [
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-400-normal.woff2",
+			"gewicht": "400",
+			"bereich": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-400-normal.woff2",
+			"gewicht": "400",
+			"bereich": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+			"gewicht": "600",
+			"bereich": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-600-normal.woff2",
+			"gewicht": "600",
+			"bereich": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-700-normal.woff2",
+			"gewicht": "700",
+			"bereich": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-700-normal.woff2",
+			"gewicht": "700",
+			"bereich": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+		}
+	]
+}

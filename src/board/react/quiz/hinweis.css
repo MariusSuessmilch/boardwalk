@@ -1,0 +1,57 @@
+/* Hinweis „Quiz läuft“: Pille oben mittig wie .kurs-follow (kurs.css) */
+.quiz-hinweis {
+	position: absolute;
+	top: var(--ui-gap);
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	max-width: calc(100% - 32px);
+	padding: 5px 5px 5px 14px;
+	border-radius: 999px;
+	background: var(--ui-panel);
+	box-shadow: var(--ui-shadow);
+	font-size: 14px;
+	white-space: nowrap;
+}
+.quiz-hinweis-punkt {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--ui-live);
+}
+.quiz-hinweis button {
+	height: 30px;
+	padding: 0 14px;
+	border: none;
+	border-radius: 999px;
+	background: var(--board-dark);
+	color: #fff;
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+.quiz-hinweis button:focus-visible {
+	outline: 3px solid var(--ui-focus);
+	outline-offset: 2px;
+}
+/* Steht „Du folgst …“ oben, rückt der Hinweis darunter */
+.kurs-follow ~ .quiz-hinweis {
+	top: calc(var(--ui-gap) + 52px);
+}
+@media (max-width: 600px) {
+	.board-root .quiz-hinweis {
+		top: calc(var(--ui-gap) + 52px + 8px);
+	}
+	.board-root .kurs-follow ~ .quiz-hinweis {
+		top: calc(var(--ui-gap) + 52px + 8px + 52px);
+	}
+}
+@media (pointer: coarse) {
+	.quiz-hinweis button {
+		min-width: 44px;
+		height: 44px;
+	}
+}

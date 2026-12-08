@@ -1,0 +1,14 @@
+{
+	"threshold": 10,
+	"reporters": ["console"],
+	"ignore": [
+		"dist/**",
+		"node_modules/**",
+		"coverage/**",
+		"server/data/**",
+		"workflows/**",
+		"docs/**"
+	],
+	"gitignore": true,
+	"pattern": "**/*.{ts,tsx}"
+}

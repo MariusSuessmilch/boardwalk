@@ -1,0 +1,127 @@
+{
+	"version": 1,
+	"modul": "sample-wide",
+	"quelle": {
+		"repo": "boardwalk",
+		"commit": "13dbaf4003c3585450e3a0aefde3573d7d124ffd",
+		"boardAbgeglichenAm": "2026-11-22",
+		"importiertAm": "2026-11-22T17:35:09.587Z"
+	},
+	"page": {
+		"id": "page:sample-wide",
+		"name": "Sample course, wide"
+	},
+	"course": {
+		"order": 2,
+		"guide": "none"
+	},
+	"frames": [
+		{
+			"id": "frame:sample-wide-01-welcome-wide",
+			"miroFrameId": "sample-wide-01-welcome-wide",
+			"folie": "wide/01-welcome-wide",
+			"slug": "wide-01-welcome-wide",
+			"gruppe": "wide",
+			"titel": "Sample course, wide",
+			"x": 0,
+			"y": 0,
+			"w": 1920,
+			"h": 1080,
+			"slide": {
+				"html": "/board-content/sample-wide/slides/wide-01-welcome-wide.html",
+				"thumb": "/board-content/sample-wide/thumbs/wide-01-welcome-wide.webp",
+				"thumbSmall": "/board-content/sample-wide/thumbs-s/wide-01-welcome-wide.webp",
+				"width": 1920,
+				"height": 1080
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-wide-02-wide-text",
+			"miroFrameId": "sample-wide-02-wide-text",
+			"folie": "wide/02-wide-text",
+			"slug": "wide-02-wide-text",
+			"gruppe": "wide",
+			"titel": "Wide text",
+			"x": 2253,
+			"y": 0,
+			"w": 1920,
+			"h": 1080,
+			"slide": {
+				"html": "/board-content/sample-wide/slides/wide-02-wide-text.html",
+				"thumb": "/board-content/sample-wide/thumbs/wide-02-wide-text.webp",
+				"thumbSmall": "/board-content/sample-wide/thumbs-s/wide-02-wide-text.webp",
+				"width": 1920,
+				"height": 1080
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:sample-wide-03-wide-work-area",
+			"miroFrameId": "sample-wide-03-wide-work-area",
+			"folie": "wide/03-wide-work-area",
+			"slug": "wide-03-wide-work-area",
+			"gruppe": "wide",
+			"titel": "Wide work area",
+			"x": 4506,
+			"y": 0,
+			"w": 1920,
+			"h": 1080,
+			"slide": {
+				"html": "/board-content/sample-wide/slides/wide-03-wide-work-area.html",
+				"thumb": "/board-content/sample-wide/thumbs/wide-03-wide-work-area.webp",
+				"thumbSmall": "/board-content/sample-wide/thumbs-s/wide-03-wide-work-area.webp",
+				"width": 1920,
+				"height": 1080
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		}
+	],
+	"gruppenNamen": {
+		"wide": "Wide"
+	},
+	"schriften": [
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-400-normal.woff2",
+			"gewicht": "400",
+			"bereich": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-400-normal.woff2",
+			"gewicht": "400",
+			"bereich": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+			"gewicht": "600",
+			"bereich": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-600-normal.woff2",
+			"gewicht": "600",
+			"bereich": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-700-normal.woff2",
+			"gewicht": "700",
+			"bereich": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-700-normal.woff2",
+			"gewicht": "700",
+			"bereich": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+		}
+	]
+}

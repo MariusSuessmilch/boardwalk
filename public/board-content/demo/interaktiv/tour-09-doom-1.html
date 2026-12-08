@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Freedoom</title>
+		<!--
+		  Start page of the Doom engine for the demo slide "Does it run Doom?". On the board it runs in a sandboxed iframe
+		  (sandbox allow-scripts, content security policy without network, plus only 'wasm-unsafe-eval'). It loads nothing
+		  itself: it asks the board for the files of the area (data-interaktiv-dateien in folie.html), the board loads them
+		  from its own address and passes them in with postMessage. Then doom.js runs as a script in the document, doom.wasm
+		  is compiled from memory (instantiateWasm), freedoom1.wad and the settings go into the engine's in-memory file system.
+
+		  Engine, WebAssembly and game data are not in Git (GPL-2, 29 MB): content-quellen/demo/tools/doom/build.sh puts them
+		  into content-quellen/demo/build/doom/, licences in LICENSES.md next to this file. Area 744 × 619 px: a bar of 60 px
+		  at the top, on its right room for the board's "Fertig" button, below it the picture of the engine in 4:3.
+		  Colours are the values of the Boardwalk tokens (neutral 900 and 800, accent), the board passes the module's font in.
+		-->
+		<style>
+			html,
+			body {
+				margin: 0;
+				width: 100%;
+				height: 100%;
+				overflow: hidden;
+				background: #000;
+			}
+			body {
+				font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+				color: #efeeeb;
+				-webkit-user-select: none;
+				user-select: none;
+			}
+			#bar {
+				position: absolute;
+				left: 0;
+				top: 0;
+				right: 0;
+				height: 60px;
+				box-sizing: border-box;
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				padding: 0 24px;
+				background: #1d1c1a;
+				border-bottom: 3px solid #3d7beb;
+				font-size: 16px;
+				color: #a8a49c;
+			}
+			#bar b {
+				color: #ffffff;
+				font-weight: 700;
+				font-size: 18px;
+			}
+			#picture {
+				position: absolute;
+				left: 0;
+				right: 0;
+				top: 60px;
+				bottom: 0;
+			}
+			#canvas {
+				display: block;
+				width: 100%;
+				height: 100%;
+				background: #000;
+				outline: none;
+			}
+			#state {
+				position: absolute;
+				left: 0;
+				right: 0;
+				top: 60px;
+				bottom: 0;
+				box-sizing: border-box;
+				padding: 0 60px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: 14px;
+				text-align: center;
+				background: #1d1c1a;
+			}
+			#state[hidden] {
+				display: none;
+			}
+			#state p {
+				margin: 0;
+				font-size: 20px;
+				font-weight: 700;
+				color: #ffffff;
+			}
+			#state small {
+				font-size: 16px;
+				color: #a8a49c;
+				min-height: 1em;
+			}
+			.progress {
+				width: 320px;
+				height: 8px;
+				border-radius: 4px;
+				background: #4a4742;
+				overflow: hidden;
+			}
+			.progress[hidden] {
+				display: none;
+			}
+			.progress i {
+				display: block;
+				width: 0;
+				height: 100%;
+				background: #3d7beb;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="bar"><b>Freedoom: Phase 1</b><span>Doom engine, built from source</span></div>
+		<div id="picture"><canvas id="canvas" tabindex="-1"></canvas></div>
+		<div id="state">
+			<p id="line">Loading the game data …</p>
+			<div class="progress" id="progress"><i></i></div>
+			<small id="amount"></small>
+		</div>
+		<script>
+			'use strict'
+			;(() => {
+				// Engine settings (Chocolate Doom, keys as DOS scan codes as in default.cfg of doom-wasm): WASD and the arrow
+				// keys move, Space fires, E uses. Off: mouse, full screen (key_fullscreen 0), sound (-nosound below).
+				const SETTINGS =
+					[
+						'startup_delay 0',
+						'show_diskicon 0',
+						'fullscreen 0',
+						'grabmouse 0',
+						'use_mouse 0',
+						'use_joystick 0',
+						'show_messages 1',
+						'screenblocks 10',
+						'detaillevel 0',
+						'usegamma 0',
+						'snd_sfxdevice 0',
+						'snd_musicdevice 0',
+						'key_right 25',
+						'key_left 24',
+						'key_up 17',
+						'key_down 31',
+						'key_strafeleft 30',
+						'key_straferight 32',
+						'key_fire 57',
+						'key_use 18',
+						'key_strafe 46',
+						'key_speed 42',
+						'key_fullscreen 0',
+					].join('\n') + '\n'
+				// Straight into the first level (E1M1, skill 2 of 5) instead of the title screen with its demo loop: whoever
+				// clicks Play is in the game at once and does not need the menu.
+				const ARGUMENTS = [
+					'-iwad',
+					'/freedoom1.wad',
+					'-window',
+					'-nogui',
+					'-nosound',
+					'-config',
+					'/doom.cfg',
+					'-skill',
+					'2',
+					'-warp',
+					'1',
+					'1',
+				]
+				const FILES = ['doom.js', 'doom.wasm', 'freedoom1.wad']
+
+				const canvas = document.getElementById('canvas')
+				const state = document.getElementById('state')
+				const line = document.getElementById('line')
+				const progress = document.getElementById('progress')
+				const amount = document.getElementById('amount')
+				const mb = (bytes) => (bytes / 1048576).toFixed(1)
+				const report = (text, small = '') => {
+					line.textContent = text
+					amount.textContent = small
+					progress.hidden = true
+					state.hidden = false
+				}
+				canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+
+				let started = false
+				async function start(files) {
+					if (!FILES.every((n) => files[n] instanceof ArrayBuffer)) throw new Error('Files incomplete')
+					line.textContent = 'Starting the engine …'
+					amount.textContent = ''
+					progress.hidden = true
+					const script = document.createElement('script')
+					script.textContent = new TextDecoder().decode(files['doom.js'])
+					document.head.append(script)
+					// The engine's factory keeps the name it was built with (build.sh, EXPORT_NAME).
+					const engine = await window.erzeugeDoom({
+						canvas,
+						// Compile doom.wasm from memory instead of fetching it (the iframe has no network).
+						instantiateWasm: (imports, done) => {
+							WebAssembly.instantiate(files['doom.wasm'], imports).then(
+								(result) => done(result.instance),
+								(error) => report('The game could not start.', String(error?.message ?? error)),
+							)
+							return {}
+						},
+						noInitialRun: true,
+						locateFile: (path) => path,
+						print: (text) => console.log('[doom]', text),
+						printErr: (text) => console.warn('[doom]', text),
+						onAbort: (reason) => report('The game stopped.', String(reason ?? '')),
+					})
+					engine.FS.writeFile('/freedoom1.wad', new Uint8Array(files['freedoom1.wad']))
+					engine.FS.writeFile('/doom.cfg', SETTINGS)
+					state.hidden = true
+					canvas.focus()
+					try {
+						engine.callMain(ARGUMENTS)
+					} catch (e) {
+						if (e !== 'unwind' && e?.name !== 'ExitStatus') throw e
+					}
+				}
+
+				addEventListener('message', (e) => {
+					if (e.source !== parent) return
+					const d = e.data
+					if (!d || typeof d !== 'object' || started) return
+					if (d.typ === 'board-dateien-fortschritt') {
+						const share = d.gesamt > 0 ? Math.min(1, d.geladen / d.gesamt) : 0
+						progress.firstElementChild.style.width = `${(share * 100).toFixed(1)}%`
+						amount.textContent = d.gesamt > 0 ? `${mb(d.geladen)} of ${mb(d.gesamt)} MB` : ''
+					} else if (d.typ === 'board-dateien-fehlen') {
+						started = true
+						report('The game data is not on this server.', 'Engine and Freedoom are not installed here.')
+					} else if (d.typ === 'board-dateien' && d.dateien) {
+						started = true
+						start(d.dateien).catch((error) => {
+							console.warn('[doom]', error)
+							report('The game could not start.', String(error?.message ?? error))
+						})
+					}
+				})
+
+				if (parent === window) report('The game runs only on the board.')
+				else parent.postMessage({ typ: 'board-dateien-bitte' }, '*')
+			})()
+		</script>
+	</body>
+</html>

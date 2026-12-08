@@ -1,0 +1,71 @@
+{
+	"titel": "Sample quiz",
+	"fragen": [
+		{
+			"frage": "How many rows does the sample course have?",
+			"antworten": [
+				"One",
+				"Two",
+				"Three",
+				"Four"
+			],
+			"richtig": 1,
+			"begruendung": "The rows are called Basics and Features."
+		},
+		{
+			"frage": "Who answers the quiz on their own screen?",
+			"antworten": [
+				"Only the trainer",
+				"Nobody",
+				"Every participant",
+				"Only the first guest"
+			],
+			"richtig": 2,
+			"begruendung": "Everybody who joined answers for themselves."
+		},
+		{
+			"frage": "Which file does the download slide offer?",
+			"antworten": [
+				"A CSV file",
+				"A video",
+				"A PDF",
+				"A slide deck"
+			],
+			"richtig": 0,
+			"begruendung": "The card under the slide holds sample-data.csv."
+		},
+		{
+			"frage": "How wide is a slide of the sample course?",
+			"antworten": [
+				"1280 px",
+				"1600 px",
+				"1920 px",
+				"2560 px"
+			],
+			"richtig": 1,
+			"begruendung": "The sample slides are 1600 by 900 pixels."
+		},
+		{
+			"frage": "Which test course has the wider slides?",
+			"antworten": [
+				"sample",
+				"Both are the same",
+				"Neither has slides",
+				"sample-wide"
+			],
+			"richtig": 3,
+			"begruendung": "The slides of sample-wide are 1920 by 1080 pixels."
+		},
+		{
+			"frage": "What does the trainer do after the last question?",
+			"antworten": [
+				"Deletes the board",
+				"Starts a new course",
+				"Ends the quiz",
+				"Hides the slide"
+			],
+			"richtig": 2,
+			"begruendung": "The trainer ends the quiz, then everybody sees the result."
+		}
+	]
+}

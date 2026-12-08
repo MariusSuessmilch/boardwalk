@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<title>Files on the board</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			.kinds {
+				flex: 1;
+				justify-content: space-between;
+			}
+			.kinds .demo-table th,
+			.kinds .demo-table td {
+				padding: 16px 16px;
+			}
+			.kinds .demo-table td:nth-child(3) {
+				font-variant-numeric: tabular-nums;
+				white-space: nowrap;
+			}
+			.kinds .demo-table td:nth-child(2) {
+				color: var(--color-text-muted);
+			}
+			.drop {
+				flex: none;
+				width: 400px;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+		<header class="bw-slide__titlebar">
+			<div class="bw-slide__heading">
+				<span class="bw-slide__section">Tour</span>
+				<h1 class="bw-slide__title">Drag a file onto the board</h1>
+			</div>
+			<span class="bw-slide__meta">6 / 17</span>
+		</header>
+		<main class="bw-slide__body">
+			<div class="demo-col kinds">
+				<table class="demo-table">
+					<thead>
+						<tr>
+							<th>Kind</th>
+							<th>Files</th>
+							<th>Up to</th>
+							<th>On the board</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th>Image</th>
+							<td>PNG, JPG, GIF, WebP</td>
+							<td>20 MB</td>
+							<td>Shown as an image</td>
+						</tr>
+						<tr>
+							<th>PDF</th>
+							<td>PDF</td>
+							<td>20 MB</td>
+							<td>Opens in place, page by page</td>
+						</tr>
+						<tr>
+							<th>Video</th>
+							<td>MP4, WebM, MOV</td>
+							<td>50 MB</td>
+							<td>Plays in place after a click</td>
+						</tr>
+						<tr>
+							<th>Text, code</th>
+							<td>TXT, MD, CSV, JSON, SVG, code files</td>
+							<td>5 MB</td>
+							<td>File card with the first lines</td>
+						</tr>
+						<tr>
+							<th>Office</th>
+							<td>DOCX, XLSX, PPTX</td>
+							<td>20 MB</td>
+							<td>File card to download</td>
+						</tr>
+					</tbody>
+				</table>
+				<p class="demo-caption">
+					Every file can be downloaded under its own name. A room holds up to 500 MB. Guests can add files too.
+				</p>
+			</div>
+			<div class="demo-try drop">
+				<span class="demo-try__title">Drag a file here</span>
+				<span class="demo-try__hint">or paste it: <kbd class="demo-kbd">Ctrl</kbd> <kbd class="demo-kbd">V</kbd>, on a Mac <kbd class="demo-kbd">Cmd</kbd> <kbd class="demo-kbd">V</kbd></span>
+			</div>
+		</main>
+	</body>
+</html>

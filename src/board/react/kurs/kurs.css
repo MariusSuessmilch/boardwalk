@@ -1,0 +1,386 @@
+/* Kurs-Funktionen: Abdeckung ausgeblendeter Folien, Timer, Folgen, Personen-Anzeige. Farben aus .board-root,
+   Panel-Optik aus chrome.css. */
+
+/* Abdeckungen in der Weltebene (Seitenkoordinaten, Schrift relativ zum Frame) */
+.kurs-covers {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+.kurs-cover,
+.kurs-dim {
+	position: absolute;
+	box-sizing: border-box;
+}
+.kurs-cover {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--board-light);
+	pointer-events: auto;
+	cursor: default;
+}
+.kurs-dim {
+	background: rgba(33, 33, 33, 0.55);
+	pointer-events: none;
+}
+.kurs-cover-hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	font-weight: 500;
+	line-height: 1.2;
+	white-space: nowrap;
+	color: rgba(33, 33, 33, 0.4);
+}
+.kurs-cover-hint svg {
+	flex: none;
+	width: 1.3em;
+	height: 1.3em;
+}
+/* Trainer-Sicht: kleine Statuspille oben links in der Live-Farbe (die Abdunklung trägt den Zustand) */
+.kurs-dim .kurs-cover-hint {
+	position: absolute;
+	left: 1.2em;
+	top: 1.2em;
+	gap: 0.4em;
+	padding: 0.4em 0.85em 0.4em 0.7em;
+	border-radius: 999px;
+	background: var(--ui-live);
+	color: var(--ui-on-live);
+	box-shadow: 0 0.1em 0.4em rgba(0, 0, 0, 0.18);
+}
+.kurs-dim .kurs-cover-hint svg {
+	width: 1.15em;
+	height: 1.15em;
+}
+
+/* Timer im Panel oben rechts (wie Miro): Uhr-Symbol bzw. Restzeit, Staff öffnet per Klick darunter das
+   Timer-Fenster. Ziffern in der Board-Schrift (Mittel) wie auf den Folien. */
+.kurs-timer,
+.kurs-timer-abbild {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+}
+.kurs-timer[data-idle] {
+	display: none;
+}
+.kurs-timer-show,
+.kurs-timer-trigger[data-active] {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	width: auto;
+	height: 36px;
+	padding: 0 10px 0 8px;
+}
+.kurs-timer-show {
+	color: var(--ui-text);
+}
+.kurs-timer-time,
+.kurs-timer-big,
+.kurs-timer-input {
+	font-family: var(--board-font);
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+}
+.kurs-timer-time {
+	font-size: 18px;
+	line-height: 1;
+}
+.kurs-timer[data-running] .kurs-timer-time,
+.kurs-timer[data-running] .kurs-timer-big,
+.kurs-timer-abbild[data-running] .kurs-timer-time {
+	color: var(--ui-accent-text);
+}
+/* Alarm: live, alle sehen ihn */
+.kurs-timer[data-flashing] .kurs-timer-time,
+.kurs-timer[data-flashing] .kurs-timer-big {
+	color: var(--ui-live-text);
+	animation: kurs-pulse 1s ease-in-out infinite;
+}
+
+/* Timer-Fenster: rechtsbündig unter dem Panel oben rechts (dessen Rahmen ist der Bezug) */
+.kurs-timer-pop {
+	top: calc(100% + 8px);
+	right: 0;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: 272px;
+	padding: 12px;
+	cursor: default;
+}
+.kurs-timer-dial {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.kurs-timer-big {
+	flex: 1;
+	min-width: 0;
+	height: 56px;
+	padding: 0;
+	border: none;
+	border-radius: var(--ui-radius-s);
+	background: transparent;
+	color: var(--ui-text);
+	font-size: 44px;
+	line-height: 56px;
+	text-align: center;
+}
+button.kurs-timer-big {
+	cursor: text;
+}
+button.kurs-timer-big:hover {
+	background: var(--ui-hover);
+}
+.kurs-timer-input {
+	flex: 1;
+	box-sizing: border-box;
+	min-width: 0;
+	height: 56px;
+	padding: 0 8px;
+	border: 2px solid var(--ui-focus);
+	border-radius: var(--ui-radius-s);
+	outline: none;
+	background: #fff;
+	color: var(--board-dark);
+	font-size: 32px;
+	text-align: center;
+}
+.kurs-timer-presets {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 6px;
+}
+.kurs-timer-presets button {
+	height: 32px;
+	padding: 0;
+	border: 1px solid var(--ui-line);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--ui-text);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+}
+.kurs-timer-presets button:hover {
+	background: var(--ui-hover);
+}
+.kurs-timer-presets button[aria-pressed='true'] {
+	border-color: transparent;
+	background: var(--ui-selected-bg);
+	color: var(--ui-selected-fg);
+}
+.kurs-timer-actions {
+	display: flex;
+	gap: 6px;
+}
+.kurs-timer-toggle {
+	flex: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 40px;
+	border: none;
+	border-radius: var(--ui-radius);
+	background: var(--board-teal);
+	color: var(--board-dark);
+	font: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	cursor: pointer;
+}
+.kurs-timer-toggle:hover {
+	background: #74c2bf;
+}
+.kurs-timer-actions .ui-btn {
+	width: 40px;
+	height: 40px;
+}
+@keyframes kurs-pulse {
+	50% {
+		opacity: 0.35;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.kurs-timer[data-flashing] .kurs-timer-time,
+	.kurs-timer[data-flashing] .kurs-timer-big {
+		animation: none;
+	}
+}
+
+/* Folgen: Hinweis oben mittig, Rahmen in der Farbe der Person bzw. in der Live-Farbe, wenn sie präsentiert */
+.kurs-follow {
+	position: absolute;
+	top: var(--ui-gap);
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	max-width: calc(100% - 32px);
+	padding: 5px 5px 5px 14px;
+	border-radius: 999px;
+	background: var(--ui-panel);
+	box-shadow: var(--ui-shadow);
+	font-size: 14px;
+	white-space: nowrap;
+}
+.kurs-follow button {
+	height: 30px;
+	padding: 0 14px;
+	border: none;
+	border-radius: 999px;
+	background: var(--board-dark);
+	color: #fff;
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+.kurs-follow button[data-kurs-rejoin] {
+	background: var(--board-teal);
+	color: var(--board-dark);
+}
+.kurs-follow-outline {
+	position: absolute;
+	inset: 0;
+	border: 3px solid;
+	pointer-events: none;
+}
+/* Punkt im Hinweis in derselben Farbe wie der Rahmen (präsentiert die Person: Live-Farbe) */
+.kurs-person-dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+}
+
+/* Personen-Anzeige: Avatar-Stapel mit Zahl (im Panel oben rechts) */
+.kurs-people {
+	position: relative;
+	display: inline-flex;
+}
+.kurs-people-trigger {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 36px;
+	padding: 0 6px 0 4px;
+	border: none;
+	border-radius: var(--ui-radius-s);
+	background: transparent;
+	color: var(--ui-text);
+	font: inherit;
+	cursor: pointer;
+}
+.kurs-people-trigger:hover {
+	background: var(--ui-hover);
+}
+.kurs-people-trigger[aria-expanded='true'] {
+	background: var(--ui-selected-bg);
+}
+.kurs-avatars {
+	display: inline-flex;
+	align-items: center;
+}
+.kurs-avatar {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+.kurs-avatars .kurs-avatar + .kurs-avatar {
+	margin-left: -9px;
+}
+.kurs-people-count {
+	min-width: 1ch;
+	font-size: 14px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+.kurs-people-list {
+	top: calc(100% + 10px);
+	right: 0;
+	min-width: 250px;
+	max-width: min(320px, calc(100vw - 32px));
+	max-height: 60vh;
+	overflow: auto;
+}
+.kurs-people-list li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 36px;
+	padding: 2px 6px;
+	border-radius: var(--ui-radius-s);
+	font-size: 14px;
+}
+.kurs-people-list .kurs-avatar {
+	width: 26px;
+	height: 26px;
+	border-width: 0;
+	font-size: 10px;
+}
+.kurs-person-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.kurs-people-list small {
+	color: var(--ui-muted);
+}
+.kurs-people-list button {
+	height: 26px;
+	padding: 0 10px;
+	border: 1px solid rgba(33, 33, 33, 0.2);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--board-dark);
+	font: inherit;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+}
+.kurs-people-list button:hover {
+	background: var(--ui-hover);
+}
+.kurs-people-list button[aria-pressed='true'] {
+	border-color: transparent;
+	background: var(--ui-selected-bg);
+	color: var(--ui-selected-fg);
+}
+
+/* Touch: Bedienelemente mindestens 44 px hoch (Panel oben rechts ist dann 52 px hoch, siehe chrome.css) */
+@media (pointer: coarse) {
+	.kurs-timer-show,
+	.kurs-timer-trigger[data-active],
+	.kurs-timer-presets button,
+	.kurs-timer-toggle,
+	.kurs-people-trigger,
+	.kurs-people-list button,
+	.kurs-follow button {
+		height: 44px;
+	}
+	.kurs-people-list li {
+		min-height: 44px;
+	}
+	.kurs-timer-actions .ui-btn {
+		width: 44px;
+		height: 44px;
+	}
+}

@@ -1,0 +1,6 @@
+/* Basis der Fixture-Folien */
+@font-face { font-family: 'DIN'; src: url('../../design/fonts/DINNextRoundedLTPro-Regular.otf') format('opentype'); font-weight: 400; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DIN', sans-serif; width: 1200px; height: 900px; overflow: hidden; background: #fafafa; }
+:root { --module-accent: #cc8a7a; }
+.module-stripe { height: 22px; background: var(--module-accent) url('bilder/n8n/node.png') no-repeat; }

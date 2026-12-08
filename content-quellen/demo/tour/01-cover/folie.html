@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<title>Boardwalk demo</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			.cover {
+				flex-direction: row;
+			}
+			.cover__main {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				justify-content: center;
+				gap: 40px;
+				min-width: 0;
+				padding: 72px 72px 72px var(--slide-margin);
+			}
+			.cover__logo {
+				display: block;
+				width: 361px;
+				height: 54px;
+			}
+			.cover__claim {
+				font-size: 88px;
+				font-weight: 700;
+				line-height: 1.04;
+				letter-spacing: -0.015em;
+			}
+			.cover__rows {
+				display: flex;
+				align-items: center;
+				gap: 16px;
+				color: var(--color-text-muted);
+				font-size: var(--slide-text-caption);
+			}
+			.cover__move {
+				display: flex;
+				flex: none;
+				flex-direction: column;
+				justify-content: center;
+				gap: 36px;
+				width: 600px;
+				padding: 72px 64px;
+				border-left: 3px solid var(--module-accent);
+				background: var(--module-accent-soft);
+			}
+			.moves {
+				display: flex;
+				flex-direction: column;
+				gap: 28px;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			.moves li {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+			}
+			.moves strong {
+				font-size: var(--slide-text-body);
+				line-height: 1.2;
+			}
+			.moves span {
+				color: var(--color-text-muted);
+				font-size: var(--slide-text-caption);
+				line-height: 1.5;
+			}
+		</style>
+	</head>
+	<body class="bw-slide cover">
+		<div class="cover__main">
+			<img class="cover__logo" src="../../theme/logo.svg" alt="Boardwalk" />
+			<h1 class="cover__claim">Walk your group through a workshop.</h1>
+			<p class="bw-slide__lead bw-slide__muted">
+				This demo board shows what Boardwalk does and what to ask your agent for to build a board of your own.
+			</p>
+			<p class="cover__rows">
+				<span class="bw-slide__section">Tour</span> slides 1 to 11
+				<span class="bw-slide__section">Build with your agent</span> slides 12 to 17
+			</p>
+		</div>
+		<aside class="cover__move">
+			<h2 class="bw-slide-card__title">How to move</h2>
+			<ul class="moves">
+				<li>
+					<strong>Move around</strong>
+					<span>Scroll, or hold <kbd class="demo-kbd">Space</kbd> and drag</span>
+				</li>
+				<li>
+					<strong>Zoom</strong>
+					<span><kbd class="demo-kbd">Ctrl</kbd> or <kbd class="demo-kbd">Cmd</kbd> and scroll, or pinch</span>
+				</li>
+				<li>
+					<strong>Next slide</strong>
+					<span
+						>Arrow keys
+						<kbd class="demo-kbd" aria-label="Right arrow"
+							><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></kbd
+						>
+						and
+						<kbd class="demo-kbd" aria-label="Left arrow"
+							><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" /></svg></kbd
+						></span>
+				</li>
+				<li>
+					<strong>All slides</strong>
+					<span>Click the slide title at the bottom of the screen</span>
+				</li>
+			</ul>
+		</aside>
+	</body>
+</html>

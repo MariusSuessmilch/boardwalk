@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<title>A small interactive area</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../sample.css" />
+		<style>
+			.area {
+				display: flex;
+				flex: none;
+				flex-direction: column;
+				width: 780px;
+				overflow: hidden;
+				border: 2px solid var(--slide-card-border);
+				border-radius: var(--slide-radius);
+				background: var(--slide-bg);
+			}
+			.area__bar {
+				display: flex;
+				flex: none;
+				align-items: center;
+				height: 60px;
+				padding: 0 28px;
+				border-bottom: 3px solid var(--module-accent);
+				background: var(--module-accent-soft);
+				font-size: 20px;
+				font-weight: 700;
+			}
+			.area__main {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: 22px;
+				padding: 24px 40px;
+				text-align: center;
+			}
+			.area__clock {
+				font-size: 88px;
+				font-weight: 700;
+				line-height: 1;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+			<header class="bw-slide__titlebar">
+				<div class="bw-slide__heading">
+					<span class="bw-slide__section">Features</span>
+					<h1 class="bw-slide__title">A small interactive area</h1>
+				</div>
+			</header>
+			<main class="bw-slide__body">
+				<div class="sample-col sample-fill">
+					<p class="bw-slide__lead">A slide can hold a small web page.</p>
+					<p>It runs only for the person who starts it.</p>
+				</div>
+				<div class="area" data-interaktiv="counter.html" data-interaktiv-titel="Click counter">
+					<div class="area__bar">Click counter</div>
+					<div class="area__main">
+						<div class="area__clock">0</div>
+						<button class="bw-slide-button" type="button" data-interaktiv-start>Start</button>
+					</div>
+				</div>
+			</main>
+	</body>
+</html>

@@ -1,0 +1,269 @@
+/* Panel „Kurs-Boards“: Dialog aus chrome.css (.ui-backdrop, .ui-dialog), Farben und Maße aus deren Variablen. */
+.kb-dialog {
+	width: min(680px, calc(100% - 32px));
+}
+.kb-dialog h2:focus {
+	outline: none;
+}
+.kb-inhalt {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 14px 20px 20px;
+	overflow: auto;
+	font-size: 15px;
+}
+.kb-inhalt p {
+	margin: 0;
+}
+.kb-kopf {
+	display: flex;
+	justify-content: flex-end;
+}
+.kb-liste {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.kb-zeile {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 0;
+	border-top: 1px solid var(--ui-line);
+}
+.kb-zeile:first-child {
+	border-top: 0;
+}
+.kb-zeile-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+.kb-name {
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+.kb-meta {
+	font-size: 13px;
+	color: var(--ui-muted);
+}
+.kb-aktionen {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.kb-aktionen-ende {
+	justify-content: flex-end;
+}
+.kb-knopf {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 36px;
+	padding: 0 14px;
+	border: 1px solid var(--ui-line);
+	border-radius: var(--ui-radius-s);
+	background: var(--ui-panel);
+	color: var(--ui-text);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+}
+.kb-knopf:hover:not(:disabled) {
+	background: var(--ui-hover);
+}
+.kb-knopf:disabled {
+	color: var(--ui-disabled);
+	cursor: default;
+}
+.kb-haupt {
+	border-color: var(--ui-text);
+	background: var(--ui-text);
+	color: var(--ui-panel);
+}
+.kb-haupt:hover:not(:disabled) {
+	background: #3a3a3a;
+}
+.kb-haupt:disabled {
+	border-color: var(--ui-disabled);
+	background: var(--ui-disabled);
+	color: var(--ui-panel);
+}
+.kb-dialog :is(.kb-knopf, input, select, a):focus-visible,
+.kb-dialog h2:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 2px;
+}
+.kb-live {
+	min-height: 0;
+	font-size: 13px;
+	color: var(--ui-accent-text);
+}
+.kb-live:empty {
+	display: none;
+}
+.kb-fehler {
+	font-size: 14px;
+	color: var(--ui-danger);
+}
+.kb-zustand {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 8px 0;
+}
+.kb-frage,
+.kb-neuer-link,
+.kb-hinweise {
+	/* ohne border-box ragt die Nachfrage (flex-basis 100 % in der Zeile) um den Innenabstand über die Liste hinaus */
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	border-radius: var(--ui-radius);
+	background: var(--ui-selected-bg);
+}
+.kb-hinweise ul {
+	margin: 0;
+	padding-left: 18px;
+}
+.kb-hinweis {
+	font-size: 14px;
+	color: var(--ui-muted);
+}
+.kb-form,
+.kb-angelegt {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.kb-feld {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.kb-feld label,
+.kb-linkfeld label {
+	font-weight: 500;
+}
+.kb-feld :is(input, select),
+.kb-linkzeile input {
+	box-sizing: border-box;
+	width: 100%;
+	height: 40px;
+	padding: 0 10px;
+	border: 1px solid var(--ui-muted);
+	border-radius: var(--ui-radius-s);
+	background: var(--ui-panel);
+	color: var(--ui-text);
+	font: inherit;
+	font-size: 16px;
+}
+.kb-feld [aria-invalid='true'] {
+	border-color: var(--ui-danger);
+}
+.kb-vorschau {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 10px 12px;
+	border-radius: var(--ui-radius-s);
+	background: #f3f3f3;
+	overflow-wrap: anywhere;
+}
+.kb-vorschau-label {
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--ui-muted);
+}
+.kb-linkfeld {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.kb-linkzeile {
+	display: flex;
+	gap: 8px;
+}
+.kb-linkzeile input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.kb-angelegt-name {
+	overflow-wrap: anywhere;
+}
+@media (min-width: 601px) {
+	.kb-zeile {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.kb-zeile > .kb-live,
+	.kb-zeile > .kb-frage,
+	.kb-zeile > .kb-fehler {
+		flex: 1 0 100%;
+	}
+}
+@media (max-width: 600px) {
+	.kb-inhalt {
+		padding: 12px 14px 16px;
+	}
+	.kb-linkzeile {
+		flex-direction: column;
+	}
+	.kb-aktionen-ende {
+		flex-direction: column-reverse;
+	}
+	.kb-aktionen-ende .kb-knopf {
+		width: 100%;
+	}
+}
+@media (pointer: coarse) {
+	.kb-knopf {
+		min-height: 44px;
+		min-width: 44px;
+	}
+	.kb-feld :is(input, select),
+	.kb-linkzeile input {
+		height: 44px;
+	}
+}
+
+/* Löschen: Namensabfrage und roter Bestätigungsknopf */
+.kb-loeschen label {
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+.kb-loeschen-feld {
+	box-sizing: border-box;
+	width: 100%;
+	height: 40px;
+	padding: 0 10px;
+	border: 1px solid var(--ui-muted);
+	border-radius: var(--ui-radius-s);
+	background: var(--ui-panel);
+	color: var(--ui-text);
+	font: inherit;
+	font-size: 16px;
+}
+.kb-gefahr:not(:disabled) {
+	border-color: var(--ui-danger);
+	background: var(--ui-danger);
+	color: var(--ui-panel);
+}
+.kb-dialog .kb-loeschen-feld:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 2px;
+}

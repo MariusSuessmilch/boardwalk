@@ -1,0 +1,164 @@
+/*
+ * Bühne (buehne.ts): Solange ich präsentiere, tritt in meinem Fenster die Oberfläche zurück und die Folie steht
+ * allein. Kopf, Werkzeugleiste, Panel oben rechts und Zoom blenden aus (der Leitfaden über `data-verborgen`,
+ * leitfaden.css), außerhalb der Folie liegt der Schleier. Unten bleibt die Bühnenleiste. Pink
+ * bleibt die Live-Pille.
+ */
+.board-view {
+	display: contents;
+	/* Schleier: Board-Farbe, Nachbarfolien scheinen nur noch schwach durch */
+	--buehne-schleier: color-mix(in srgb, var(--board-canvas) 90%, transparent);
+	/* Gleiten des Lochs beim Wechsel auf eine anders große Folie: Dauer und Kurve der Kamerafahrt (NAV_ANIMATION_MS, ease in input.ts) */
+	--buehne-gleiten: 400ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Ein- und Ausblenden: zurück kommt die Oberfläche etwas langsamer, als sie geht */
+.board-view :is(.board-header, .board-left, .board-topright, .board-zoom) {
+	transition: opacity var(--ui-fade-in) var(--ui-ease-out);
+}
+.board-view[data-buehne]:not([data-gestoert]) .board-header,
+.board-view[data-buehne]:not([data-werkzeuge]) .board-left,
+.board-view[data-buehne] :is(.board-topright, .board-zoom) {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		opacity var(--ui-fade-out) var(--ui-ease-out),
+		visibility 0s linear var(--ui-fade-out);
+}
+
+/* Schleier: vier bildgroße Streifen um das Loch, gesetzt per Transform (BuehnenAbdeckung) */
+.buehne-abdeckung {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		opacity var(--ui-fade-out) var(--ui-ease-out),
+		visibility 0s linear var(--ui-fade-out);
+}
+.buehne-abdeckung[data-aktiv] {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity var(--ui-fade-in) var(--ui-ease-out);
+}
+.buehne-abdeckung > div {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	transform-origin: 0 0;
+	background: var(--buehne-schleier);
+}
+.buehne-abdeckung[data-aktiv] > div {
+	will-change: transform;
+}
+.buehne-abdeckung[data-gleiten] > div {
+	transition: transform var(--buehne-gleiten);
+}
+
+/* Bühnenleiste: die Folien-Navigation unten mittig, rechts um Laser, Werkzeuge, Timer, Leitfaden und Live erweitert */
+/*
+ * Mittig über die ganze Breite statt ab left: 50 % (dort bekäme die Leiste höchstens die halbe Fensterbreite, der
+ * Titel würde schon bei 1280 px gestaucht); schmale Fenster ordnet die Leiste unten (chrome.css, Regeln unten)
+ */
+@media (min-width: 901px) {
+	.board-nav[data-buehne] {
+		right: var(--ui-gap);
+		left: var(--ui-gap);
+		width: fit-content;
+		max-width: none;
+		margin: 0 auto;
+		transform: none;
+	}
+}
+/* Titel fester Breite: Die Leiste bleibt beim Blättern gleich breit, ‹ › wandern nicht unter dem Zeiger weg */
+.board-nav[data-buehne] .board-nav-title {
+	flex: 0 1 auto;
+	width: 300px;
+	min-width: 0;
+}
+/* Position und Titel mittig zwischen ‹ und › */
+.board-nav[data-buehne] .board-nav-title {
+	justify-content: center;
+}
+/* Folienliste linksbündig über der Leiste statt so breit wie sie */
+.board-nav[data-buehne] .board-nav-list {
+	left: 0;
+	transform: none;
+	width: min(380px, calc(100vw - 2 * var(--ui-gap)));
+}
+/* Beim Betreten klappt die Leiste aus der Navigation auf (Spalte 0fr → 1fr), der Inhalt blendet dabei ein */
+.buehne-leiste {
+	display: grid;
+	/* schrumpft nie (sonst schnitte overflow die Live-Pille ab); Platz gibt der Titel her */
+	flex: none;
+	grid-template-columns: 1fr;
+	animation: buehne-leiste-auf var(--ui-fade-in) var(--ui-ease-out);
+}
+@keyframes buehne-leiste-auf {
+	from {
+		grid-template-columns: 0fr;
+		opacity: 0;
+	}
+}
+/* overflow nur fürs Aufklappen; das Timer-Fenster hängt an der Leiste (positioniert) und wird nicht abgeschnitten */
+.buehne-leiste-inhalt {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	min-width: 0;
+	overflow: hidden;
+}
+.buehne-leiste .kurs-timer > .ui-sep {
+	display: none;
+}
+/* Timer-Fenster nach oben, rechtsbündig über der Leiste */
+.buehne-leiste .kurs-timer-pop {
+	top: auto;
+	right: 0;
+	bottom: calc(100% + 8px);
+}
+
+/* Schmale Fenster: Leiste mittig (der unsichtbare Zoom nimmt ihr keinen Platz) */
+@media (max-width: 900px) {
+	.board-view[data-buehne] .board-bottom {
+		justify-content: center;
+	}
+	.board-view[data-buehne] .board-bottom > .board-zoom {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+	}
+	.board-view[data-buehne] .board-bottom > .board-nav {
+		max-width: 100%;
+	}
+}
+/* Smartphone: Leitfaden-Fenster und Werkzeuge entfallen, Navigation, Laser, Timer und Live bleiben */
+@media (max-width: 600px) {
+	.buehne-leiste
+		:is([data-buehne-leitfaden], [data-buehne-werkzeuge], .ui-sep, .kurs-present > svg) {
+		display: none;
+	}
+	.board-nav[data-buehne] .board-nav-title {
+		flex: 1 1 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.board-view :is(.board-header, .board-left, .board-topright, .board-zoom),
+	.board-view[data-buehne]:not([data-gestoert]) .board-header,
+	.board-view[data-buehne]:not([data-werkzeuge]) .board-left,
+	.board-view[data-buehne] :is(.board-topright, .board-zoom),
+	.buehne-abdeckung,
+	.buehne-abdeckung[data-aktiv],
+	.buehne-abdeckung[data-gleiten] > div {
+		transition: none;
+	}
+	.buehne-leiste {
+		animation: none;
+	}
+}

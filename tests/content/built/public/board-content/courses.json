@@ -1,0 +1,18 @@
+{
+	"version": 1,
+	"courses": [
+		{
+			"id": "sample",
+			"name": "Sample course",
+			"order": 1,
+			"guide": "staff",
+			"default": true
+		},
+		{
+			"id": "sample-wide",
+			"name": "Sample course, wide",
+			"order": 2,
+			"guide": "none"
+		}
+	]
+}

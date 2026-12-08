@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Ten-second guess</title>
+		<!--
+		  Interactive area of the demo slide "Interactive slides". A warm-up for a workshop: start, stop when you think ten
+		  seconds have passed, see how close you were. Self-contained (no files, no network), as the board requires: it
+		  runs in a sandboxed iframe without network, only for the person who starts it. The board passes the module's
+		  fonts in as data: URLs. The top right corner (about 140 × 60 px) stays free for the board's "Fertig" button.
+		  Colours are the values of the Boardwalk tokens (theme.css), copied because the page cannot load the theme.
+		-->
+		<style>
+			:root {
+				--surface: #ffffff;
+				--surface-muted: #f7f6f4;
+				--border: #e2e0dc;
+				--border-strong: #86827a;
+				--text: #1d1c1a;
+				--text-muted: #625f58;
+				--accent: #3d7beb;
+				--accent-dark: #1d56c9;
+				--accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+				--correct: #147a43;
+				--warning: #8a5a00;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				margin: 0;
+				width: 100%;
+				height: 100%;
+				overflow: hidden;
+			}
+			body {
+				display: flex;
+				flex-direction: column;
+				background: var(--surface);
+				color: var(--text);
+				font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+				-webkit-user-select: none;
+				user-select: none;
+			}
+			header {
+				display: flex;
+				flex: none;
+				align-items: center;
+				height: 60px;
+				padding: 0 160px 0 28px;
+				border-bottom: 3px solid var(--accent);
+				background: var(--accent-soft);
+				font-size: 20px;
+				font-weight: 700;
+			}
+			main {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: 22px;
+				padding: 24px 40px;
+				text-align: center;
+			}
+			#task {
+				margin: 0;
+				font-size: 24px;
+				line-height: 1.35;
+				color: var(--text-muted);
+			}
+			#clock {
+				min-height: 96px;
+				font-size: 88px;
+				font-weight: 700;
+				line-height: 1;
+				font-variant-numeric: tabular-nums;
+			}
+			#verdict {
+				margin: 0;
+				min-height: 1.3em;
+				font-size: 26px;
+				font-weight: 700;
+			}
+			#verdict[data-close='yes'] {
+				color: var(--correct);
+			}
+			#verdict[data-close='no'] {
+				color: var(--warning);
+			}
+			button {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				min-width: 200px;
+				min-height: 64px;
+				padding: 0 32px;
+				border: 2px solid var(--accent-dark);
+				border-radius: 16px;
+				background: var(--accent-dark);
+				color: #ffffff;
+				font: inherit;
+				font-size: 26px;
+				font-weight: 700;
+				cursor: pointer;
+			}
+			button:hover {
+				filter: brightness(0.9);
+			}
+			button:focus-visible {
+				outline: 4px solid var(--accent-dark);
+				outline-offset: 4px;
+			}
+			#tries {
+				display: flex;
+				gap: 10px;
+				margin: 0;
+				padding: 0;
+				min-height: 40px;
+				list-style: none;
+				font-size: 20px;
+				font-variant-numeric: tabular-nums;
+			}
+			#tries li {
+				padding: 6px 14px;
+				border: 2px solid var(--border);
+				border-radius: 999px;
+				background: var(--surface-muted);
+			}
+			#tries li.best {
+				border-color: var(--correct);
+				font-weight: 700;
+			}
+		</style>
+	</head>
+	<body>
+		<header>Ten-second guess</header>
+		<main>
+			<p id="task">Press Start. Press Stop when you think ten seconds have passed. No peeking at a clock.</p>
+			<div id="clock" aria-live="polite">10.00</div>
+			<button id="go" type="button">Start</button>
+			<p id="verdict" aria-live="polite"></p>
+			<ol id="tries" aria-label="Your tries"></ol>
+		</main>
+		<script>
+			'use strict'
+			;(() => {
+				const TARGET = 10
+				const clock = document.getElementById('clock')
+				const go = document.getElementById('go')
+				const verdict = document.getElementById('verdict')
+				const task = document.getElementById('task')
+				const triesList = document.getElementById('tries')
+				const tries = []
+				let started = null
+
+				const render = () => {
+					triesList.textContent = ''
+					const best = tries.reduce(
+						(b, t, i) => (b < 0 || Math.abs(t - TARGET) < Math.abs(tries[b] - TARGET) ? i : b),
+						-1,
+					)
+					tries.forEach((t, i) => {
+						const li = document.createElement('li')
+						li.textContent = `${t.toFixed(2)} s${i === best && tries.length > 1 ? ' best' : ''}`
+						if (i === best && tries.length > 1) li.className = 'best'
+						triesList.append(li)
+					})
+				}
+
+				const toggle = () => {
+					if (started === null) {
+						started = performance.now()
+						clock.textContent = '…'
+						verdict.textContent = ''
+						verdict.removeAttribute('data-close')
+						task.textContent = 'Counting. Press Stop at ten.'
+						go.textContent = 'Stop'
+						return
+					}
+					const seconds = (performance.now() - started) / 1000
+					started = null
+					const off = seconds - TARGET
+					clock.textContent = seconds.toFixed(2)
+					const close = Math.abs(off) <= 0.5
+					verdict.dataset.close = close ? 'yes' : 'no'
+					verdict.textContent =
+						Math.abs(off) < 0.005
+							? 'Exactly ten seconds.'
+							: `${Math.abs(off).toFixed(2)} s ${off < 0 ? 'too early' : 'too late'}${close ? ', very close' : ''}.`
+					tries.push(seconds)
+					if (tries.length > 5) tries.shift()
+					render()
+					task.textContent = 'Try again, or compare with the others in the room.'
+					go.textContent = 'Start'
+				}
+
+				go.addEventListener('click', toggle)
+				go.focus()
+			})()
+		</script>
+	</body>
+</html>

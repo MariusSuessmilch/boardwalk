@@ -1,0 +1,138 @@
+{
+	"erzeugtAm": "2026-11-22T14:08:37.360Z",
+	"quelle": {
+		"repo": "boardwalk",
+		"commit": "6cd6ad0bf49a773a745df300ca48808448705728",
+		"sauber": false
+	},
+	"frames": 17,
+	"assets": 2,
+	"docs": {
+		"quelle": 3,
+		"miro": 0,
+		"dateien": 3
+	},
+	"verbinder": 0,
+	"wege": 0,
+	"interaktiv": 2,
+	"quiz": 1,
+	"videos": {
+		"uebernommen": [],
+		"meldungen": []
+	},
+	"bilder": {
+		"faktor": 2,
+		"anzahl": 0,
+		"dekodiertVorher": 0,
+		"dekodiertNachher": 0,
+		"dekodiertMindestmass": 0,
+		"dateiVorher": 0,
+		"dateiNachher": 0,
+		"nichtDargestellt": [],
+		"liste": []
+	},
+	"treue": {
+		"kanalSchwelle": 16,
+		"grenzwert": 0.005,
+		"median": 0,
+		"max": 0,
+		"verfehlt": [],
+		"folien": [
+			{
+				"slug": "tour-01-cover",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "tour-02-slide-and-canvas",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "tour-03-tools",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "tour-04-together",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "tour-05-copy-and-download",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "tour-06-files",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "tour-07-quiz",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "tour-08-interactive",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "tour-09-doom",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "tour-10-for-trainers",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "tour-11-one-board-per-group",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "create-12-describe-it",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "create-13-ask-for-these",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "create-14-see-it",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "create-15-your-look",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "create-16-anything-else",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "create-17-start-here",
+				"anteil": 0,
+				"fehlend": []
+			}
+		]
+	},
+	"lokal": {
+		"erzeugtAm": "2026-11-22T14:08:37.360Z",
+		"ordner": "content-lokal/demo",
+		"folien": []
+	},
+	"hinweise": [
+		"Quelle hat nicht committete Änderungen, commit 6cd6ad0 beschreibt den Stand nicht genau:\nM content-quellen/demo/tour/09-doom/LICENSES.md\n M content-quellen/demo/tour/09-doom/folie.html\n M content-quellen/demo/tour/09-doom/leitfaden.md\n?? content-quellen/demo/tour/09-doom/source-and-licences.md",
+		"Kein Miro-Abzug unter scripts/board-content/miro-elemente.demo.json: nur Inhalte der Quelle"
+	],
+	"bytes": 31912797
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<title>You describe it, your agent builds it</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			.flow {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				gap: 40px;
+			}
+			.steps {
+				display: grid;
+				flex: 1;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 64px;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			.steps li {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				gap: 24px;
+				padding-top: 24px;
+			}
+			/* A thin line and an arrow lead from one step to the next */
+			.steps li:not(:last-child)::after {
+				content: '';
+				position: absolute;
+				top: 56px;
+				left: 88px;
+				right: -48px;
+				height: 4px;
+				border-radius: var(--radius-full);
+				background: var(--color-border);
+			}
+			.steps .demo-step {
+				width: 64px;
+				height: 64px;
+				font-size: 36px;
+				z-index: 1;
+			}
+			.steps h2 {
+				font-size: 56px;
+				font-weight: 700;
+				line-height: 1.1;
+			}
+			.steps p {
+				color: var(--color-text-muted);
+				font-size: 34px;
+				line-height: 1.35;
+			}
+			.foot {
+				display: flex;
+				gap: 64px;
+				padding-top: 32px;
+				border-top: 2px solid var(--color-border);
+			}
+			.foot > .demo-col {
+				flex: 1;
+				gap: 12px;
+			}
+			.foot p {
+				font-size: 28px;
+				line-height: 1.4;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+		<header class="bw-slide__titlebar">
+			<div class="bw-slide__heading">
+				<span class="bw-slide__section">Build with your agent</span>
+				<h1 class="bw-slide__title">You describe it, your agent builds it</h1>
+			</div>
+			<span class="bw-slide__meta">12 / 17</span>
+		</header>
+		<main class="bw-slide__body">
+			<div class="flow">
+				<ol class="steps">
+					<li>
+						<span class="demo-step">1</span>
+						<h2>You say what the slide should show</h2>
+						<p>In your own words, as you would brief a colleague.</p>
+					</li>
+					<li>
+						<span class="demo-step">2</span>
+						<h2>Your agent builds the slide</h2>
+						<p>It looks at a picture of the slide and fixes what looks wrong.</p>
+					</li>
+					<li>
+						<span class="demo-step">3</span>
+						<h2>The slide is on your board</h2>
+						<p>Your group sees it just like the slides of this tour.</p>
+					</li>
+				</ol>
+				<div class="foot">
+					<div class="demo-col">
+						<span class="demo-label">What you need</span>
+						<p>A coding agent, such as Claude Code or Codex, and this project opened in it.</p>
+					</div>
+					<div class="demo-col">
+						<span class="demo-label">How slides get onto the board today</span>
+						<p>Your agent adds the slide to the project. It appears on your board with the next update of your server.</p>
+					</div>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>

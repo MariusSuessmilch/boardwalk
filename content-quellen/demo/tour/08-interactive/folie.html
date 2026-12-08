@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<title>Interactive slides</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			.about {
+				flex: 1;
+				justify-content: space-between;
+			}
+			/* Interactive area: still image of guess.html (same layout as its first view) and the start button. */
+			.area {
+				display: flex;
+				flex: none;
+				flex-direction: column;
+				width: 780px;
+				overflow: hidden;
+				border: 2px solid var(--slide-card-border);
+				border-radius: var(--slide-radius);
+				background: var(--slide-bg);
+				box-shadow: var(--shadow-md);
+			}
+			.area__bar {
+				display: flex;
+				flex: none;
+				align-items: center;
+				height: 60px;
+				padding: 0 28px;
+				border-bottom: 3px solid var(--module-accent);
+				background: var(--module-accent-soft);
+				font-size: 20px;
+				font-weight: 700;
+			}
+			.area__main {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: 22px;
+				padding: 24px 40px;
+				text-align: center;
+			}
+			.area__task {
+				color: var(--color-text-muted);
+				font-size: 24px;
+				line-height: 1.35;
+			}
+			.area__clock {
+				font-size: 88px;
+				font-weight: 700;
+				line-height: 1;
+				font-variant-numeric: tabular-nums;
+			}
+			.area .bw-slide-button {
+				min-width: 200px;
+			}
+			.area__note {
+				color: var(--color-text-muted);
+				font-size: 20px;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+		<header class="bw-slide__titlebar">
+			<div class="bw-slide__heading">
+				<span class="bw-slide__section">Tour</span>
+				<h1 class="bw-slide__title">Interactive slides</h1>
+			</div>
+			<span class="bw-slide__meta">8 / 17</span>
+		</header>
+		<main class="bw-slide__body">
+			<div class="demo-col about">
+				<div class="demo-col">
+					<p class="bw-slide__lead">A slide can hold a small web page: an exercise, a game, a simulation.</p>
+					<ul class="demo-list">
+						<li>It runs only for the person who starts it. The others keep seeing the slide.</li>
+						<li>It runs sealed off from the board, without network.</li>
+						<li>Back with „Fertig“ (done) at its top right, <kbd class="demo-kbd">Esc</kbd> or a click beside it.</li>
+					</ul>
+				</div>
+				<div class="demo-card demo-card--accent">
+					<strong class="demo-card__title">Try it</strong>
+					<span>Click „Try it“ on the right. A warm-up for the start of a workshop: who stops closest to ten seconds?</span>
+				</div>
+			</div>
+			<div class="area" data-interaktiv="guess.html" data-interaktiv-titel="Ten-second guess">
+				<div class="area__bar">Ten-second guess</div>
+				<div class="area__main">
+					<p class="area__task">Press Start. Press Stop when you think ten seconds have passed. No peeking at a clock.</p>
+					<div class="area__clock">10.00</div>
+					<button class="bw-slide-button" type="button" data-interaktiv-start>Try it</button>
+					<p class="area__note">Only you see this exercise.</p>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>

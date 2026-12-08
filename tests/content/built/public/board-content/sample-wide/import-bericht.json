@@ -1,0 +1,67 @@
+{
+	"erzeugtAm": "2026-11-22T17:35:09.587Z",
+	"quelle": {
+		"repo": "boardwalk",
+		"commit": "13dbaf4003c3585450e3a0aefde3573d7d124ffd",
+		"sauber": true
+	},
+	"frames": 3,
+	"assets": 2,
+	"docs": {
+		"quelle": 0,
+		"miro": 0,
+		"dateien": 0
+	},
+	"verbinder": 0,
+	"wege": 0,
+	"interaktiv": 0,
+	"quiz": 0,
+	"videos": {
+		"uebernommen": [],
+		"meldungen": []
+	},
+	"bilder": {
+		"faktor": 2,
+		"anzahl": 0,
+		"dekodiertVorher": 0,
+		"dekodiertNachher": 0,
+		"dekodiertMindestmass": 0,
+		"dateiVorher": 0,
+		"dateiNachher": 0,
+		"nichtDargestellt": [],
+		"liste": []
+	},
+	"treue": {
+		"kanalSchwelle": 16,
+		"grenzwert": 0.005,
+		"median": 0,
+		"max": 0,
+		"verfehlt": [],
+		"folien": [
+			{
+				"slug": "wide-01-welcome-wide",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "wide-02-wide-text",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "wide-03-wide-work-area",
+				"anteil": 0,
+				"fehlend": []
+			}
+		]
+	},
+	"lokal": {
+		"erzeugtAm": "2026-11-22T17:35:09.587Z",
+		"ordner": "content-lokal/sample-wide",
+		"folien": []
+	},
+	"hinweise": [
+		"Kein Miro-Abzug unter <repo>/scripts/board-content/miro-elemente.sample-wide.json: nur Inhalte der Quelle"
+	],
+	"bytes": 92501
+}

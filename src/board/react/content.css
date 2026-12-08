@@ -1,0 +1,227 @@
+/* Eigenes Board – Inhalte aus dem Content-Import: Bilder, Verbinder, Link-Felder, Markdown im Kopiertext-Panel. */
+
+/* Bild vom Miro-Board (art: 'bild'), füllt seine Box */
+.board-element-bild img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+/* Verbinder zwischen Frames: SVG in Frame-Koordinaten, Spitze und Linie in der Miro-Farbe */
+.board-connector {
+	position: absolute;
+	overflow: visible;
+	pointer-events: none;
+}
+.board-connector-label {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	padding: 0.25em 0.8em;
+	border: 0.1em solid currentColor;
+	border-radius: 999px;
+	background: #fff;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	line-height: 1.2;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* Link-Feld: mehrere Links aus einem Miro-Textfeld in einer Pille */
+.board-pill-feld:hover {
+	background: rgba(33, 33, 33, 0.9);
+	box-shadow: none;
+}
+.board-pill-link {
+	color: inherit;
+	text-decoration: none;
+	pointer-events: auto;
+}
+.board-pill-link:hover {
+	color: var(--board-teal);
+	text-decoration: underline;
+}
+.board-pill-sep {
+	margin: 0 0.45em;
+	color: rgba(255, 255, 255, 0.5);
+}
+
+/* Erklärvideo über den Folien (VideoCard.tsx), Maße in Board-Einheiten wie die Kopiertext-Karten */
+.board-video {
+	position: absolute;
+	box-sizing: border-box;
+	border-radius: 28px;
+	background: #fff;
+	box-shadow:
+		0 0 0 2px rgba(33, 33, 33, 0.12),
+		0 8px 24px rgba(33, 33, 33, 0.08);
+}
+.board-video-kopf {
+	position: absolute;
+	left: 56px;
+	right: 56px;
+	top: 52px;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	min-width: 0;
+}
+.board-video-titel {
+	font-size: 76px;
+	font-weight: 700;
+	line-height: 1.1;
+	color: #212121;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.board-video-zeile {
+	font-size: 44px;
+	font-weight: 500;
+	line-height: 1.2;
+	color: var(--ui-muted, #6f6f6f);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.board-video-bild {
+	position: absolute;
+	overflow: hidden;
+	border-radius: 18px;
+	background: #212121;
+}
+.board-video-start {
+	position: absolute;
+	inset: 0;
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+	pointer-events: auto;
+}
+.board-video-start img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.board-video-play {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	display: grid;
+	place-items: center;
+	width: 300px;
+	height: 300px;
+	border-radius: 50%;
+	background: rgba(33, 33, 33, 0.78);
+	color: #fff;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+	transform: translate(-50%, -50%);
+	transition:
+		background 0.15s ease,
+		transform 0.15s ease;
+}
+.board-video-play svg {
+	width: 150px;
+	height: 150px;
+	margin-left: 18px;
+}
+.board-video-start:hover .board-video-play {
+	background: var(--board-teal, #87cdcb);
+	color: #212121;
+	transform: translate(-50%, -50%) scale(1.06);
+}
+.board-video-start:focus-visible {
+	outline: 12px solid var(--board-teal, #87cdcb);
+	outline-offset: -12px;
+}
+.board-video-player {
+	display: block;
+	transform-origin: 0 0;
+	background: #000;
+	pointer-events: auto;
+}
+.board-video-fehler {
+	position: absolute;
+	left: 50%;
+	bottom: 80px;
+	transform: translateX(-50%);
+	padding: 20px 40px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.95);
+	color: #212121;
+	font-size: 48px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+/* Kopiertext-Panel: Markdown (Miro-Docs) */
+.board-panel-md {
+	flex: 1;
+	padding: 4px 20px 16px;
+	overflow: auto;
+	font-size: 14px;
+	line-height: 1.55;
+	overflow-wrap: anywhere;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.board-panel-md h3,
+.board-panel-md h4,
+.board-panel-md h5,
+.board-panel-md h6 {
+	margin: 1.1em 0 0.4em;
+	font-weight: 700;
+	line-height: 1.3;
+}
+.board-panel-md h3 {
+	font-size: 17px;
+}
+.board-panel-md h4 {
+	font-size: 15px;
+}
+.board-panel-md h5,
+.board-panel-md h6 {
+	font-size: 13px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: #555;
+}
+.board-panel-md p {
+	margin: 0.7em 0;
+}
+.board-panel-md ul,
+.board-panel-md ol {
+	margin: 0.6em 0;
+	padding-left: 1.4em;
+}
+.board-panel-md li {
+	margin: 0.3em 0;
+}
+.board-panel-md li::marker {
+	color: var(--ui-accent-text, #0f6a67);
+	font-weight: 700;
+}
+.board-panel-md blockquote {
+	margin: 0.8em 0;
+	padding: 0.5em 0.9em;
+	border: 1px solid var(--ui-line);
+	border-radius: var(--ui-radius);
+	background: #fff;
+	color: #3d3d3d;
+}
+.board-panel-md strong {
+	font-weight: 700;
+}
+.board-panel-md a {
+	color: #2a7f7c;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.board-panel-md > :first-child {
+	margin-top: 0.6em;
+}

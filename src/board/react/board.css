@@ -1,0 +1,726 @@
+/* Eigenes Board – Darstellung. Die Schrift kommt aus fonts.css (--board-font), global, damit sie auch in den Shadow Roots der Folien gilt. */
+.board-root {
+	--board-dark: #212121;
+	--board-teal: #87cdcb;
+	--board-pink: #db73a6;
+	--board-light: #fafafa;
+	--board-canvas: #f4f4f4;
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	background: var(--board-canvas);
+	color: var(--board-dark);
+	font-family: var(--board-font);
+}
+
+.board-screen {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	height: 100%;
+	background: var(--board-light);
+	text-align: center;
+}
+.board-screen strong {
+	font-size: 24px;
+	font-weight: 700;
+}
+.board-screen span {
+	max-width: 32em;
+	font-size: 15px;
+	color: #666;
+}
+/* Erneut versuchen / Erneut laden */
+.board-screen button {
+	min-height: 44px;
+	margin-top: 4px;
+	padding: 0 20px;
+	border: none;
+	border-radius: 999px;
+	background: var(--board-dark);
+	color: #fff;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	cursor: pointer;
+}
+.board-screen button:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+/* Bildausschnitt und Weltebene */
+.board-viewport {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	contain: strict;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	cursor: var(--tool-cursor, default);
+}
+.board-viewport[data-space] {
+	cursor: grab;
+}
+.board-viewport[data-panning] {
+	cursor: grabbing;
+}
+.board-world {
+	position: absolute;
+	left: 0;
+	top: 0;
+	transform-origin: 0 0;
+	pointer-events: none;
+}
+
+/* Frames */
+.board-frame {
+	position: absolute;
+	background: #fff;
+	outline: 1px solid rgba(33, 33, 33, 0.1);
+}
+.board-thumb {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+/*
+ * Clip of a slide. It sits outside the shadow host, so no slide CSS can reach it. `contain: paint` clips painting and
+ * pointer input to the box and makes the element the containing block of absolutely and fixed positioned descendants;
+ * `overflow: clip` says the same where `contain` is unknown.
+ */
+.board-slide-clip {
+	position: absolute;
+	left: 0;
+	top: 0;
+	overflow: clip;
+	contain: paint;
+	pointer-events: none;
+}
+.board-slide-html {
+	position: absolute;
+	left: 0;
+	top: 0;
+	transform-origin: 0 0;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+/* Native Elemente vom Miro-Template-Board */
+.board-element {
+	position: absolute;
+	box-sizing: border-box;
+	display: flex;
+	line-height: 1.25;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	overflow: hidden;
+}
+
+/* Link-Pillen */
+.board-pills {
+	position: absolute;
+	display: flex;
+	align-items: stretch;
+	justify-content: center;
+	gap: 0.75em;
+}
+.board-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	min-width: 0;
+	max-width: 100%;
+	padding: 0 1.1em;
+	border-radius: 999px;
+	background: rgba(33, 33, 33, 0.9);
+	color: #fff;
+	font-weight: 500;
+	text-decoration: none;
+	white-space: nowrap;
+	pointer-events: auto;
+}
+.board-pills-box .board-pill {
+	flex: 1;
+	justify-content: center;
+}
+.board-pill:hover {
+	background: var(--board-dark);
+	box-shadow: 0 0 0 0.15em var(--board-teal);
+}
+.board-pill-icon {
+	color: var(--board-teal);
+	font-weight: 700;
+}
+.board-pill-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* Box-Pille mit umbrechender Beschriftung (lange URLs in Miro-Linkfeldern) */
+.board-pills[data-lines] .board-pill {
+	border-radius: 0.8em;
+	white-space: normal;
+	text-align: center;
+	line-height: 1.2;
+}
+.board-pills[data-lines] .board-pill-label {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: var(--lines);
+	overflow-wrap: anywhere;
+}
+
+/* Kopiertext-Karten (Seiten-Einheiten): Dokument-Kachel links, Titel und Art in der Mitte, rechts der Knopf „Kopieren“;
+   zwei gleichrangige Knöpfe nebeneinander (Lesen = Panel, Kopieren = sofort), Rahmen ringsum gleich stark */
+.board-doc {
+	position: absolute;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	padding: 0 28px 0 0;
+	border-radius: 20px;
+	background: #fff;
+	box-shadow:
+		0 0 0 2px rgba(33, 33, 33, 0.12),
+		0 8px 24px rgba(33, 33, 33, 0.08);
+	color: var(--board-dark);
+	pointer-events: auto;
+}
+.board-doc:hover {
+	box-shadow: 0 0 0 6px var(--board-teal);
+}
+.board-doc[data-copied='ok'] {
+	box-shadow: 0 0 0 6px #2e9e5b;
+}
+.board-doc[data-copied='fehler'] {
+	box-shadow: 0 0 0 6px #c0392b;
+}
+.board-doc-open {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	align-self: stretch;
+	gap: 24px;
+	min-width: 0;
+	padding: 0 0 0 32px;
+	border: none;
+	border-radius: 20px 0 0 20px;
+	background: transparent;
+	color: inherit;
+	font-family: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.board-doc-copy {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	width: 200px;
+	height: 104px;
+	border: none;
+	border-radius: 52px;
+	background: var(--board-dark);
+	color: #fff;
+	font-family: inherit;
+	font-size: 34px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.15s;
+}
+.board-doc-copy:hover {
+	background: #3a3a3a;
+}
+.board-doc-copy svg {
+	flex: none;
+	width: 42px;
+	height: 42px;
+}
+.board-doc[data-copied='ok'] .board-doc-copy {
+	background: #2e9e5b;
+}
+.board-doc[data-copied='fehler'] .board-doc-copy {
+	background: #c0392b;
+}
+.board-doc button:focus-visible {
+	outline: 6px solid var(--board-pink);
+	outline-offset: 2px;
+}
+.board-doc-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 88px;
+	height: 88px;
+	border-radius: 20px;
+	background: #e1f2f1;
+	color: var(--ui-accent-text, #0f6a67);
+}
+.board-doc-icon svg {
+	width: 56px;
+	height: 56px;
+}
+.board-doc-text {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+.board-doc-kind {
+	font-size: 26px;
+	font-weight: 500;
+	color: var(--ui-accent-text, #0f6a67);
+}
+.board-doc-title {
+	overflow-wrap: anywhere;
+	font-size: 36px;
+	font-weight: 500;
+	line-height: 1.15;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+}
+
+/* Datei zum Herunterladen (FrameView, DateiCardView): die ganze Karte ist der Link, rechts der Knopf „Herunterladen“ */
+a.board-doc-datei {
+	text-decoration: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+}
+.board-doc-datei .board-doc-download {
+	width: auto;
+	padding: 0 36px;
+	font-size: 30px;
+}
+.board-doc-datei:hover .board-doc-download {
+	background: #3a3a3a;
+}
+.board-doc-datei:focus-visible {
+	outline: 6px solid var(--board-pink);
+	outline-offset: 2px;
+}
+.board-doc-datei .board-doc-kind {
+	white-space: nowrap;
+}
+/* Touch: Trefferfläche mindestens 44 × 44 Bildschirm-px (--inv-z = 1 / Zoom, am Link gesetzt; ohne Angabe die Karte) */
+@media (pointer: coarse) {
+	.board-doc-datei::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: max(100%, calc(44px * var(--inv-z, 0)));
+		height: max(100%, calc(44px * var(--inv-z, 0)));
+		transform: translate(-50%, -50%);
+	}
+}
+
+/* Frame-Titel: Ebene in Weltkoordinaten, Text in Bildschirmgröße */
+.board-labels {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+.board-label-anchor {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+.board-label {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	transform-origin: 0 100%;
+	transform: scale(var(--inv-z, 1));
+	max-width: calc(var(--fw, 0) * var(--z, 1) * 1px);
+	/*
+	 * Ausblenden bei winzigen Frames (Übersicht: unter 60 px Frame-Breite unsichtbar, ab 90 px voll) und wenn über dem
+	 * Frame keine Zeile frei ist (--room, Board-Einheiten bis zum Inhalt darüber: unter 24 px unsichtbar, ab 30 px voll;
+	 * sonst ragen die Titel breiter Ergebnis-Wände in der Übersicht in die Zeile darüber)
+	 */
+	opacity: min(
+		clamp(0, calc((var(--fw, 0) * var(--z, 1) - 60) / 30), 1),
+		clamp(0, calc((var(--room, 1e6) * var(--z, 1) - 24) / 6), 1)
+	);
+	padding: 0 1px 6px;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.2;
+	color: var(--ui-muted, #6f6f6f);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* Aktuelle Folie füllt das Bild: Ihr Titel steht in der Folien-Navigation, die Bühne bleibt ruhig */
+.board-label-anchor[data-stage] .board-label {
+	visibility: hidden;
+}
+
+/* Meldung nach dem Kopieren: am Bildschirmrand, skaliert nicht mit dem Board */
+.board-copy-notice-host {
+	position: absolute;
+	left: 16px;
+	right: 16px;
+	top: 16px;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+	z-index: 40;
+}
+.board-copy-notice {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	max-width: min(560px, 100%);
+	padding: 12px 20px 12px 14px;
+	border-radius: 14px;
+	background: #1f7a45;
+	color: #fff;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.35;
+	box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+	animation: board-copy-notice-in 0.18s ease-out;
+}
+.board-copy-notice[data-status='fehler'] {
+	background: #a93226;
+}
+.board-copy-notice-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.22);
+	font-weight: 700;
+}
+/* Bei offenem Panel in der Fläche zwischen Kopf und Panel, damit beide frei bleiben */
+.board-panel ~ .board-copy-notice-host {
+	left: 240px;
+	right: calc(min(480px, 100% - 32px) + 32px);
+}
+@keyframes board-copy-notice-in {
+	from {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.board-copy-notice {
+		animation: none;
+	}
+	.board-doc-copy {
+		transition: none;
+	}
+}
+
+/* Kopiertext-Panel */
+.board-panel {
+	position: absolute;
+	top: 16px;
+	right: 16px;
+	bottom: 16px;
+	width: min(480px, calc(100% - 32px));
+	display: flex;
+	flex-direction: column;
+	border-radius: var(--ui-radius-l);
+	background: var(--board-light);
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+	overflow: hidden;
+}
+.board-panel header {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 20px 20px 12px;
+	border-bottom: 1px solid rgba(33, 33, 33, 0.1);
+}
+.board-panel h2 {
+	flex: 1;
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+.board-panel pre {
+	flex: 1;
+	margin: 0;
+	padding: 16px 20px;
+	overflow: auto;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 13px;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	user-select: text;
+}
+.board-panel footer {
+	display: flex;
+	justify-content: flex-end;
+	padding: 12px 20px 20px;
+}
+.board-panel button {
+	height: 36px;
+	padding: 0 16px;
+	border: none;
+	border-radius: 999px;
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+.board-panel button.board-panel-close {
+	height: 32px;
+	padding: 0 8px;
+	background: transparent;
+	color: var(--board-dark);
+	font-size: 22px;
+	line-height: 1;
+}
+.board-panel-copy {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	background: var(--board-teal);
+	color: var(--board-dark);
+}
+.board-panel-copy svg {
+	width: 18px;
+	height: 18px;
+}
+.board-panel-copy[data-status='ok'] {
+	background: #1f7a45;
+	color: #fff;
+}
+.board-panel-copy[data-status='fehler'] {
+	background: #a93226;
+	color: #fff;
+}
+.board-panel-copy:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+/* Arbeitsinhalt: Kinder eines Frames (abgeschnitten am Frame) und freie Shapes */
+.board-shapes {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+.board-frame-shapes {
+	position: absolute;
+	overflow: hidden;
+}
+.board-shape {
+	position: absolute;
+	box-sizing: border-box;
+	pointer-events: auto;
+}
+
+/* Note: in Note-Einheiten gezeichnet, per transform: scale() skaliert */
+.board-note {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	transform-origin: 0 0;
+	border-radius: 2px;
+	box-shadow:
+		0 1px 2px rgba(33, 33, 33, 0.12),
+		0 6px 14px rgba(33, 33, 33, 0.08);
+	overflow: hidden;
+	line-height: 1.3;
+	text-align: center;
+	overflow-wrap: break-word;
+}
+.board-note[data-editing] {
+	overflow: visible;
+	cursor: text;
+}
+/* Winzige Notes (Übersicht): ein SVG mit Rechtecken je Ebene */
+.board-note-blocks {
+	position: absolute;
+	overflow: visible;
+	pointer-events: none;
+}
+.board-note-text {
+	width: 100%;
+	outline: none;
+}
+.board-note-author {
+	position: absolute;
+	left: 6px;
+	bottom: 2px;
+	max-width: calc(100% - 12px);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.3;
+	color: var(--board-dark);
+	opacity: 0.55;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
+	text-align: left;
+}
+
+/* Rich Text (statisch und im Editiermodus gleich) */
+.board-rich-text p {
+	margin: 0;
+	min-height: 1.3em;
+}
+.board-rich-text ul,
+.board-rich-text ol {
+	margin: 0;
+	padding-left: 1.2em;
+	text-align: left;
+}
+.board-rich-text h1,
+.board-rich-text h2,
+.board-rich-text h3 {
+	margin: 0;
+	font-size: 1.2em;
+	line-height: 1.2;
+}
+.board-rich-text mark {
+	border-radius: 0.1em;
+	background: #f9e48f;
+	color: inherit;
+}
+.board-rich-text a {
+	color: inherit;
+}
+.board-rich-text-editor {
+	width: 100%;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.board-rich-text-editor .ProseMirror {
+	outline: none;
+	white-space: pre-wrap;
+	caret-color: var(--board-dark);
+}
+
+/* Auswahl, Griffe, Auswahlrahmen, Hilfslinien: Seitenkoordinaten, Größe über --inv-z konstant */
+.board-overlay {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+}
+.board-overlay > div {
+	position: absolute;
+	box-sizing: border-box;
+}
+.board-selection,
+.board-selection-item,
+.board-hover {
+	outline: calc(1.5px * var(--inv-z, 1)) solid var(--board-teal);
+}
+.board-selection-item,
+.board-hover {
+	outline-width: calc(1px * var(--inv-z, 1));
+}
+.board-frame-selected {
+	/* Folie ausgewählt (Staff): Linie 2 px Bildschirmbreite, leichte Tönung; kein Pink (reserviert für „live“) */
+	outline: calc(2px * var(--inv-z, 1)) solid var(--ui-selected-fg);
+	background: color-mix(in srgb, var(--ui-selected-bg) 20%, transparent);
+}
+.board-handle {
+	width: calc(10px * var(--inv-z, 1));
+	height: calc(10px * var(--inv-z, 1));
+	transform: translate(-50%, -50%);
+	border: calc(1.5px * var(--inv-z, 1)) solid var(--board-teal);
+	border-radius: calc(2px * var(--inv-z, 1));
+	background: #fff;
+}
+.board-brush {
+	border: calc(1px * var(--inv-z, 1)) solid rgba(135, 205, 203, 0.9);
+	background: rgba(135, 205, 203, 0.12);
+}
+.board-snap-lines {
+	position: absolute;
+	left: 0;
+	top: 0;
+	overflow: visible;
+}
+.board-snap-lines line {
+	/* Bearbeitungshilfe, nicht „live“: dunkles Teal wie die Auswahl (Pink bleibt Präsentieren, Laser, Alarm) */
+	stroke: var(--ui-selected-fg, #0f6a67);
+	stroke-width: 1;
+}
+/* Bedienhinweis unter einem Notizblock (Bildschirmgröße konstant, mittig unter den Blättern); blendet sich aus,
+   solange der Block auf dem Bildschirm schmaler als 60 px ist (Übersicht), ohne Neu-Rendern beim Zoomen */
+.board-overlay > .board-pad-hint {
+	opacity: clamp(0, calc(var(--pad-w, 1000) / var(--inv-z, 1) - 60), 1);
+	transform-origin: 0 0;
+	transform: scale(var(--inv-z, 1)) translate(-50%, 8px);
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var(--board-dark);
+	color: var(--board-light);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+/* Bearbeitungssperre: Text der Shape bearbeitet gerade jemand anderes; Rahmen und Namensschild in seiner Farbe,
+   Schild wie der Name am Zeiger, unter der unteren linken Ecke (über der Shape steht bei Auswahl die Kontext-Leiste),
+   Bildschirmgröße konstant */
+.board-overlay > .board-edit-lock {
+	outline: calc(1.5px * var(--inv-z, 1)) solid var(--lock-color);
+}
+.board-edit-lock-name {
+	position: absolute;
+	left: 0;
+	top: 100%;
+	transform-origin: 0 0;
+	transform: scale(var(--inv-z, 1)) translateY(4px);
+	padding: 2px 7px;
+	border-radius: var(--ui-radius-s);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.4;
+	white-space: nowrap;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* Zeiger der anderen: Bildschirm-Overlay, konstante Größe */
+.board-cursors {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+.board-cursor {
+	position: absolute;
+	left: 0;
+	top: 0;
+	will-change: transform;
+}
+.board-cursor svg {
+	display: block;
+	margin: -2px 0 0 -2px;
+	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+.board-cursor-name {
+	position: absolute;
+	left: 12px;
+	top: 17px;
+	padding: 2px 7px;
+	border-radius: var(--ui-radius-s);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.4;
+	white-space: nowrap;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}

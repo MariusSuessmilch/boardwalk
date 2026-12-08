@@ -1,0 +1,313 @@
+{
+	"version": 2,
+	"modul": "sample",
+	"quelle": {
+		"repo": "boardwalk",
+		"commit": "13dbaf4003c3585450e3a0aefde3573d7d124ffd",
+		"handbuch": "content-quellen/sample",
+		"importiertAm": "2026-11-22T17:35:08.575Z",
+		"dateien": {
+			"basics/01-welcome/leitfaden.md": "c0b56e35e7e457b5d5d87ee85c1294a5ce23d3b9514d01f336bb0055a69b99fc",
+			"basics/02-text-blocks/leitfaden.md": "8caa683bffad383ae1ab4133db98ccc6ebcd30921cc7e7a32858b795a92b8ca5",
+			"basics/03-copy-texts/leitfaden.md": "3a2bfc1c8a9421f342da0bed1d90570b56a8eb379ef77f16a455424f6fb54881",
+			"basics/04-download/leitfaden.md": "d503bb8318b2ac162cc1d463fd43c6d2ec615605a10698b595d888e82e93f691",
+			"basics/05-work-area/leitfaden.md": "9af8713d7790879cb8bdbe63bc44ebc12077a659fa6d4ace127742d5d36f33ab",
+			"basics/07-checklist/leitfaden.md": "25945b333653282b69c877edc5988cacdd66b2d58152140607aaf7d9dce846e0",
+			"features/08-quiz/leitfaden.md": "569cdd9a60dffcb910e28fe0d8e75e720175bccdaf708e90441eed5cb72a0fc4",
+			"features/09-interactive/leitfaden.md": "e4caf235073cd6d96f1e27725e0d6578cc7cb3dc2c5bf78a4e7d44e90ebb7793",
+			"features/10-large-file/leitfaden.md": "0deac8efbb4ba00a670c7c2b8a20a1be226c052c4e715e32cd3aad910f39e590",
+			"features/11-before-paths/leitfaden.md": "ba2e44f84fac84f0fa225a170bd342fb4096118193ba94c1cae0350cd741d60b",
+			"features/12-path-a/leitfaden.md": "b7dd73f6bb7f772aed8c2093841452f8a4d2eb0278a0d2b58469852fb0386b70",
+			"features/13-path-b/leitfaden.md": "f75df97b869a356be9c82b5c158ee92691657fd32f124098421e7ed59d1484f8",
+			"features/14-after-paths/leitfaden.md": "49fb2929d87718c2b6ca850de55e33e0a01101c7274d3e93611affc5ea0393d3"
+		}
+	},
+	"folien": [
+		{
+			"frameId": "frame:sample-01-welcome",
+			"folie": "basics/01-welcome",
+			"gruppe": "basics",
+			"gruppenName": "Basics",
+			"nr": "1",
+			"titel": "Sample course",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Open the guide with the Leitfaden button. It follows the slide.</li><li>Move once with the arrow keys and come back to this slide.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Who has used a shared board before?</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-02-text-blocks",
+			"folie": "basics/02-text-blocks",
+			"gruppe": "basics",
+			"gruppenName": "Basics",
+			"nr": "2",
+			"titel": "Text blocks",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "3 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>The text blocks on this slide have fixed names: Alpha, Bravo, Charlie, Delta, Echo, Foxtrot.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Change one word and look at it on a second screen.</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-03-copy-texts",
+			"folie": "basics/03-copy-texts",
+			"gruppe": "basics",
+			"gruppenName": "Basics",
+			"nr": "3",
+			"titel": "Two copy texts",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Two boxes with a copy icon each. Each icon copies its own text.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Paste the first text into any text field to see that it arrived.</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-04-download",
+			"folie": "basics/04-download",
+			"gruppe": "basics",
+			"gruppenName": "Basics",
+			"nr": "4",
+			"titel": "A file to download",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>The card under the slide offers the file. The file name stays as in the source.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Open the file and compare it with the three rows on the next slide.</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-05-work-area",
+			"folie": "basics/05-work-area",
+			"gruppe": "basics",
+			"gruppenName": "Basics",
+			"nr": "5",
+			"titel": "Work area",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "5 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Give the group a minute to put one note each into the area.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>What would you write on a note here?</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-07-checklist",
+			"folie": "basics/07-checklist",
+			"gruppe": "basics",
+			"gruppenName": "Basics",
+			"nr": "7",
+			"titel": "Checklist",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Walk through the three steps with the group.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Which step took longest?</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-08-quiz",
+			"folie": "features/08-quiz",
+			"gruppe": "features",
+			"gruppenName": "Features",
+			"nr": "8",
+			"titel": "A quiz",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "8 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Start the quiz, resolve each question, then end it.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Ask the group which answer they doubted.</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-09-interactive",
+			"folie": "features/09-interactive",
+			"gruppe": "features",
+			"gruppenName": "Features",
+			"nr": "9",
+			"titel": "A small interactive area",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "4 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Start the counter, click it a few times, close it again.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Does the counter run on the screens of the others?</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-10-large-file",
+			"folie": "features/10-large-file",
+			"gruppe": "features",
+			"gruppenName": "Features",
+			"nr": "10",
+			"titel": "A large file",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "4 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "tief",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Start the viewer. It shows the size of the dummy file after the board has passed it in.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Why does the board not load the file before the click?</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-11-before-paths",
+			"folie": "features/11-before-paths",
+			"gruppe": "features",
+			"gruppenName": "Features",
+			"nr": "11",
+			"titel": "Before the paths",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Say that the group splits here and joins again after the paths.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Which path would you take?</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-12-path-a",
+			"folie": "features/12-path-a",
+			"gruppe": "features",
+			"gruppenName": "Features",
+			"nr": "12",
+			"titel": "Path A",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "3 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Path A is the upper lane on the board.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>What is different on the other lane?</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-13-path-b",
+			"folie": "features/13-path-b",
+			"gruppe": "features",
+			"gruppenName": "Features",
+			"nr": "13",
+			"titel": "Path B",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "3 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Path B is the lower lane on the board.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>What is different on the other lane?</li></ul>"
+		},
+		{
+			"frameId": "frame:sample-14-after-paths",
+			"folie": "features/14-after-paths",
+			"gruppe": "features",
+			"gruppenName": "Features",
+			"nr": "14",
+			"titel": "After the paths",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Everybody is back on the same slide.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>What did the other path cover?</li></ul>"
+		}
+	]
+}

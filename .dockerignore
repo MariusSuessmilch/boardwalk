@@ -1,0 +1,15 @@
+node_modules
+dist
+.git
+.worktrees
+*.log
+.env
+# Material of an installation (overlay/, and what `npm run overlay` copies out of it into docs/ and design-system/) is
+# not an input of the images; the deploy applies the overlay before the build.
+overlay
+design-system
+docs/trainerhandbuch
+docs/reviews
+docs/superpowers
+docs/feedback
+docs/readiness

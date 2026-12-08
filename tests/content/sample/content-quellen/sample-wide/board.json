@@ -1,0 +1,46 @@
+{
+	"board": "sample-wide",
+	"abgeglichen_am": "2026-11-22",
+	"name": "Sample course, wide",
+	"order": 2,
+	"guide": "none",
+	"gruppen": [
+		"wide"
+	],
+	"gruppenNamen": {
+		"wide": "Wide"
+	},
+	"schriften": "schriften.css",
+	"frames": [
+		{
+			"frame": "sample-wide-01-welcome-wide",
+			"titel": "Sample course, wide",
+			"x": 0,
+			"y": 0,
+			"breite": 1920,
+			"höhe": 1080,
+			"gruppe": "wide",
+			"folie": "wide/01-welcome-wide"
+		},
+		{
+			"frame": "sample-wide-02-wide-text",
+			"titel": "Wide text",
+			"x": 2253,
+			"y": 0,
+			"breite": 1920,
+			"höhe": 1080,
+			"gruppe": "wide",
+			"folie": "wide/02-wide-text"
+		},
+		{
+			"frame": "sample-wide-03-wide-work-area",
+			"titel": "Wide work area",
+			"x": 4506,
+			"y": 0,
+			"breite": 1920,
+			"höhe": 1080,
+			"gruppe": "wide",
+			"folie": "wide/03-wide-work-area"
+		}
+	]
+}

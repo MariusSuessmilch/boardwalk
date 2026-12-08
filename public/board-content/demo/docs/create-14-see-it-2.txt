@@ -1,0 +1,2 @@
+Group the sticky notes into three themes.
+Give each theme a short name.

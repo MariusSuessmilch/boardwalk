@@ -1,0 +1,74 @@
+/* Beitrittsseite /g/<token>: gleiche Schrift und Farben wie der Bildschirm „Nicht angemeldet“ des Boards. */
+.gruppe-seite {
+	padding: 24px var(--ui-gap);
+	box-sizing: border-box;
+	overflow-y: auto;
+}
+.gruppe-seite h1 {
+	margin: 0;
+	font-size: 24px;
+	font-weight: 700;
+	max-width: 28em;
+	overflow-wrap: anywhere;
+}
+.gruppe-seite p {
+	margin: 0;
+	font-size: 15px;
+	color: var(--ui-muted);
+	max-width: 28em;
+}
+.gruppe-form {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+	max-width: 320px;
+	text-align: left;
+}
+.gruppe-form label {
+	font-size: 15px;
+	font-weight: 500;
+}
+.gruppe-form input {
+	box-sizing: border-box;
+	height: 48px;
+	padding: 0 12px;
+	border: 1px solid var(--ui-muted);
+	border-radius: var(--ui-radius);
+	background: var(--ui-panel);
+	color: var(--ui-text);
+	font: inherit;
+	font-size: 16px;
+}
+.gruppe-form input[aria-invalid='true'] {
+	border-color: var(--ui-danger);
+}
+.gruppe-seite input:focus-visible,
+.gruppe-seite .gruppe-knopf:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 2px;
+}
+.gruppe-seite .gruppe-fehler {
+	color: var(--ui-danger);
+}
+.gruppe-knopf {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 48px;
+	padding: 0 24px;
+	border: 0;
+	border-radius: var(--ui-radius);
+	background: var(--ui-text);
+	color: var(--ui-panel);
+	font: inherit;
+	font-size: 16px;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+}
+.gruppe-knopf:disabled {
+	background: var(--ui-disabled);
+	cursor: default;
+}

@@ -1,0 +1,8 @@
+/* Laser-Spuren: Bildschirm-Overlay über dem Board, unter den Zeigern der anderen */
+.board-laser {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}

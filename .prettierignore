@@ -1,0 +1,15 @@
+dist
+dist-server
+node_modules
+coverage
+package-lock.json
+public/fonts-*
+public/theme
+schriften
+server/data
+.worktrees
+public/board-content
+server/board-content
+tests/board-content/fixtures/handbuch
+content-lokal
+content-quellen

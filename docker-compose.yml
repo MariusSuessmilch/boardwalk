@@ -1,0 +1,81 @@
+# Docker-Logs begrenzen (ohne Angabe wachsen sie unbegrenzt): je Container höchstens 5 Dateien à 10 MB
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '5'
+
+services:
+  sync:
+    build:
+      context: .
+      target: sync
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - '127.0.0.1:3002:3002'
+    environment:
+      - NODE_ENV=production
+      - AUTH_SECRET=${AUTH_SECRET}
+      # Der Sync-Server friert Folienstände über den internen Port von nginx ein (ohne Sitzung, nginx.conf)
+      - INHALT_BASE_URL=http://web:8080
+      # Öffentliche Adresse: Herkunftsprüfung (server/origin.ts) akzeptiert https://<BOARD_DOMAIN>. Ohne Wert antwortet das
+      # Board für localhost (Caddy nimmt dann ein eigenes lokales Zertifikat); eine Installation setzt ihn (docs/board-deploy.md)
+      - BOARD_DOMAIN=${BOARD_DOMAIN:-localhost}
+      # Gültigkeit neuer Einladungslinks in Tagen (leer = Standard 14)
+      - INVITE_TTL_DAYS=${INVITE_TTL_DAYS:-}
+      # Name eines neuen Kurs-Boards und Zeitzone seines Datumsfelds (leer = Standard der Engine, server/board/installation.ts)
+      - BOARD_NAME_PATTERN=${BOARD_NAME_PATTERN:-}
+      - BOARD_TIMEZONE=${BOARD_TIMEZONE:-}
+      # off = the course upload API refuses every write (403); on or empty = accepts them
+      - BOARD_UPLOADS=${BOARD_UPLOADS:-}
+    volumes:
+      - auth-data:/app/server/data
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://127.0.0.1:3002/']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    logging: *logging
+    # kein Port nach außen: Caddy (unten) nimmt 80 und 443 und reicht an nginx weiter; 8080 nur für den
+    # Sync-Server (Folienstände einfrieren, nginx.conf)
+    expose:
+      - '80'
+      - '8080'
+    depends_on:
+      - sync
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://127.0.0.1:80/']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # HTTPS: holt und erneuert das Zertifikat für BOARD_DOMAIN selbst (Caddyfile)
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      - BOARD_DOMAIN=${BOARD_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+
+volumes:
+  auth-data:
+  caddy-data:
+  caddy-config:

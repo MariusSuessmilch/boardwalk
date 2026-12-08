@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<title>Your look</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			.look {
+				flex: 1;
+				gap: 40px;
+				justify-content: space-between;
+			}
+			.variants {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 40px;
+			}
+			.variant {
+				display: flex;
+				flex-direction: column;
+				gap: 14px;
+			}
+			/* A slide in small, built like the real ones; only the two accent colours differ. */
+			.mini {
+				--module-accent-soft: color-mix(in srgb, var(--module-accent) 12%, var(--slide-bg));
+				display: flex;
+				flex-direction: column;
+				height: 300px;
+				overflow: hidden;
+				border: 2px solid var(--slide-card-border);
+				border-radius: var(--radius-lg);
+				background: var(--slide-bg);
+				box-shadow: var(--shadow-slide);
+			}
+			.mini__bar {
+				display: flex;
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 6px;
+				padding: 16px 22px;
+				border-bottom: 3px solid var(--module-accent);
+				background: var(--module-accent-soft);
+			}
+			.mini__section {
+				padding: 3px 10px;
+				border-radius: var(--radius-full);
+				background: var(--module-accent-dark);
+				color: var(--slide-on-accent);
+				font-size: 14px;
+				font-weight: 700;
+				letter-spacing: var(--tracking-label);
+				text-transform: uppercase;
+			}
+			.mini__title {
+				font-size: 32px;
+				font-weight: 700;
+				line-height: 1.1;
+			}
+			.mini__body {
+				display: flex;
+				flex: 1;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				padding: 16px 22px;
+			}
+			.mini__text {
+				color: var(--color-text-muted);
+				font-size: 22px;
+				line-height: 1.35;
+			}
+			.mini__button {
+				flex: none;
+				padding: 12px 20px;
+				border-radius: var(--radius-md);
+				background: var(--module-accent-dark);
+				color: var(--slide-on-accent);
+				font-size: 20px;
+				font-weight: 700;
+			}
+			.variant__name {
+				font-size: 28px;
+				font-weight: 700;
+			}
+			.say {
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+			}
+			.say .demo-say {
+				font-size: 34px;
+			}
+			.foot {
+				display: flex;
+				align-items: center;
+				gap: 20px;
+				padding-top: 28px;
+				border-top: 2px solid var(--color-border);
+				font-size: 26px;
+				line-height: 1.4;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+		<header class="bw-slide__titlebar">
+			<div class="bw-slide__heading">
+				<span class="bw-slide__section">Build with your agent</span>
+				<h1 class="bw-slide__title">Your look</h1>
+			</div>
+			<span class="bw-slide__meta">15 / 17</span>
+		</header>
+		<main class="bw-slide__body">
+			<div class="demo-col look">
+				<div class="say">
+					<span class="demo-label">Tell your agent</span>
+					<p class="demo-say">Our brand colours are dark green and sand. Use them, and our logo, on every slide.</p>
+				</div>
+				<div class="variants">
+					<div class="variant" style="--module-accent: #3d7beb; --module-accent-dark: #1d56c9">
+						<div class="mini">
+							<div class="mini__bar">
+								<span class="mini__section">Day 1</span><span class="mini__title">Goals that hold</span>
+							</div>
+							<div class="mini__body">
+								<span class="mini__text">One sentence, one date.</span><span class="mini__button">Start</span>
+							</div>
+						</div>
+						<span class="variant__name">Sea</span>
+					</div>
+					<div class="variant" style="--module-accent: #2e9460; --module-accent-dark: #1f6e46">
+						<div class="mini">
+							<div class="mini__bar">
+								<span class="mini__section">Day 1</span><span class="mini__title">Goals that hold</span>
+							</div>
+							<div class="mini__body">
+								<span class="mini__text">One sentence, one date.</span><span class="mini__button">Start</span>
+							</div>
+						</div>
+						<span class="variant__name">Pine</span>
+					</div>
+					<div class="variant" style="--module-accent: #8a4fd3; --module-accent-dark: #6a35b0">
+						<div class="mini">
+							<div class="mini__bar">
+								<span class="mini__section">Day 1</span><span class="mini__title">Goals that hold</span>
+							</div>
+							<div class="mini__body">
+								<span class="mini__text">One sentence, one date.</span><span class="mini__button">Start</span>
+							</div>
+						</div>
+						<span class="variant__name">Plum</span>
+					</div>
+				</div>
+				<p class="foot">
+					<span>Colours, typeface and logo are yours, and every slide follows. The menus of the board keep the Boardwalk look today.</span>
+					<span class="demo-tag">Planned: your look there too</span>
+				</p>
+			</div>
+		</main>
+	</body>
+</html>

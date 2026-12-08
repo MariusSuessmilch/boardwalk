@@ -1,0 +1,20 @@
+[
+	{
+		"name": "Start-Chunk (alle Routen)",
+		"path": "dist/assets/index-*.js",
+		"limit": "150 KB",
+		"gzip": true
+	},
+	{
+		"name": "Board / (Startpfad)",
+		"path": ["dist/assets/index-*.js", "dist/assets/board-*.js", "dist/assets/BoardPage-*.js"],
+		"limit": "400 KB",
+		"gzip": true
+	},
+	{
+		"name": "PDF worker (gzip, lazy)",
+		"path": "dist/assets/pdf-worker-*.js",
+		"limit": "400 KB",
+		"gzip": true
+	}
+]

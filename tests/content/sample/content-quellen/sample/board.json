@@ -1,0 +1,182 @@
+{
+	"board": "sample",
+	"abgeglichen_am": "2026-11-22",
+	"name": "Sample course",
+	"order": 1,
+	"guide": "staff",
+	"default": true,
+	"gruppen": [
+		"basics",
+		"features"
+	],
+	"gruppenNamen": {
+		"basics": "Basics",
+		"features": "Features"
+	},
+	"schriften": "schriften.css",
+	"frames": [
+		{
+			"frame": "sample-01-welcome",
+			"titel": "Sample course",
+			"x": 0,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "basics",
+			"folie": "basics/01-welcome"
+		},
+		{
+			"frame": "sample-02-text-blocks",
+			"titel": "Text blocks",
+			"x": 4567,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "basics",
+			"folie": "basics/02-text-blocks"
+		},
+		{
+			"frame": "sample-03-copy-texts",
+			"titel": "Two copy texts",
+			"x": 9134,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "basics",
+			"folie": "basics/03-copy-texts"
+		},
+		{
+			"frame": "sample-04-download",
+			"titel": "A file to download",
+			"x": 13701,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "basics",
+			"folie": "basics/04-download"
+		},
+		{
+			"frame": "sample-05-work-area",
+			"titel": "Work area",
+			"x": 18268,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "basics",
+			"folie": "basics/05-work-area"
+		},
+		{
+			"frame": "sample-06-no-guide-note",
+			"titel": "A slide without a guide note",
+			"x": 22835,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "basics",
+			"folie": "basics/06-no-guide-note",
+			"leitfaden": false
+		},
+		{
+			"frame": "sample-07-checklist",
+			"titel": "Checklist",
+			"x": 27402,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "basics",
+			"folie": "basics/07-checklist"
+		},
+		{
+			"frame": "sample-08-quiz",
+			"titel": "A quiz",
+			"x": 0,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "features",
+			"folie": "features/08-quiz"
+		},
+		{
+			"frame": "sample-09-interactive",
+			"titel": "A small interactive area",
+			"x": 4567,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "features",
+			"folie": "features/09-interactive"
+		},
+		{
+			"frame": "sample-10-large-file",
+			"titel": "A large file",
+			"x": 9134,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "features",
+			"folie": "features/10-large-file"
+		},
+		{
+			"frame": "sample-11-before-paths",
+			"titel": "Before the paths",
+			"x": 13701,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "features",
+			"folie": "features/11-before-paths"
+		},
+		{
+			"frame": "sample-12-path-a",
+			"titel": "Path A",
+			"x": 18268,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "features",
+			"folie": "features/12-path-a"
+		},
+		{
+			"frame": "sample-13-path-b",
+			"titel": "Path B",
+			"x": 18268,
+			"y": 10200,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "features",
+			"folie": "features/13-path-b"
+		},
+		{
+			"frame": "sample-14-after-paths",
+			"titel": "After the paths",
+			"x": 22835,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "features",
+			"folie": "features/14-after-paths"
+		}
+	],
+	"wege": [
+		{
+			"vor": "sample-11-before-paths",
+			"nach": "sample-14-after-paths",
+			"oben": {
+				"frames": [
+					"sample-12-path-a"
+				],
+				"weg": "Path A",
+				"farbe": "#659df2",
+				"schrift": "#212121"
+			},
+			"unten": {
+				"frames": [
+					"sample-13-path-b"
+				],
+				"weg": "Path B",
+				"farbe": "#212121",
+				"schrift": "#ffffff"
+			}
+		}
+	]
+}

@@ -1,0 +1,405 @@
+{
+	"version": 2,
+	"modul": "demo",
+	"quelle": {
+		"repo": "boardwalk",
+		"commit": "6cd6ad0bf49a773a745df300ca48808448705728",
+		"handbuch": "content-quellen/demo",
+		"importiertAm": "2026-11-22T14:08:37.361Z",
+		"dateien": {
+			"tour/01-cover/leitfaden.md": "9949a783fbd873915cfe4fea713f7cbc94323ed519b1491273da7f0bfd8775e4",
+			"tour/02-slide-and-canvas/leitfaden.md": "79c27060667495a0b21fe623fac1715eac5de45ec5c0813a96a9f6c116dde7f9",
+			"tour/03-tools/leitfaden.md": "203462e655eb466772abf794864ab9f466a3449f2340d64e914aaaed0523c58a",
+			"tour/04-together/leitfaden.md": "1364e69b62c7877bb1a8c6b8e33a27ecab769b4a9a9145d00c197c2fca8af0c5",
+			"tour/05-copy-and-download/leitfaden.md": "65f4fcaf8c513754c0b34930e0c405887b92afbc3dae48895ebbea692d5e53e3",
+			"tour/06-files/leitfaden.md": "4ff56f50ccb10a920dbd1126249d5e97b16f7930c4d33f2bc14b7b2a34a1ae1f",
+			"tour/07-quiz/leitfaden.md": "3115e0f9785c6324ddbc116cde2f4c1153b1f8d45059361bb9f78e23864ef2be",
+			"tour/08-interactive/leitfaden.md": "c2c5c9667e7a6d9c75df249e3ccfcd4a37f01fdc579b95dbcb59a3a22ec5cf52",
+			"tour/09-doom/leitfaden.md": "941b141956389931a4b99e1f5ef8cf0923a5a974de9fccf05a062e487b7eb131",
+			"tour/10-for-trainers/leitfaden.md": "fed4637158ea3f524995f444638a863e9fc5cb7d21ce3e817daa378799002dea",
+			"tour/11-one-board-per-group/leitfaden.md": "b369ab2afda648ae58805dcadc78353b4cb3e30a1483e0a384a1de9bf00dac4b",
+			"create/12-describe-it/leitfaden.md": "a6b4f4e5b923277fe99d4054a7b46f6ac85d28daface4f0777e08b077305c1d7",
+			"create/13-ask-for-these/leitfaden.md": "dbc464579d6f4cf313e2391024ee3ebf9922c9683e7a69b04b1aeb56ac85ebe4",
+			"create/14-see-it/leitfaden.md": "8fda474f9052c99f0a18258992d529b99f09ebcb4c42d113b25eda0d691c356e",
+			"create/15-your-look/leitfaden.md": "452f1d4e0d52f67e820862a8b034d1a34f502b2346e624ec3f610ccfbbfcce8f",
+			"create/16-anything-else/leitfaden.md": "d5350e766cf19f2823d83320e438ab7b670700e8dc4662f98204c6c6622a8289",
+			"create/17-start-here/leitfaden.md": "43d7fca3b2ae8b41c27664bb36ddabb1b69006e8ac59d10bc4e724bd5a31f3b9"
+		}
+	},
+	"folien": [
+		{
+			"frameId": "frame:demo-01-cover",
+			"folie": "tour/01-cover",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "1",
+			"titel": "Boardwalk demo",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "1 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Open the guide with „Leitfaden“ (trainer guide), the last button in the bar at the top right. It stays open and follows you from slide to slide.</li><li>Move once with the arrow keys, then come back to the cover.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Who has used a whiteboard in a workshop before, and what got in the way?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-02-slide-and-canvas",
+			"folie": "tour/02-slide-and-canvas",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "2",
+			"titel": "A slide on a canvas",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Try to drag the slide itself: it does not move.</li><li>Press <strong>N</strong>, click into the dashed frame and type a few words. Then drag the note out of the frame, next to the slide.</li><li>Go on with an arrow key and back again: the note stays where you put it.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Let everyone add one note with what they expect from the session.</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-03-tools",
+			"folie": "tour/03-tools",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "3",
+			"titel": "Tools",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "3 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Take the note pad („Notizblock“, note pad) from the note menu and pull three notes off it, one by one.</li><li>Draw an arrow between two notes, then move one of them: the arrow follows. Remove a note with the eraser.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Give the group two minutes: everybody picks a tool they have not used yet and tries it in the frame on the slide.</li><li>Which tool would your group need most?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-04-together",
+			"folie": "tour/04-together",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "4",
+			"titel": "Together in real time",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "1 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Open the board on a second device and move the pointer: your name and cursor show up on the first screen.</li><li>Point at the people list at the top right.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Which of the four roles in the table would the people in this room have?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-05-copy-and-download",
+			"folie": "tour/05-copy-and-download",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "5",
+			"titel": "Copy and download",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "1 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Click the copy icon at the top right of the prompt and paste it into any text field.</li><li>Scroll to the card below the slide and click „Herunterladen“ (download).</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Which chat tool would your group paste a prompt into?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-06-files",
+			"folie": "tour/06-files",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "6",
+			"titel": "Files on the board",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Drag a PDF into the frame and page through it, then drop an image.</li><li>Paste a screenshot with <strong>Ctrl V</strong> (Mac: <strong>Cmd V</strong>).</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Let each person drop one file they have at hand.</li><li>Which files would you hand out in your own course?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-07-quiz",
+			"folie": "tour/07-quiz",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "7",
+			"titel": "A quiz on the slide",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "4 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "tief",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Click „Quiz starten“ (start quiz) and let the group answer on their own devices.</li><li>Watch the answer counter, then click „Auflösen“ (resolve) and read the explanation aloud.<ul><li>Go on with „Nächste Frage“ (next question).</li><li>With „Namen zeigen“ (show names) you see who answered what. Leave it off while you share your screen.</li></ul></li></ul>\n<h3>Ask or try</h3>\n<ul><li>Stop after question 3: which answer split the group, and why?</li><li>Finish with „Quiz beenden“ (end quiz) and let everyone see their own result.</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-08-interactive",
+			"folie": "tour/08-interactive",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "8",
+			"titel": "Interactive slides",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Click „Try it“ and play one round, then leave with „Fertig“ (done) at the top right of the area.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Everybody plays one round on their own device and calls out the time.</li><li>Who came closest to ten seconds? The others never see your result unless you say it.</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-09-doom",
+			"folie": "tour/09-doom",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "9",
+			"titel": "Does it run Doom?",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "1 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Click „Play“, wait for the loading (about 31 MB) and walk a few steps. Leave with „Fertig“.</li><li>Source and licences of the engine and the game data can be downloaded from the card below the slide.</li><li>If the area says the game data is not on this server, skip the slide.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>What would you put into such an area in your own course: a simulation, a small game?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-10-for-trainers",
+			"folie": "tour/10-for-trainers",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "10",
+			"titel": "For trainers",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "3 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "tief",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>The eye icon („Folie für Teilnehmer ausblenden“, hide slide for participants) and the clock („Timer“) are for trainers and freelancers. Visitors of this demo do not get them, so describe them.</li><li>Point at the panel you are reading: in a normal course only trainers and freelancers see it. Here everyone can open it.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Which slide in your course would you keep covered until the exercise starts?</li><li>How long should the timer run for your first exercise?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-11-one-board-per-group",
+			"folie": "tour/11-one-board-per-group",
+			"gruppe": "tour",
+			"gruppenName": "Tour",
+			"nr": "11",
+			"titel": "One board per group",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Open the menu ☰, choose „Kurs-Boards …“ (course boards) and show the form „Neues Kurs-Board“ (new course board) without creating one. This menu is for trainers and freelancers.</li><li>A board created from the template keeps this guide as it was that day, together with the slides.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>How many groups would you run, and what belongs on the template before you copy it?</li><li>Where would you send the link „Link kopieren“ (copy link) to the group?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-12-describe-it",
+			"folie": "create/12-describe-it",
+			"gruppe": "create",
+			"gruppenName": "Build with your agent",
+			"nr": "12",
+			"titel": "You describe it, your agent builds it",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "1 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Walk the three steps from left to right with your finger.</li><li>Read the line on the right: today the slide reaches the board with the next update of your server.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Which agent would your group use, Claude Code or Codex?</li><li>Who in your team could run the update of the server?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-13-ask-for-these",
+			"folie": "create/13-ask-for-these",
+			"gruppe": "create",
+			"gruppenName": "Build with your agent",
+			"nr": "13",
+			"titel": "Ask for these and the board builds them",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "tief",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Read one example sentence per card aloud, as if you were talking to your agent.</li><li>Click through to the real thing: <strong>slide 7</strong> for the quiz, <strong>slide 5</strong> for the copy button and the file, <strong>slide 2</strong> for the work area.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Which three cards would your first course need?</li><li>Let each person say one sentence they would give their agent.</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-14-see-it",
+			"folie": "create/14-see-it",
+			"gruppe": "create",
+			"gruppenName": "Build with your agent",
+			"nr": "14",
+			"titel": "See it: one sentence, one element",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "2 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Click the copy icon on the left and paste the text somewhere.</li><li>Find the card below the slide and download the file in the middle.</li><li>The quiz on the right is only a picture. The working one is on slide 7.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Which of the three would you ask for first?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-15-your-look",
+			"folie": "create/15-your-look",
+			"gruppe": "create",
+			"gruppenName": "Build with your agent",
+			"nr": "15",
+			"titel": "Your look",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "1 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "nur erwähnen",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Point at the three variants: the same slide, three colour sets.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Which of the three is closest to your brand colours?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-16-anything-else",
+			"folie": "create/16-anything-else",
+			"gruppe": "create",
+			"gruppenName": "Build with your agent",
+			"nr": "16",
+			"titel": "Anything else: possible, with more work",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "1 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Go back to slide 8 for a small example, and to slide 9 for the biggest one.</li><li>Read the three ideas and say what more work means for each: more rounds with your agent, and trying it yourself.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>Which exercise of yours could be one of these?</li></ul>"
+		},
+		{
+			"frameId": "frame:demo-17-start-here",
+			"folie": "create/17-start-here",
+			"gruppe": "create",
+			"gruppenName": "Build with your agent",
+			"nr": "17",
+			"titel": "Start here",
+			"format": "",
+			"angaben": [
+				{
+					"label": "Dauer",
+					"wert": "1 Min.",
+					"vorschlag": false
+				},
+				{
+					"label": "Tiefe",
+					"wert": "mittel",
+					"vorschlag": false
+				}
+			],
+			"html": "<h3>Show</h3>\n<ul><li>Click the copy icon, paste the prompt into your agent and fill in the two parts in brackets together with the group.</li><li>Name the three items marked as planned out loud.</li></ul>\n<h3>Ask or try</h3>\n<ul><li>What is your course about in two sentences?</li></ul>"
+		}
+	]
+}

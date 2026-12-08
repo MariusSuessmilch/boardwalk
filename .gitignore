@@ -1,0 +1,79 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+coverage
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.env
+.env.*
+!.env.example
+/workflows/
+dist-server/
+
+# Auth data (contains secrets and invite tokens — never commit)
+server/data/*.json
+# Room snapshots (runtime state — never commit)
+server/data/rooms/
+server/data/board/
+
+# Fonts (licensed, not for redistribution)
+schriften/
+public/fonts/*.otf
+public/fonts-*/*.otf
+# Installation theme (optional, per installation; docs/board-deploy.md). overlay/ holds one that is kept apart.
+public/theme/
+
+# Files that `npm run overlay` copies out of overlay/ into the tree (scripts/apply-overlay.ts); `npm run overlay:clean`
+# removes them again using .overlay-manifest. tests/board-content/overlay.test.ts fails if a file of overlay/ is missing here.
+/.overlay-manifest
+/.overlay-replaced/
+
+# Erklärvideos des Imports (scripts/board-content/videos.ts): je Fassung rund 12 MB, nicht ins Git; auf dem Server
+# von Hand neben die Folien legen wie die Schriften (CLAUDE.md, „Explainer videos“)
+public/board-content/*/videos/*.mp4
+
+# Weitere Dateien interaktiver Bereiche (scripts/board-content/interaktiv.ts, data-interaktiv-dateien): Doom-Engine
+# (GPL-2, .js/.wasm) und Freedoom-Spieldaten (29 MB), nur lokal; fehlen sie, zeigt die Folie ihren Hinweis
+public/board-content/*/interaktiv/*/
+# Built files of modules with their source in this repo (content-quellen/<modul>/build/, e.g. the Doom engine and
+# Freedoom data of the demo, built by content-quellen/demo/tools/doom/build.sh); the import copies them as above
+content-quellen/*/build/
+
+# Git worktrees
+.worktrees/
+
+
+# Perf-Messungen des eigenen Boards (scripts/board-perf/measure.ts)
+reports/junit.xml
+reports/board-perf/
+# Sichtprüfung der Board-Inhalte (scripts/board-content/sichtpruefung/screenshots.ts)
+reports/board-content/
+# Browser-Ende-zu-Ende-Tests des eigenen Boards (scripts/board-e2e)
+reports/board-e2e/
+
+# eingefrorene Folienstände der Kurs-Boards (server/board/inhalte.ts)
+server/data/inhalte/
+
+# Notes and settings of an installation that its content folder copies into the tree (docs/content-folder.md)
+/CLAUDE.local.md
+/AGENTS.local.md
+/docker-compose.override.yml

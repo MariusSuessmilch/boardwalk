@@ -1,0 +1,123 @@
+{
+	"erzeugtAm": "2026-11-22T17:35:08.574Z",
+	"quelle": {
+		"repo": "boardwalk",
+		"commit": "13dbaf4003c3585450e3a0aefde3573d7d124ffd",
+		"sauber": false
+	},
+	"frames": 14,
+	"assets": 2,
+	"docs": {
+		"quelle": 2,
+		"miro": 0,
+		"dateien": 1
+	},
+	"verbinder": 0,
+	"wege": 1,
+	"interaktiv": 2,
+	"quiz": 1,
+	"videos": {
+		"uebernommen": [],
+		"meldungen": []
+	},
+	"bilder": {
+		"faktor": 2,
+		"anzahl": 0,
+		"dekodiertVorher": 0,
+		"dekodiertNachher": 0,
+		"dekodiertMindestmass": 0,
+		"dateiVorher": 0,
+		"dateiNachher": 0,
+		"nichtDargestellt": [],
+		"liste": []
+	},
+	"treue": {
+		"kanalSchwelle": 16,
+		"grenzwert": 0.005,
+		"median": 0,
+		"max": 0,
+		"verfehlt": [],
+		"folien": [
+			{
+				"slug": "basics-01-welcome",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "basics-02-text-blocks",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "basics-03-copy-texts",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "basics-04-download",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "basics-05-work-area",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "basics-06-no-guide-note",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "basics-07-checklist",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "features-08-quiz",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "features-09-interactive",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "features-10-large-file",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "features-11-before-paths",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "features-12-path-a",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "features-13-path-b",
+				"anteil": 0,
+				"fehlend": []
+			},
+			{
+				"slug": "features-14-after-paths",
+				"anteil": 0,
+				"fehlend": []
+			}
+		]
+	},
+	"lokal": {
+		"erzeugtAm": "2026-11-22T17:35:08.574Z",
+		"ordner": "content-lokal/sample",
+		"folien": []
+	},
+	"hinweise": [
+		"Quelle hat nicht committete Änderungen, commit 13dbaf4 beschreibt den Stand nicht genau:\nM tests/content/sample/content-quellen/sample/features/08-quiz/folie.html\n M tests/content/sample/content-quellen/sample/features/08-quiz/quiz.json",
+		"Kein Miro-Abzug unter <repo>/scripts/board-content/miro-elemente.sample.json: nur Inhalte der Quelle"
+	],
+	"bytes": 446532
+}

@@ -1,0 +1,538 @@
+{
+	"version": 1,
+	"modul": "demo",
+	"quelle": {
+		"repo": "boardwalk",
+		"commit": "6cd6ad0bf49a773a745df300ca48808448705728",
+		"boardAbgeglichenAm": "2026-11-22",
+		"importiertAm": "2026-11-22T14:08:37.360Z"
+	},
+	"page": {
+		"id": "page:demo",
+		"name": "Boardwalk demo"
+	},
+	"course": {
+		"order": 6,
+		"guide": "public"
+	},
+	"frames": [
+		{
+			"id": "frame:demo-01-cover",
+			"miroFrameId": "demo-01-cover",
+			"folie": "tour/01-cover",
+			"slug": "tour-01-cover",
+			"gruppe": "tour",
+			"titel": "Boardwalk demo",
+			"x": 0,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-01-cover.html",
+				"thumb": "/board-content/demo/thumbs/tour-01-cover.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-01-cover.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-02-slide-and-canvas",
+			"miroFrameId": "demo-02-slide-and-canvas",
+			"folie": "tour/02-slide-and-canvas",
+			"slug": "tour-02-slide-and-canvas",
+			"gruppe": "tour",
+			"titel": "A slide on a canvas",
+			"x": 4567,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-02-slide-and-canvas.html",
+				"thumb": "/board-content/demo/thumbs/tour-02-slide-and-canvas.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-02-slide-and-canvas.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-03-tools",
+			"miroFrameId": "demo-03-tools",
+			"folie": "tour/03-tools",
+			"slug": "tour-03-tools",
+			"gruppe": "tour",
+			"titel": "Tools",
+			"x": 9134,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-03-tools.html",
+				"thumb": "/board-content/demo/thumbs/tour-03-tools.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-03-tools.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-04-together",
+			"miroFrameId": "demo-04-together",
+			"folie": "tour/04-together",
+			"slug": "tour-04-together",
+			"gruppe": "tour",
+			"titel": "Together in real time",
+			"x": 13701,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-04-together.html",
+				"thumb": "/board-content/demo/thumbs/tour-04-together.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-04-together.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-05-copy-and-download",
+			"miroFrameId": "demo-05-copy-and-download",
+			"folie": "tour/05-copy-and-download",
+			"slug": "tour-05-copy-and-download",
+			"gruppe": "tour",
+			"titel": "Copy and download",
+			"x": 18268,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-05-copy-and-download.html",
+				"thumb": "/board-content/demo/thumbs/tour-05-copy-and-download.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-05-copy-and-download.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [
+				{
+					"titel": "Workshop plan",
+					"url": "/board-content/demo/docs/tour-05-copy-and-download-1.csv",
+					"herkunft": "quelle",
+					"art": "datei",
+					"dateiname": "workshop-plan.csv",
+					"bytes": 234
+				},
+				{
+					"titel": "Prompt: group the notes",
+					"url": "/board-content/demo/docs/tour-05-copy-and-download-2.txt",
+					"herkunft": "quelle",
+					"format": "text",
+					"anker": 2
+				}
+			],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-06-files",
+			"miroFrameId": "demo-06-files",
+			"folie": "tour/06-files",
+			"slug": "tour-06-files",
+			"gruppe": "tour",
+			"titel": "Files on the board",
+			"x": 22835,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-06-files.html",
+				"thumb": "/board-content/demo/thumbs/tour-06-files.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-06-files.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-07-quiz",
+			"miroFrameId": "demo-07-quiz",
+			"folie": "tour/07-quiz",
+			"slug": "tour-07-quiz",
+			"gruppe": "tour",
+			"titel": "A quiz on the slide",
+			"x": 27402,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-07-quiz.html",
+				"thumb": "/board-content/demo/thumbs/tour-07-quiz.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-07-quiz.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": [],
+			"quiz": [
+				{
+					"nr": 1,
+					"titel": "How well do you know Boardwalk?",
+					"url": "/board-content/demo/quiz/tour-07-quiz-1.json",
+					"hash": "e867016163ba",
+					"anzahl": 6,
+					"box": {
+						"x": 1280,
+						"y": 205,
+						"w": 2880,
+						"h": 1989
+					},
+					"akzent": "#3d7beb",
+					"akzentDunkel": "#1d56c9"
+				}
+			]
+		},
+		{
+			"id": "frame:demo-08-interactive",
+			"miroFrameId": "demo-08-interactive",
+			"folie": "tour/08-interactive",
+			"slug": "tour-08-interactive",
+			"gruppe": "tour",
+			"titel": "Interactive slides",
+			"x": 31969,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-08-interactive.html",
+				"thumb": "/board-content/demo/thumbs/tour-08-interactive.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-08-interactive.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": [],
+			"interaktiv": [
+				{
+					"nr": 1,
+					"titel": "Ten-second guess",
+					"url": "/board-content/demo/interaktiv/tour-08-interactive-1.html"
+				}
+			]
+		},
+		{
+			"id": "frame:demo-09-doom",
+			"miroFrameId": "demo-09-doom",
+			"folie": "tour/09-doom",
+			"slug": "tour-09-doom",
+			"gruppe": "tour",
+			"titel": "Does it run Doom?",
+			"x": 36536,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-09-doom.html",
+				"thumb": "/board-content/demo/thumbs/tour-09-doom.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-09-doom.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [
+				{
+					"titel": "Source and licences",
+					"url": "/board-content/demo/docs/tour-09-doom-1.md",
+					"herkunft": "quelle",
+					"art": "datei",
+					"dateiname": "source-and-licences.md",
+					"bytes": 55798
+				}
+			],
+			"elemente": [],
+			"interaktiv": [
+				{
+					"nr": 1,
+					"titel": "Freedoom",
+					"url": "/board-content/demo/interaktiv/tour-09-doom-1.html",
+					"dateien": [
+						{
+							"name": "doom.js",
+							"url": "/board-content/demo/interaktiv/tour-09-doom-1/doom.js",
+							"bytes": 164153
+						},
+						{
+							"name": "doom.wasm",
+							"url": "/board-content/demo/interaktiv/tour-09-doom-1/doom.wasm",
+							"bytes": 2150272
+						},
+						{
+							"name": "freedoom1.wad",
+							"url": "/board-content/demo/interaktiv/tour-09-doom-1/freedoom1.wad",
+							"bytes": 28795076
+						}
+					],
+					"escImSpiel": true
+				}
+			]
+		},
+		{
+			"id": "frame:demo-10-for-trainers",
+			"miroFrameId": "demo-10-for-trainers",
+			"folie": "tour/10-for-trainers",
+			"slug": "tour-10-for-trainers",
+			"gruppe": "tour",
+			"titel": "For trainers",
+			"x": 41103,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-10-for-trainers.html",
+				"thumb": "/board-content/demo/thumbs/tour-10-for-trainers.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-10-for-trainers.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-11-one-board-per-group",
+			"miroFrameId": "demo-11-one-board-per-group",
+			"folie": "tour/11-one-board-per-group",
+			"slug": "tour-11-one-board-per-group",
+			"gruppe": "tour",
+			"titel": "One board per group",
+			"x": 45670,
+			"y": 0,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/tour-11-one-board-per-group.html",
+				"thumb": "/board-content/demo/thumbs/tour-11-one-board-per-group.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-11-one-board-per-group.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-12-describe-it",
+			"miroFrameId": "demo-12-describe-it",
+			"folie": "create/12-describe-it",
+			"slug": "create-12-describe-it",
+			"gruppe": "create",
+			"titel": "You describe it, your agent builds it",
+			"x": 0,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/create-12-describe-it.html",
+				"thumb": "/board-content/demo/thumbs/create-12-describe-it.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/create-12-describe-it.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-13-ask-for-these",
+			"miroFrameId": "demo-13-ask-for-these",
+			"folie": "create/13-ask-for-these",
+			"slug": "create-13-ask-for-these",
+			"gruppe": "create",
+			"titel": "Ask for these and the board builds them",
+			"x": 4567,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/create-13-ask-for-these.html",
+				"thumb": "/board-content/demo/thumbs/create-13-ask-for-these.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/create-13-ask-for-these.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-14-see-it",
+			"miroFrameId": "demo-14-see-it",
+			"folie": "create/14-see-it",
+			"slug": "create-14-see-it",
+			"gruppe": "create",
+			"titel": "See it: one sentence, one element",
+			"x": 9134,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/create-14-see-it.html",
+				"thumb": "/board-content/demo/thumbs/create-14-see-it.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/create-14-see-it.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [
+				{
+					"titel": "Retro questions",
+					"url": "/board-content/demo/docs/create-14-see-it-1.csv",
+					"herkunft": "quelle",
+					"art": "datei",
+					"dateiname": "retro-questions.csv",
+					"bytes": 69
+				},
+				{
+					"titel": "Prompt: group the notes",
+					"url": "/board-content/demo/docs/create-14-see-it-2.txt",
+					"herkunft": "quelle",
+					"format": "text",
+					"anker": 2
+				}
+			],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-15-your-look",
+			"miroFrameId": "demo-15-your-look",
+			"folie": "create/15-your-look",
+			"slug": "create-15-your-look",
+			"gruppe": "create",
+			"titel": "Your look",
+			"x": 13701,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/create-15-your-look.html",
+				"thumb": "/board-content/demo/thumbs/create-15-your-look.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/create-15-your-look.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-16-anything-else",
+			"miroFrameId": "demo-16-anything-else",
+			"folie": "create/16-anything-else",
+			"slug": "create-16-anything-else",
+			"gruppe": "create",
+			"titel": "Anything else: possible, with more work",
+			"x": 18268,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/create-16-anything-else.html",
+				"thumb": "/board-content/demo/thumbs/create-16-anything-else.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/create-16-anything-else.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [],
+			"elemente": []
+		},
+		{
+			"id": "frame:demo-17-start-here",
+			"miroFrameId": "demo-17-start-here",
+			"folie": "create/17-start-here",
+			"slug": "create-17-start-here",
+			"gruppe": "create",
+			"titel": "Start here",
+			"x": 22835,
+			"y": 4600,
+			"w": 4267,
+			"h": 2400,
+			"slide": {
+				"html": "/board-content/demo/slides/create-17-start-here.html",
+				"thumb": "/board-content/demo/thumbs/create-17-start-here.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/create-17-start-here.webp",
+				"width": 1600,
+				"height": 900
+			},
+			"links": [],
+			"kopiertexte": [
+				{
+					"titel": "Prompt: build my course slides",
+					"url": "/board-content/demo/docs/create-17-start-here-1.txt",
+					"herkunft": "quelle",
+					"format": "text",
+					"anker": 1
+				}
+			],
+			"elemente": []
+		}
+	],
+	"gruppenNamen": {
+		"tour": "Tour",
+		"create": "Build with your agent"
+	},
+	"schriften": [
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-400-normal.woff2",
+			"gewicht": "400",
+			"bereich": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-400-normal.woff2",
+			"gewicht": "400",
+			"bereich": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+			"gewicht": "600",
+			"bereich": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-600-normal.woff2",
+			"gewicht": "600",
+			"bereich": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-700-normal.woff2",
+			"gewicht": "700",
+			"bereich": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+		},
+		{
+			"familie": "Atkinson Hyperlegible Next",
+			"url": "/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-700-normal.woff2",
+			"gewicht": "700",
+			"bereich": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+		}
+	],
+	"leitfaden": {
+		"oeffentlich": true,
+		"url": "/board-content/demo/leitfaden-oeffentlich.json"
+	}
+}

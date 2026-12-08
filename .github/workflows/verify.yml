@@ -1,0 +1,61 @@
+name: Verify
+
+# Build and test on every pull request and on pushes to main. Make it a required check so a pull request can only be
+# merged when the build is green.
+
+on:
+  pull_request:
+    # Documentation-only pull requests do not run the build.
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
+      - '**/*.txt'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
+  push:
+    branches: [main]
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Check nginx.conf in the same image and at the same place as in the web container. The upstream "sync" exists
+      # only in the Compose network, but nginx -t has to resolve the name.
+      - name: nginx -t
+        run: docker run --rm --add-host sync:127.0.0.1 -v "$PWD/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:alpine nginx -t
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm install --no-audit --no-fund
+      - run: npm run docs:api:check
+      - run: npm run format:check
+        continue-on-error: true
+      - run: npm run lint
+        continue-on-error: true
+      - run: npm run deps:check
+        continue-on-error: true
+      - run: bash scripts/validate-agents-md.sh
+
+      - name: tsc -b && vite build
+        run: npm run build
+
+      - name: vitest
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: reports/junit.xml
+
+      - run: npm run size

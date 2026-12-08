@@ -1,0 +1,6 @@
+I run workshops and want to build the slides for my course on the Boardwalk board in this project.
+
+My course is about: [describe it in two sentences].
+The first slides should show: [what the group sees first].
+
+Use the rules and the example slides in this project. Ask me before you invent any content. Before you finish a slide, look at a picture of it and fix what looks wrong. In the end, tell me what I still have to do so the slides appear on my board.

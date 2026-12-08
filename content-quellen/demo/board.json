@@ -1,0 +1,189 @@
+{
+	"board": "boardwalk-demo",
+	"abgeglichen_am": "2026-11-22",
+	"name": "Boardwalk demo",
+	"order": 6,
+	"guide": "public",
+	"gruppen": [
+		"tour",
+		"create"
+	],
+	"gruppenNamen": {
+		"tour": "Tour",
+		"create": "Build with your agent"
+	},
+	"schriften": "schriften.css",
+	"frames": [
+		{
+			"frame": "demo-01-cover",
+			"titel": "Boardwalk demo",
+			"x": 0,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/01-cover"
+		},
+		{
+			"frame": "demo-02-slide-and-canvas",
+			"titel": "A slide on a canvas",
+			"x": 4567,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/02-slide-and-canvas"
+		},
+		{
+			"frame": "demo-03-tools",
+			"titel": "Tools",
+			"x": 9134,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/03-tools"
+		},
+		{
+			"frame": "demo-04-together",
+			"titel": "Together in real time",
+			"x": 13701,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/04-together"
+		},
+		{
+			"frame": "demo-05-copy-and-download",
+			"titel": "Copy and download",
+			"x": 18268,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/05-copy-and-download"
+		},
+		{
+			"frame": "demo-06-files",
+			"titel": "Files on the board",
+			"x": 22835,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/06-files"
+		},
+		{
+			"frame": "demo-07-quiz",
+			"titel": "A quiz on the slide",
+			"x": 27402,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/07-quiz"
+		},
+		{
+			"frame": "demo-08-interactive",
+			"titel": "Interactive slides",
+			"x": 31969,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/08-interactive"
+		},
+		{
+			"frame": "demo-09-doom",
+			"titel": "Does it run Doom?",
+			"x": 36536,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/09-doom"
+		},
+		{
+			"frame": "demo-10-for-trainers",
+			"titel": "For trainers",
+			"x": 41103,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/10-for-trainers"
+		},
+		{
+			"frame": "demo-11-one-board-per-group",
+			"titel": "One board per group",
+			"x": 45670,
+			"y": 0,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "tour",
+			"folie": "tour/11-one-board-per-group"
+		},
+		{
+			"frame": "demo-12-describe-it",
+			"titel": "You describe it, your agent builds it",
+			"x": 0,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "create",
+			"folie": "create/12-describe-it"
+		},
+		{
+			"frame": "demo-13-ask-for-these",
+			"titel": "Ask for these and the board builds them",
+			"x": 4567,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "create",
+			"folie": "create/13-ask-for-these"
+		},
+		{
+			"frame": "demo-14-see-it",
+			"titel": "See it: one sentence, one element",
+			"x": 9134,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "create",
+			"folie": "create/14-see-it"
+		},
+		{
+			"frame": "demo-15-your-look",
+			"titel": "Your look",
+			"x": 13701,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "create",
+			"folie": "create/15-your-look"
+		},
+		{
+			"frame": "demo-16-anything-else",
+			"titel": "Anything else: possible, with more work",
+			"x": 18268,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "create",
+			"folie": "create/16-anything-else"
+		},
+		{
+			"frame": "demo-17-start-here",
+			"titel": "Start here",
+			"x": 22835,
+			"y": 4600,
+			"breite": 4267,
+			"höhe": 2400,
+			"gruppe": "create",
+			"folie": "create/17-start-here"
+		}
+	],
+	"leitfadenOeffentlich": true
+}
