@@ -6,7 +6,7 @@ Everything here was checked against the code and by building a small course from
 
 ## What you need on the machine
 
-- **Node.js 22 or newer**, and `npm install` run once in the clone.
+- **Node.js 22 or newer**, and `npm install` run once in the clone. Newer npm versions warn that some packages have install scripts that are not approved (esbuild, fsevents). The board and the import work without them, so you can ignore the warning.
 - **Git, with at least one commit in the clone.** The import records the commit it read the source from and stops without one. A real clone has commits. If the folder was made with `git init`, make a first commit.
 - **A browser that the import can start.** The import renders every slide in a headless browser to check that the board shows what you wrote. It tries the browser that Playwright downloads, then Google Chrome, then Microsoft Edge. Most computers have Chrome or Edge, so usually nothing is needed. If none is found the import stops with this message: `No browser found for rendering slides. Install Google Chrome or Microsoft Edge, or let Playwright download its own browser with: ./node_modules/.bin/playwright install chromium`. Do one of the two.
 - No network is needed while you build. No account, no Python.
@@ -173,6 +173,26 @@ The paths `../../` lead from `start/01-hello/` up to the course folder. A slide 
 ### The look of the slides
 
 `theme/theme.css` and `theme/slide-theme.css` are the Boardwalk design system. A slide with `class="bw-slide"` on the body gets a title bar (`bw-slide__titlebar`, `bw-slide__heading`, `bw-slide__section`, `bw-slide__title`, `bw-slide__meta`), a body area (`bw-slide__body`), a lead paragraph (`bw-slide__lead`), cards (`bw-slide-card`, `bw-slide-card__title`) and buttons (`bw-slide-button`). The demo course is the reference: open `content-quellen/demo/tour/` and look at the slides before you write your own.
+
+`bw-slide__body` lays out its children **side by side in a row**, each as a column. A lead paragraph followed directly by a list therefore ends up as two columns next to each other, out of line. Put content that belongs together into one `bw-slide-card`: inside a card, everything stands one below the other. Two or three cards next to each other make two or three columns of equal width. A slide with a statement and a task looks like this (only the body is shown, the rest is as in the smallest slide above):
+
+```html
+<main class="bw-slide__body">
+	<div class="bw-slide-card">
+		<p class="bw-slide__lead">The finer you grind, the more taste the water takes out.</p>
+		<ul>
+			<li>Too fine: bitter and dry, the water runs slowly.</li>
+			<li>Too coarse: sour and thin, the water runs fast.</li>
+		</ul>
+	</div>
+	<div class="bw-slide-card">
+		<h2 class="bw-slide-card__title">Your turn</h2>
+		<p>Change one value per try and taste again.</p>
+	</div>
+</main>
+```
+
+The cards fill the height of the slide, and their text starts at the top. A card with a fixed width, as in `content-quellen/demo/tour/02-slide-and-canvas/`, gets `flex: none; width: 640px;` in the `<style>` of the slide.
 
 To give a course its own look, change the tokens at the top of `content-quellen/<id>/theme/theme.css`, in the block "Rebrand tokens":
 
@@ -426,7 +446,7 @@ Open `http://localhost:5173/?dev=1&modul=mini` (use your course id). `dev=1` ski
 
 In the preview you see the slides, the copy icon, the download card, the interactive area and the quiz card, which runs for you alone. You do not see other people, saved notes or the trainer guide of a course with `guide: staff`. The trainer guide button is available when the guide is public.
 
-**With accounts.** To try the course as a trainer and as a participant, follow "Run it with accounts" in the [README](../../README.md).
+**With accounts.** To try the course as a trainer and as a participant, follow "Try it with a group" in the [README](../../README.md#try-it-with-a-group).
 
 ## Checklist before you report back
 

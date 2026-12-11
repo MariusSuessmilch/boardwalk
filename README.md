@@ -161,7 +161,7 @@ Because slides come from an agent, each one is checked before it reaches a parti
 - An English interface next to the German one, with English as the default
 - The Boardwalk look in the app itself (the design system exists, the app does not use it yet)
 - An installer with one command and ready-made container images, so that hosting needs no copy of the source
-- A backup of the board data at a second location ([#98](../../issues/98))
+- A backup of the board data at a second location
 
 **In progress**
 
