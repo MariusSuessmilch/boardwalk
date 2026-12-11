@@ -245,15 +245,15 @@ Four answers per question, one correct, steered by the trainer. Full rules and t
    }
    ```
 
-   From 1 to 20 questions, exactly four answers each, `richtig` counts from 0. A long dash in the text is an error.
+   From 1 to 20 questions, exactly four answers each, `richtig` counts from 0. A long dash in the text is an error. Write the questions in the language of the course. The field names stay as shown.
 
 2. Generate the still image of the quiz area. Never write it by hand:
 
    ```bash
-   ./node_modules/.bin/tsx scripts/board-content/quiz-standbild.ts content-quellen/mini/start/03-quiz/quiz.json --folie 1600x900 > /tmp/quiz-block.html
+   ./node_modules/.bin/tsx scripts/board-content/quiz-standbild.ts content-quellen/mini/start/03-quiz/quiz.json --folie 1600x900 > quiz-block.html
    ```
 
-   The block begins with `<section data-quiz="quiz.json" …>`. It is 1080 by 746 pixels on a 1600 slide.
+   The command prints the block, here into `quiz-block.html` in the root of the clone, outside the course folder. Delete that file once the block is in the slide. The block begins with `<section data-quiz="quiz.json" …>`. It is 1080 by 746 pixels on a 1600 slide.
 
 3. Paste the block into the body of `folie.html` and plan the slide around it. The slide needs the size meta and the colours `--module-accent` and `--module-accent-dark` (the theme provides them). A slide that holds only the quiz can look like this:
 
@@ -270,7 +270,7 @@ Four answers per question, one correct, steered by the trainer. Full rules and t
    </style>
    …
    <body class="bw-slide quiz-slide">
-   	<!-- the generated block here -->
+   	<!-- replace this line with the content of quiz-block.html -->
    </body>
    ```
 
