@@ -1,7 +1,9 @@
 /**
  * Hostile inputs that are within every size limit and used to keep the check busy for seconds (red team, 2026-11).
- * Each must finish quickly. The bound is generous (1500 ms) so the test is not flaky on a busy machine; on the
- * development machine every input takes well under 400 ms (see the printed times).
+ * Each must finish quickly. The bound is generous (1500 ms); on the development machine every input takes well
+ * under 400 ms (see the printed times). The test measures the CPU time of this process, not the time on the clock:
+ * other test files run in parallel, and on a CI runner with two cores the waiting for a core alone made a 200 ms
+ * check take over 2000 ms on the clock.
  */
 import { describe, expect, it } from 'vitest'
 import { checkCss, normaliseCss } from '../../server/content/css-check'
@@ -92,10 +94,11 @@ const cases: Case[] = [
 describe('hostile input within the limits is checked quickly', () => {
 	for (const { name, run } of cases) {
 		it(`${name}`, () => {
-			const start = performance.now()
+			const start = process.cpuUsage()
 			const result = run()
-			const ms = performance.now() - start
-			console.log(`timing: ${name}: ${ms.toFixed(0)} ms, ${result.findings.length} findings`)
+			const used = process.cpuUsage(start)
+			const ms = (used.user + used.system) / 1000
+			console.log(`timing: ${name}: ${ms.toFixed(0)} ms CPU, ${result.findings.length} findings`)
 			expect(ms).toBeLessThan(BOUND_MS)
 		})
 	}
