@@ -77,6 +77,10 @@ export async function push(
 				...(raw ? { 'Content-Type': 'application/octet-stream' } : {}),
 			},
 			body: body === undefined ? undefined : raw ? (body as BodyInit) : JSON.stringify(body),
+		}).catch((error: Error & { cause?: { code?: string } }) => {
+			throw new PushError(
+				`${base} does not answer (${error.cause?.code ?? error.message}). Check the address and whether the board is running.`,
+			)
 		})
 		const text = await res.text()
 		let json: Record<string, unknown> = {}
@@ -88,6 +92,11 @@ export async function push(
 		return { status: res.status, json }
 	}
 	const fail = (what: string, r: { status: number; json: Record<string, unknown> }) => {
+		if (r.status === 401) {
+			return new PushError(
+				`${what}: the server does not accept the key in BOARDWALK_API_KEY. It is wrong, expired or revoked. Create a new one on the board: menu, Settings, access keys.`,
+			)
+		}
 		const f = r.json as unknown as Finding
 		return new PushError(`${what}: HTTP ${r.status} ${f.rule ?? ''} ${f.detail ?? ''}`.trim())
 	}

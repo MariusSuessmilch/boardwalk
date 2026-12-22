@@ -11,6 +11,7 @@ import sharp from 'sharp'
 import { chooseFonts, fontFaceCss } from '../../src/board/content/schriften'
 import type { ContentSchrift } from '../../src/board/content/types'
 import type { Darstellung } from './bilder'
+import { cutTexts, type CutText } from './cut-text'
 import { applyDrawnAreas, type DrawnArea } from './drawn-areas'
 import type { Mass, RoheMarke } from './marken'
 import { readThemeFonts } from './schriften'
@@ -232,7 +233,12 @@ export class Renderer {
 		/** Bereiche, die der Import selbst zeichnet (drawn-areas.ts): im Fragment stehen sie schon. */
 		gezeichnet: DrawnArea[] = [],
 	): Promise<
-		Aufnahme & { marken: RoheMarke[]; quizBereiche: RoherQuizBereich[]; videoAreas: number[][] }
+		Aufnahme & {
+			marken: RoheMarke[]
+			quizBereiche: RoherQuizBereich[]
+			videoAreas: number[][]
+			cut: CutText[]
+		}
 	> {
 		const seite = await this.kontext.newPage()
 		try {
@@ -255,7 +261,7 @@ export class Renderer {
 			const marken = (await seite.evaluate(`(${MARKEN})()`)) as RoheMarke[]
 			const quizBereiche = (await seite.evaluate(`(${QUIZ_BEREICHE})()`)) as RoherQuizBereich[]
 			const videoAreas = (await seite.evaluate(`(${VIDEO_AREAS})()`)) as number[][]
-			return { png, fehlend, marken, quizBereiche, videoAreas }
+			return { png, fehlend, marken, quizBereiche, videoAreas, cut: await cutTexts(seite) }
 		} finally {
 			await seite.close()
 		}

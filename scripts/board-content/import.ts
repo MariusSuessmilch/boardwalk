@@ -158,6 +158,7 @@ import {
 	type QuizGelesen,
 } from './quiz'
 import { boardHints, readBoard, styleHints } from './board-source'
+import { cutTextHints } from './cut-text'
 import { applyDrawnAreas, type DrawnArea } from './drawn-areas'
 import {
 	drawVideoAreas,
@@ -534,6 +535,7 @@ async function rendere(
 	renderer: Renderer,
 	folien: Folienstand[],
 	diffOrdner: string | null,
+	hinweise: string[] = [],
 ): Promise<{
 	marken: Map<string, Marke[]>
 	quizBereiche: Map<string, RoherQuizBereich[]>
@@ -550,6 +552,7 @@ async function rendere(
 		marken.set(f.slug, pruefeMarken(original.marken, f.pfad))
 		quizBereiche.set(f.slug, original.quizBereiche)
 		videoAreas.set(f.slug, original.videoAreas)
+		hinweise.push(...cutTextHints(f.quellFrame.folie, original.cut))
 		schreibe(join(AUSGABE, 'thumbs', `${f.slug}.webp`), await vorschau(fragment.png))
 		schreibe(
 			join(AUSGABE, 'thumbs-s', `${f.slug}.webp`),
@@ -1085,7 +1088,7 @@ async function vollerImport(quelle: string, diffOrdner: string | null): Promise<
 	let gerendert: Awaited<ReturnType<typeof rendere>>
 	try {
 		bilder = await verkleinere(renderer, folien, assets)
-		gerendert = await rendere(renderer, folien, diffOrdner)
+		gerendert = await rendere(renderer, folien, diffOrdner, hinweise)
 	} finally {
 		await renderer.close()
 	}

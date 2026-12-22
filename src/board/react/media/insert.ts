@@ -1,6 +1,6 @@
 import { t } from '../../../i18n'
 import { bereinigeDateiname, ENDUNG_FUER_MIME, GRUPPEN } from '../../../../server/board/datei-arten'
-import { PAGE_UNIT } from '../../core'
+import { FONT_SIZES, LINE_HEIGHT, PAGE_UNIT } from '../../core'
 import type { Box, Size, Vec } from '../../core'
 import type { BoardEditor } from '../editor/BoardEditor'
 import {
@@ -11,6 +11,7 @@ import {
 	zaehleZeilen,
 } from '../shapes/file'
 import { EMBED_BAR_HEIGHT, EMBED_PADDING, PDF_BAR_HEIGHT, VIDEO_BAR_HEIGHT } from '../shapes/media'
+import { newTextProps } from '../shapes/text'
 import { meldungFuerFehler, pruefeDatei } from './dateien'
 import type { EmbedInfo } from './embeds'
 import { prepareImage, type PreparedImage } from './image-prep'
@@ -255,6 +256,34 @@ async function legeAn(
 		setTimeout(() => uploads.entferne(uploadId), UPLOAD_FEHLER_MS)
 		return null
 	}
+}
+
+/** Eingefügter Text als Text-Shape: umbrochen auf höchstens die halbe Bildbreite, je Zeile ein Absatz. */
+export function insertText(editor: BoardEditor, text: string, center: Vec): string | null {
+	const { color, size } = editor.styles
+	const zeilen = text.replace(/\r\n?/g, '\n').trimEnd().split('\n')
+	const laengste = Math.max(...zeilen.map((zeile) => zeile.length))
+	const w = Math.min(
+		editor.getViewportPageBounds().w * MAX_VIEW_SHARE,
+		Math.max(4, laengste) * FONT_SIZES[size] * 0.62,
+	)
+	return editor.createShape({
+		type: 'text',
+		x: center.x - w / 2,
+		y: center.y - (FONT_SIZES[size] * LINE_HEIGHT) / 2,
+		props: {
+			...newTextProps(color, size),
+			w,
+			autoSize: false,
+			richText: {
+				type: 'doc',
+				content: zeilen.map((zeile) => ({
+					type: 'paragraph',
+					...(zeile ? { content: [{ type: 'text', text: zeile }] } : {}),
+				})),
+			},
+		},
+	})
 }
 
 /** Player (YouTube, Drive) im Seitenverhältnis des Inhalts plus Griffleiste und Rahmen. */

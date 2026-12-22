@@ -89,6 +89,16 @@ export interface FragmentResult {
 const HTML_SET = new Set(HTML_ELEMENTS)
 const SVG_SET = new Set(SVG_ELEMENTS)
 const SVG_TEXT_ONLY = new Set(SVG_TEXT_ONLY_ELEMENTS)
+const VIDEO_INSTEAD =
+	'. For a video write <div data-video="film.mp4"></div> or data-video="<YouTube or Google Drive link>"'
+/** What to use instead of an element that agents reach for first. */
+const INSTEAD: Readonly<Record<string, string>> = {
+	iframe: VIDEO_INSTEAD,
+	video: VIDEO_INSTEAD,
+	embed: VIDEO_INSTEAD,
+	script: '. A slide with something to click or play is an own page: data-interaktiv="page.html"',
+	input: '. A form belongs into an own page: data-interaktiv="page.html"',
+}
 const FORBIDDEN_ELEMENT_MAP = new Map(Object.entries(FORBIDDEN_ELEMENTS))
 const FORBIDDEN_ATTRIBUTE_SET = new Set(FORBIDDEN_ATTRIBUTES)
 const GLOBAL_ATTRIBUTE_SET = new Set(GLOBAL_ATTRIBUTES)
@@ -172,7 +182,7 @@ function checkElementName(
 	add(
 		walk,
 		FORBIDDEN_ELEMENT_MAP.get(tag) ?? 'element-not-allowed',
-		`<${tag}> is not allowed${ns === 'svg' ? ' in SVG' : ''}`,
+		`<${tag}> is not allowed${ns === 'svg' ? ' in SVG' : ''}${INSTEAD[tag] ?? ''}`,
 		line,
 	)
 	return false

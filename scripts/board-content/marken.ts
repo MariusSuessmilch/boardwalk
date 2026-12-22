@@ -205,6 +205,10 @@ export function leseKopf(doc: Document, pfad: string): Kopf {
 			})
 		} else if (name === 'kursboard-datei') {
 			kopf.kopiertexte.push(leseDatei(meta, pfad))
+		} else if (name?.startsWith('kursboard-')) {
+			throw new Error(
+				`<meta name="${name}"> in ${pfad} is unknown. For a file to download write <meta name="kursboard-datei" content="file.pdf">`,
+			)
 		}
 	}
 	return kopf

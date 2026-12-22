@@ -1,9 +1,10 @@
+import { t } from '../../../i18n'
 import { boxCenter } from '../../core'
 import type { Vec } from '../../core'
 import type { BoardEditor } from '../editor/BoardEditor'
 import { parseClipboard } from '../editor/clipboard'
 import { toEmbed } from './embeds'
-import { insertEmbed, insertFiles, type MediaDeps } from './insert'
+import { insertEmbed, insertFiles, insertText, type MediaDeps } from './insert'
 
 const isEditable = (t: EventTarget | null) =>
 	typeof HTMLElement !== 'undefined' &&
@@ -21,6 +22,11 @@ function filesOf(data: DataTransfer | null): File[] {
 		.filter((f): f is File => f !== null)
 }
 
+/** Eingefügter Text bis zu dieser Länge wird ein Text auf dem Board */
+const PASTE_TEXT_MAX = 5000
+const VIDEO_LINK =
+	/^https?:\/\/(?:\S+\.)?(?:vimeo\.com|loom\.com|dailymotion\.com|wistia\.com|\S*sharepoint\.com)\/\S+$/
+
 /** So lange (ms) ohne `dragover` gilt ein Zug als beendet (Safari meldet das Verlassen des Fensters nicht immer). */
 const DRAG_IDLE_MS = 600
 
@@ -31,7 +37,7 @@ export interface InstallOptions {
 
 /**
  * Dateien und Links aufs Board bringen: dokumentweit Drag & Drop (Dateien, gezogene Links) und Einfügen
- * (Zwischenablage-Dateien und -Bilder, YouTube-/Drive-Links). Eigene Shapes aus der Zwischenablage behandelt
+ * (Zwischenablage-Dateien und -Bilder, YouTube-/Drive-Links, sonst Text). Eigene Shapes aus der Zwischenablage behandelt
  * `installClipboard`; Textfelder und die laufende Textbearbeitung behalten ihr eigenes Einfügen. Über `onDragState`
  * erfährt die Oberfläche, wann eine Datei darüber schwebt (für den Ablege-Rahmen; nie bei nur lesenden Nutzern, nie
  * bei bloßen Links). Gibt das Aufräumen zurück.
@@ -125,6 +131,27 @@ export function installMediaInput(
 		if (embed) {
 			e.preventDefault()
 			insertEmbed(editor, embed, pastePoint())
+			return
+		}
+		if (!text.trim()) return
+		e.preventDefault()
+		if (text.length > PASTE_TEXT_MAX) {
+			deps.notify(
+				t(
+					'This text is too long to paste. Save it as a file and drop it on the board.',
+					'Der Text ist zum Einfügen zu lang. Speichere ihn als Datei und zieh sie aufs Board.',
+				),
+			)
+			return
+		}
+		insertText(editor, text, pastePoint())
+		if (VIDEO_LINK.test(text.trim())) {
+			deps.notify(
+				t(
+					'Only YouTube and Google Drive videos play on the board. The link was added as text.',
+					'Auf dem Board laufen nur Videos von YouTube und Google Drive. Der Link steht jetzt als Text da.',
+				),
+			)
 		}
 	}
 

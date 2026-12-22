@@ -543,19 +543,26 @@ describe('Einfügen aus der Zwischenablage', () => {
 		uninstall()
 	})
 
-	it('YouTube-Link → Embed; Board-JSON und normaler Text bleiben unberührt', () => {
+	it('YouTube-Link → Embed; anderer Text → Text, je Zeile ein Absatz; Vimeo-Link → Text mit Hinweis', () => {
 		const { editor, store } = connected()
 		const doc = fakeDocument()
-		installMediaInput(editor, deps(), doc)
+		const d = deps()
+		installMediaInput(editor, d, doc)
 		const yt = pasteEvent({ text: 'https://youtu.be/dQw4w9WgXcQ' })
 		doc.dispatchEvent(yt)
 		expect(yt.defaultPrevented).toBe(true)
 		const [embed] = store.getAll() as ShapeOf<'embed'>[]
 		expect(embed.props.url).toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
 
-		const plain = pasteEvent({ text: 'Hallo' })
+		const plain = pasteEvent({ text: 'Hallo\nWelt' })
 		doc.dispatchEvent(plain)
-		expect(plain.defaultPrevented).toBe(false)
-		expect(store.getAll()).toHaveLength(1)
+		expect(plain.defaultPrevented).toBe(true)
+		expect(store.getAll().map((s) => s.type)).toEqual(['embed', 'text'])
+		expect(d.notes).toEqual([])
+
+		doc.dispatchEvent(pasteEvent({ text: 'https://vimeo.com/76979871' }))
+		doc.dispatchEvent(pasteEvent({ text: 'x'.repeat(5001) }))
+		expect(store.getAll()).toHaveLength(3)
+		expect(d.notes).toHaveLength(2)
 	})
 })
