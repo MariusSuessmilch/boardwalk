@@ -84,7 +84,6 @@ try {
 				`${base}/auth/invite?token=${trainer.inviteToken}&next=${next}`,
 			)
 			await page.locator('[data-nav-next]').waitFor()
-			await page.locator('[data-nav-next]').click()
 			await page.waitForTimeout(1500)
 			await page.screenshot({ path: join(folder, 'trainer.png') })
 		})(),
@@ -95,15 +94,15 @@ try {
 				hasTouch: true,
 				deviceScaleFactor: 2,
 			})
-			await page.locator('[data-nav-next]').click()
 			await page.waitForTimeout(1500)
 			await page.screenshot({ path: join(folder, 'phone.png') })
 		})(),
 		(async () => {
 			const page = await joinGroup(laptop)
 			const button = page.locator('[data-nav-next]')
-			for (let n = 1; await button.isEnabled(); n++) {
-				await button.click()
+			// The board opens on its first slide
+			for (let n = 1; n === 1 || (await button.isEnabled()); n++) {
+				if (n > 1) await button.click()
 				await page.waitForTimeout(n === 1 ? 1500 : 700)
 				const picture = join(folder, `guest-${String(n).padStart(2, '0')}`)
 				await page.screenshot({ path: `${picture}.png` })

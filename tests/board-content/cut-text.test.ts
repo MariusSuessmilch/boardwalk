@@ -59,4 +59,18 @@ describe('content that does not fit', () => {
 		])
 		expect(await hints(video(0))).toEqual([])
 	})
+	it('names cards that are empty in their lower part, unless one of them is full or they hold sticky notes', async () => {
+		const card = (lines: number, more = '') =>
+			`<div style="box-sizing: border-box; width: 45%; height: 600px; padding: 24px; border: 2px solid #333; font: 28px/40px sans-serif; ${more}">${'Water<br>'.repeat(lines)}</div>`
+		const row = (...cards: string[]) =>
+			`<div style="display: flex; gap: 20px">${cards.join('')}</div>`
+		expect(await hints(row(card(4), card(6)))).toEqual([
+			'start/01-a: the lower part of every card is empty. Make the text larger, add a drawing, or center the content of the cards',
+		])
+		expect(await hints(row(card(4), card(12)))).toEqual([])
+		expect(await hints(row(card(1, 'border-style: dashed')))).toEqual([])
+		expect(
+			await hints(row(card(6, 'display: flex; flex-direction: column; justify-content: center'))),
+		).toEqual([])
+	})
 })

@@ -1,15 +1,17 @@
 /**
  * Finds what does not fit on the slide: text below or beside its edge, text cut off by a box that hides what does not
- * fit, text that runs over the edge of its card, and a video, quiz or exercise that reaches the edge of the slide. Runs in the browser on the rendered slide; the import turns the result into hints.
+ * fit, text that runs over the edge of its card, and a video, quiz or exercise that reaches the edge of the slide. It
+ * also finds tall cards that are empty in their lower part. Runs in the browser on the rendered slide; the import turns
+ * the result into hints.
  */
 import type { Page } from 'playwright'
 
 export interface CutText {
-	/** the text; for `area` the kind of area */
+	/** the text; for `area` the kind of area, for `empty` nothing */
 	text: string
-	/** what cuts it off or what it runs over; `area`: an area at the edge of the slide */
-	by: 'slide' | 'box' | 'card' | 'area'
-	/** missing pixels */
+	/** what cuts it off or what it runs over; `area`: an area at the edge of the slide; `empty`: half-empty cards */
+	by: 'slide' | 'box' | 'card' | 'area' | 'empty'
+	/** missing pixels; for `empty` the pixels below the longest content */
 	px: number
 }
 
@@ -97,6 +99,31 @@ function findCutText(tolerance: number): CutText[] {
 				found.push({ text: kind, by: 'area', px: Math.round(box.bottom - height) })
 		}
 	}
+	// Cards as tall as the slide with a few lines at the top. One full card is enough: its neighbours follow its height.
+	const below: number[] = []
+	for (const card of document.querySelectorAll<HTMLElement>('body *')) {
+		const box = card.getBoundingClientRect()
+		if (box.height < height * 0.45 || box.width < width * 0.2 || box.width > width * 0.9) continue
+		const style = getComputedStyle(card)
+		const outlined = parseFloat(style.borderBottomWidth) > 0 && style.borderBottomStyle === 'solid'
+		// A dashed frame is room for sticky notes
+		if (
+			style.borderBottomStyle === 'dashed' ||
+			card.closest('svg, [data-video], [data-quiz], [data-interaktiv]')
+		)
+			continue
+		if (!outlined || !card.textContent?.trim()) continue
+		const range = document.createRange()
+		range.selectNodeContents(card)
+		const rects = [...range.getClientRects()]
+		const under = box.bottom - Math.max(...rects.map((rect) => rect.bottom))
+		const above = Math.min(...rects.map((rect) => rect.top)) - box.top
+		// Centered content has as much room above as below
+		below.push(under > above * 1.5 ? under : 0)
+	}
+	const least = Math.min(...below)
+	if (below.length > 0 && least > height * 0.2)
+		found.push({ text: '', by: 'empty', px: Math.round(least) })
 	return found
 }
 
@@ -108,9 +135,11 @@ export async function cutTexts(page: Page): Promise<CutText[]> {
 }
 
 export function cutTextHints(slide: string, found: readonly CutText[]): string[] {
-	const more = found.length > 3 ? [`${slide}: ${found.length - 3} more texts do not fit`] : []
+	const empty = found.some(({ by }) => by === 'empty')
+	const tooLong = found.filter(({ by }) => by !== 'empty')
+	const more = tooLong.length > 3 ? [`${slide}: ${tooLong.length - 3} more texts do not fit`] : []
 	return [
-		...found
+		...tooLong
 			.slice(0, 3)
 			.map(({ text, by, px }) =>
 				by === 'area'
@@ -120,5 +149,10 @@ export function cutTextHints(slide: string, found: readonly CutText[]): string[]
 						: `${slide}: the text "${text}" is cut off by ${by === 'slide' ? 'the edge of the slide' : 'the box around it'} (${px} px too long). Shorten it or make room`,
 			),
 		...more,
+		...(empty
+			? [
+					`${slide}: the lower part of every card is empty. Make the text larger, add a drawing, or center the content of the cards`,
+				]
+			: []),
 	]
 }
