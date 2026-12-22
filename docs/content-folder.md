@@ -44,6 +44,46 @@ Notes:
 - Your agent builds a course in the engine clone (`content-quellen/<id>/` is read, `public/board-content/<id>/` and `server/board-content/<id>/` are written, see [`agents/building-a-course.md`](agents/building-a-course.md)). Then it copies those generated folders and the two `courses.json` files into your content folder and commits them there.
 - Do not put a file named `CLAUDE.md` in the folder. It would replace the engine's own. Use `CLAUDE.local.md` and `AGENTS.local.md` for notes of your own.
 
+## Colours in your theme
+
+Without a theme the board uses the colours, corner radii and shadows of the Boardwalk design system. `public/theme/theme.css` can override each of them: set the custom properties `--board-*` and `--ui-*` on `.board-root`. The defaults are at the top of `src/board/react/board.css` and `src/board/react/chrome/chrome.css`.
+
+Earlier versions of Boardwalk had a teal and pink look. To get it back, put these lines into your `theme.css`:
+
+```css
+.board-root {
+	--board-dark: #212121;
+	--board-teal: #87cdcb;
+	--board-pink: #db73a6;
+	--board-light: #fafafa;
+	--board-canvas: #f4f4f4;
+	--ui-brand: #212121;
+	--ui-brand-hover: #3a3a3a;
+	--ui-radius: 8px;
+	--ui-radius-l: 12px;
+	--ui-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.12);
+	--ui-shadow-high: 0 2px 6px rgba(0, 0, 0, 0.1), 0 12px 36px rgba(0, 0, 0, 0.18);
+	--ui-text: #212121;
+	--ui-muted: #6f6f6f;
+	--ui-line: rgba(33, 33, 33, 0.1);
+	--ui-line-strong: #6f6f6f;
+	--ui-hover: #e9e9e9;
+	--ui-live: #db73a6;
+	--ui-on-live: #212121;
+	--ui-live-text: #b0457b;
+	--ui-selected-bg: #bfe4e2;
+	--ui-selected-fg: #0f6a67;
+	--ui-accent-text: #0f6a67;
+	--ui-focus: #212121;
+	--ui-success: #1f7a45;
+	--ui-warning: #e8a33d;
+	--ui-danger: #c0392b;
+	--ui-disabled: #a8a8a8;
+}
+```
+
+Some details stay as they are now: the quiz shows correct answers in green and wrong ones in red, buttons have less rounded corners, buttons that were teal become dark, and the print view keeps the new colours.
+
 ## Keep it in your own private repository
 
 Make a folder anywhere, for example next to the engine clone, and make it a Git repository:
