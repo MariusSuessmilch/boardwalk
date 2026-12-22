@@ -48,8 +48,8 @@ describe('baueStandbild', () => {
 		expect(html.startsWith('<section data-quiz="quiz.json" style="')).toBe(true)
 		expect(html.trimEnd().endsWith('</section>')).toBe(true)
 		expect(html).not.toMatch(/class=|<style|<link|url\(|src=|href=|<script/)
-		expect(html).toContain('var(--module-accent, #4a4a4a)')
-		expect(html).toContain('var(--module-accent-dark, #212121)')
+		expect(html).toContain('var(--module-accent, #4a4742)')
+		expect(html).toContain('var(--module-accent-dark, #1d1c1a)')
 	})
 
 	it('enthält Zeile, Titel, Satz, ein Kreis je Frage und Fußzeile', () => {

@@ -282,7 +282,7 @@ function Bereit({ a }: { a: Ansicht }) {
 			<h2 className="quiz-titel">{a.titel}</h2>
 			<p className="quiz-text">
 				{t(
-					'Each question has four answers, and one of them is correct. You answer on your own.',
+					'Each question has four answers, and one of them is right. You answer on your own.',
 					'Je Frage vier Antworten, eine davon ist richtig. Du antwortest für dich.',
 				)}
 			</p>

@@ -18,7 +18,7 @@
 	margin: calc(8px + env(safe-area-inset-top)) 8px 0;
 	padding: 0 12px;
 	border: none;
-	border-radius: 8px;
+	border-radius: 10px;
 	background: none;
 	color: var(--quiz-akzent-text);
 	font: inherit;
@@ -111,6 +111,8 @@
 .quiz-sheet .quiz-zeile {
 	gap: 12px;
 	align-items: flex-start;
+	margin: -6px -12px;
+	padding: 6px 12px;
 }
 .quiz-sheet .quiz-zeile .quiz-antwort-text {
 	font-size: 17px;
@@ -192,5 +194,6 @@
 	min-width: 0;
 	min-height: 48px;
 	padding: 0 18px;
+	border-radius: var(--ui-radius);
 	font-size: 17px;
 }

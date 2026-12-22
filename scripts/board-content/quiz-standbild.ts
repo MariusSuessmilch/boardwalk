@@ -15,8 +15,8 @@ import type { QuizDatei } from '../../src/board/content/types'
 
 export const FOLIENFORMATE = ['1600x900', '1920x1080'] as const
 
-const AKZENT = 'var(--module-accent, #4a4a4a)'
-const AKZENT_DUNKEL = 'var(--module-accent-dark, #212121)'
+const AKZENT = 'var(--module-accent, #4a4742)'
+const AKZENT_DUNKEL = 'var(--module-accent-dark, #1d1c1a)'
 
 const maskiere = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -30,7 +30,7 @@ const TEXTE = {
 	},
 	en: {
 		fragen: (n: number) => `Quiz · ${n} ${n === 1 ? 'question' : 'questions'}`,
-		satz: 'Four answers per question, one of them is right. You answer for yourself.',
+		satz: 'Each question has four answers, and one of them is right. You answer on your own.',
 		fuss: 'The trainer starts the quiz.',
 	},
 }
@@ -57,12 +57,12 @@ export function baueStandbild(
 		`width: ${mass.w}px`,
 		`height: ${mass.h}px`,
 		`padding: ${px(36)} ${px(44)} ${px(32)} ${px(52)}`,
-		`border: ${px(1)} solid #eee`,
+		`border: ${px(1)} solid #e2e0dc`,
 		`border-left: ${px(5)} solid ${AKZENT}`,
-		`border-radius: ${px(14)}`,
+		`border-radius: ${px(16)}`,
 		'background: #fff',
 		'overflow: hidden',
-		'color: #212121',
+		'color: #1d1c1a',
 		'font-family: inherit',
 		'font-weight: 400',
 		'text-align: left',
@@ -89,14 +89,14 @@ export function baueStandbild(
 		`font-size: ${px(56)}`,
 		'font-weight: 700',
 		'line-height: 1.1',
-		'color: #212121',
+		'color: #1d1c1a',
 	)
 	const satz = stil(
 		'margin: 0',
 		`font-size: ${px(26)}`,
 		'font-weight: 400',
 		'line-height: 1.35',
-		'color: #444',
+		'color: #4a4742',
 	)
 	const kreise = stil(
 		'display: flex',
@@ -117,7 +117,7 @@ export function baueStandbild(
 		`font-size: ${px(24)}`,
 		'font-weight: 700',
 		'line-height: normal',
-		'color: #212121',
+		'color: #1d1c1a',
 	)
 	const fuss = stil(
 		'display: flex',
@@ -133,7 +133,7 @@ export function baueStandbild(
 		`font-size: ${px(20)}`,
 		'font-weight: 500',
 		'line-height: 1.3',
-		'color: #212121',
+		'color: #1d1c1a',
 	)
 
 	const kreiseHtml = datei.fragen

@@ -155,7 +155,7 @@ describe('QuizKarte: festes Bezugsmaß und Farbe der Folie', () => {
 	it('ohne Angabe gilt das neutrale Dunkelgrau', async () => {
 		const { ansicht } = aufbau()
 		await bereit(ansicht.container)
-		expect(wurzel(ansicht.container).style.getPropertyValue('--quiz-akzent')).toBe('#4a4a4a')
+		expect(wurzel(ansicht.container).style.getPropertyValue('--quiz-akzent')).toBe('#4a4742')
 	})
 })
 
