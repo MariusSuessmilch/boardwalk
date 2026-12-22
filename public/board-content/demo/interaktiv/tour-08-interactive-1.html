@@ -197,7 +197,8 @@
 				}
 
 				go.addEventListener('click', toggle)
-				go.focus()
+				// Focus the button once the board has focused this area: a focus on load is refused by the browser
+				window.addEventListener('focus', () => go.focus(), { once: true })
 			})()
 		</script>
 	</body>

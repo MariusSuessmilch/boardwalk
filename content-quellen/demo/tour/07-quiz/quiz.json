@@ -2,7 +2,7 @@
 	"titel": "How well do you know Boardwalk?",
 	"fragen": [
 		{
-			"frage": "Who can move or change the slides on a board?",
+			"frage": "Who can move a slide on a board?",
 			"antworten": [
 				"Only the trainer",
 				"Everyone who has joined",
@@ -35,7 +35,7 @@
 			"begruendung": "An interactive area runs only for the person who starts it. The others keep seeing the slide."
 		},
 		{
-			"frage": "What do participants see after the trainer resolves a question?",
+			"frage": "What do participants see after the trainer shows the answer?",
 			"antworten": [
 				"Who chose which answer",
 				"Only the number of correct answers",
@@ -43,7 +43,7 @@
 				"Nothing until the quiz ends"
 			],
 			"richtig": 2,
-			"begruendung": "After resolving, everyone sees the correct answer, the explanation and the distribution of the answers. Names stay with the trainer."
+			"begruendung": "Then everyone sees the correct answer, the explanation and the distribution of the answers. Names stay with the trainer."
 		},
 		{
 			"frage": "Which file opens in place on the board, so you can read it there?",

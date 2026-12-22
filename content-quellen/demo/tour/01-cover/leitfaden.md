@@ -5,7 +5,7 @@ duration: 1min
 
 # Show
 
-- Open the guide with „Leitfaden“ (trainer guide), the last button in the bar at the top right. It stays open and follows you from slide to slide.
+- Open the guide with **Trainer guide**, the last button in the bar at the top right. It stays open and follows you from slide to slide.
 - Move once with the arrow keys, then come back to the cover.
 
 # Ask or try

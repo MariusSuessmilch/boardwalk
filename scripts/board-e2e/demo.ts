@@ -14,9 +14,11 @@
  *   3. Slide 5: the copy button copies the prompt, the download card below the slide delivers the CSV file
  *   4. Slide 7: the trainer starts the quiz, the guest answers question 1, the trainer sees "1 of 1" and resolves, the
  *      guest sees the correct answer; then the trainer resets the quiz
- *   5. Slide 8 (guest): the interactive example starts with the module font, one round of the guess, "Fertig" ends it
- *   6. Slide 9 (guest): the Doom area starts and shows a rendered game frame; skipped with a message if the engine files
- *      are missing (they are not in Git, see content-quellen/demo/tour/09-doom/LICENSES.md)
+ *   5. Slide 8 (guest): the interactive example starts with the module font, one round of the guess, "Done" ends it
+ *   6. Slide 9 (guest): the play button of the video slide puts a player on it that loads the MP4
+ *      Extra slide (guest): the Doom area starts and shows a rendered game frame; skipped with a message if the engine
+ *      files are missing (they are not in Git, see content-quellen/demo/tour/09-doom/LICENSES.md), then the slide is not
+ *      on the board
  *   7. Trainer guide (public in this course): the trainer sees the notes of a slide in each row, with the row name in
  *      the location line; a guest on the course board opens it too, loads it from the frozen slide set (not from the
  *      staff route), sees the note of the current slide and the line "for everyone"
@@ -366,7 +368,7 @@ async function main() {
 			await gPage.goto(`${base}/g/${link.token}`)
 			await gPage.waitForSelector('#gruppe-name')
 			await gPage.locator('#gruppe-name').fill('Gina Guest')
-			await gPage.getByRole('button', { name: 'Beitreten' }).click()
+			await gPage.getByRole('button', { name: 'Join' }).click()
 			await gPage.waitForURL(`${base}/`)
 			await waitForBoard(gPage)
 			for (const [who, page] of [
@@ -504,14 +506,29 @@ async function main() {
 				.then(() => true)
 				.catch(() => false)
 			check.expect(
-				'"Fertig" ends the interactive example',
+				'"Done" ends the interactive example',
 				ended,
 				ended ? 'iframe removed' : 'iframe still there',
 			)
 
-			// --- 6. Doom ---------------------------------------------------------------------------------
-			console.log('6. Slide 9: Doom (guest)')
-			if (!existsSync(join(DOOM_FILES, 'doom.wasm'))) {
+			// --- 6. Video --------------------------------------------------------------------------------
+			console.log('6. Slide 9: video (guest)')
+			const videoId = await goTo(gPage, indexOf('tour/09-video'))
+			const videoArea = `[data-frame-id="${videoId}"] .board-slide-video`
+			await gPage.locator(`${videoArea} .board-slide-video-start`).click()
+			const readyState = await waitFor(
+				'video loads',
+				() => gPage.locator(`${videoArea} video`).evaluate((v: HTMLVideoElement) => v.readyState),
+				(s) => s >= 2,
+			)
+			check.expect('Video slide: the play button starts the MP4', readyState >= 2, `${readyState}`)
+			await shot(gPage, '6-video')
+			await gPage.locator(`${videoArea} .board-slide-video-close`).click()
+
+			// --- Doom (only where the engine files were built) --------------------------------------------
+			console.log('Extra slide: Doom (guest)')
+			const hasDoom = manifest.frames.some((f) => f.folie === 'tour/09-doom')
+			if (!hasDoom || !existsSync(join(DOOM_FILES, 'doom.wasm'))) {
 				check.pass(
 					'Doom skipped: engine files are missing',
 					`${DOOM_FILES} does not exist; build them with content-quellen/demo/tools/doom/build.sh and import again`,
@@ -569,7 +586,7 @@ async function main() {
 				const firstItem = (entry.html.match(/<li>(.*?)<\/li>/)?.[1] ?? '').replace(/<[^>]+>/g, '')
 				check.expect(
 					`Trainer guide shows the notes of "${entry.titel}" with the row "${row}"`,
-					where === `Leitfaden · ${row} · Folie ${entry.nr}` &&
+					where === `Trainer guide · ${row} · Slide ${entry.nr}` &&
 						body.includes(firstItem) &&
 						firstItem.length > 0,
 					`"${where}", "${firstItem.slice(0, 50)}"`,
@@ -589,7 +606,7 @@ async function main() {
 				(await gPage.locator('[data-leitfaden]').count()) === 1,
 			)
 			await gPage.locator('[data-leitfaden]').click()
-			for (const folder of ['tour/03-tools', 'tour/09-doom']) {
+			for (const folder of ['tour/03-tools', 'tour/09-video']) {
 				const id = await goTo(gPage, indexOf(folder))
 				const entry = guide.folien.find((f) => f.frameId === id)
 				if (!entry) throw new Error(`No guide entry for ${folder}`)
@@ -605,7 +622,7 @@ async function main() {
 					`Guest sees the note of "${entry.titel}" in the guide and the line for everyone`,
 					firstItem.length > 0 &&
 						body.includes(firstItem) &&
-						line.startsWith('In diesem Kurs ist der Trainer-Leitfaden für alle sichtbar.'),
+						line.startsWith('In this course, everyone can see the trainer guide.'),
 					`"${firstItem.slice(0, 50)}"`,
 				)
 				await shot(gPage, `7-guide-guest-${indexOf(folder) + 1}`)

@@ -5,7 +5,7 @@ duration: 2min
 
 # Show
 
-- Click „Try it“ and play one round, then leave with „Fertig“ (done) at the top right of the area.
+- Click **Try it** and play one round, then leave with **Done** at the top right of the area.
 
 # Ask or try
 

@@ -5,7 +5,7 @@ duration: 3min
 
 # Show
 
-- Take the note pad („Notizblock“, note pad) from the note menu and pull three notes off it, one by one.
+- Pick **Note**, switch to **Note pad** and pull three notes off it, one by one.
 - Draw an arrow between two notes, then move one of them: the arrow follows. Remove a note with the eraser.
 
 # Ask or try
