@@ -21,8 +21,9 @@ export interface DateiArt {
 	anhang: boolean
 	/** Kürzel auf der Karte, z. B. 'XLSX' */
 	kuerzel: string
-	/** Art für Menschen, z. B. 'Excel-Datei' */
+	/** Art für Menschen, z. B. 'Excel-Datei' (englisch: `bezeichnungEn`) */
 	bezeichnung: string
+	bezeichnungEn: string
 }
 
 const MIB = 1024 * 1024
@@ -34,6 +35,7 @@ function art(
 	gruppe: DateiGruppe,
 	contentType: string,
 	kuerzel: string,
+	bezeichnungEn: string,
 	bezeichnung: string,
 	speicherEndung = endung,
 ): DateiArt {
@@ -45,38 +47,39 @@ function art(
 		anhang: gruppe === 'text' || gruppe === 'office',
 		kuerzel,
 		bezeichnung,
+		bezeichnungEn,
 	}
 }
 
 export const DATEI_ARTEN: readonly DateiArt[] = [
-	art('png', 'bild', 'image/png', 'PNG', 'PNG-Bild'),
-	art('jpg', 'bild', 'image/jpeg', 'JPG', 'JPEG-Bild'),
-	art('jpeg', 'bild', 'image/jpeg', 'JPG', 'JPEG-Bild', 'jpg'),
-	art('gif', 'bild', 'image/gif', 'GIF', 'GIF-Bild'),
-	art('webp', 'bild', 'image/webp', 'WEBP', 'WebP-Bild'),
-	art('pdf', 'pdf', 'application/pdf', 'PDF', 'PDF-Datei'),
-	art('mp4', 'video', 'video/mp4', 'MP4', 'MP4-Video'),
-	art('webm', 'video', 'video/webm', 'WEBM', 'WebM-Video'),
+	art('png', 'bild', 'image/png', 'PNG', 'PNG image', 'PNG-Bild'),
+	art('jpg', 'bild', 'image/jpeg', 'JPG', 'JPEG image', 'JPEG-Bild'),
+	art('jpeg', 'bild', 'image/jpeg', 'JPG', 'JPEG image', 'JPEG-Bild', 'jpg'),
+	art('gif', 'bild', 'image/gif', 'GIF', 'GIF image', 'GIF-Bild'),
+	art('webp', 'bild', 'image/webp', 'WEBP', 'WebP image', 'WebP-Bild'),
+	art('pdf', 'pdf', 'application/pdf', 'PDF', 'PDF file', 'PDF-Datei'),
+	art('mp4', 'video', 'video/mp4', 'MP4', 'MP4 video', 'MP4-Video'),
+	art('webm', 'video', 'video/webm', 'WEBM', 'WebM video', 'WebM-Video'),
 	// MOV mit video/mp4: Browser spielen H.264 in MOV nur unter diesem Typ ab (Begründung im Plan, Risiken)
-	art('mov', 'video', 'video/mp4', 'MOV', 'MOV-Video'),
-	art('txt', 'text', TEXT_TYP, 'TXT', 'Textdatei'),
-	art('md', 'text', TEXT_TYP, 'MD', 'Markdown-Datei'),
-	art('csv', 'text', TEXT_TYP, 'CSV', 'CSV-Datei'),
-	art('json', 'text', TEXT_TYP, 'JSON', 'JSON-Datei'),
-	art('html', 'text', TEXT_TYP, 'HTML', 'HTML-Datei'),
-	art('htm', 'text', TEXT_TYP, 'HTM', 'HTML-Datei'),
-	art('css', 'text', TEXT_TYP, 'CSS', 'CSS-Datei'),
-	art('js', 'text', TEXT_TYP, 'JS', 'JavaScript-Datei'),
-	art('ts', 'text', TEXT_TYP, 'TS', 'TypeScript-Datei'),
-	art('py', 'text', TEXT_TYP, 'PY', 'Python-Datei'),
-	art('xml', 'text', TEXT_TYP, 'XML', 'XML-Datei'),
-	art('yaml', 'text', TEXT_TYP, 'YAML', 'YAML-Datei'),
-	art('yml', 'text', TEXT_TYP, 'YML', 'YAML-Datei'),
-	art('sql', 'text', TEXT_TYP, 'SQL', 'SQL-Datei'),
-	art('svg', 'text', TEXT_TYP, 'SVG', 'SVG-Datei'),
-	art('docx', 'office', OFFICE_TYP, 'DOCX', 'Word-Datei'),
-	art('xlsx', 'office', OFFICE_TYP, 'XLSX', 'Excel-Datei'),
-	art('pptx', 'office', OFFICE_TYP, 'PPTX', 'PowerPoint-Datei'),
+	art('mov', 'video', 'video/mp4', 'MOV', 'MOV video', 'MOV-Video'),
+	art('txt', 'text', TEXT_TYP, 'TXT', 'Text file', 'Textdatei'),
+	art('md', 'text', TEXT_TYP, 'MD', 'Markdown file', 'Markdown-Datei'),
+	art('csv', 'text', TEXT_TYP, 'CSV', 'CSV file', 'CSV-Datei'),
+	art('json', 'text', TEXT_TYP, 'JSON', 'JSON file', 'JSON-Datei'),
+	art('html', 'text', TEXT_TYP, 'HTML', 'HTML file', 'HTML-Datei'),
+	art('htm', 'text', TEXT_TYP, 'HTM', 'HTML file', 'HTML-Datei'),
+	art('css', 'text', TEXT_TYP, 'CSS', 'CSS file', 'CSS-Datei'),
+	art('js', 'text', TEXT_TYP, 'JS', 'JavaScript file', 'JavaScript-Datei'),
+	art('ts', 'text', TEXT_TYP, 'TS', 'TypeScript file', 'TypeScript-Datei'),
+	art('py', 'text', TEXT_TYP, 'PY', 'Python file', 'Python-Datei'),
+	art('xml', 'text', TEXT_TYP, 'XML', 'XML file', 'XML-Datei'),
+	art('yaml', 'text', TEXT_TYP, 'YAML', 'YAML file', 'YAML-Datei'),
+	art('yml', 'text', TEXT_TYP, 'YML', 'YAML file', 'YAML-Datei'),
+	art('sql', 'text', TEXT_TYP, 'SQL', 'SQL file', 'SQL-Datei'),
+	art('svg', 'text', TEXT_TYP, 'SVG', 'SVG file', 'SVG-Datei'),
+	art('docx', 'office', OFFICE_TYP, 'DOCX', 'Word file', 'Word-Datei'),
+	art('xlsx', 'office', OFFICE_TYP, 'XLSX', 'Excel file', 'Excel-Datei'),
+	art('pptx', 'office', OFFICE_TYP, 'PPTX', 'PowerPoint file', 'PowerPoint-Datei'),
 ]
 
 export const GRUPPEN: Readonly<
@@ -86,16 +89,48 @@ export const GRUPPEN: Readonly<
 			grenzeBytes: number
 			/** Name in Meldungen, Mehrzahl im Dativ */
 			inMeldung: string
+			inMeldungEn: string
 			/** Stamm des Download-Namens ohne eigenen Namen */
 			standardName: string
+			standardNameEn: string
 		}
 	>
 > = {
-	bild: { grenzeBytes: 20 * MIB, inMeldung: 'Bildern', standardName: 'Bild' },
-	pdf: { grenzeBytes: 20 * MIB, inMeldung: 'PDFs', standardName: 'Dokument' },
-	video: { grenzeBytes: 50 * MIB, inMeldung: 'Videos', standardName: 'Video' },
-	text: { grenzeBytes: 5 * MIB, inMeldung: 'Text- und Code-Dateien', standardName: 'Datei' },
-	office: { grenzeBytes: 20 * MIB, inMeldung: 'Office-Dateien', standardName: 'Datei' },
+	bild: {
+		grenzeBytes: 20 * MIB,
+		inMeldung: 'Bildern',
+		inMeldungEn: 'images',
+		standardName: 'Bild',
+		standardNameEn: 'Image',
+	},
+	pdf: {
+		grenzeBytes: 20 * MIB,
+		inMeldung: 'PDFs',
+		inMeldungEn: 'PDFs',
+		standardName: 'Dokument',
+		standardNameEn: 'Document',
+	},
+	video: {
+		grenzeBytes: 50 * MIB,
+		inMeldung: 'Videos',
+		inMeldungEn: 'videos',
+		standardName: 'Video',
+		standardNameEn: 'Video',
+	},
+	text: {
+		grenzeBytes: 5 * MIB,
+		inMeldung: 'Text- und Code-Dateien',
+		inMeldungEn: 'text and code files',
+		standardName: 'Datei',
+		standardNameEn: 'File',
+	},
+	office: {
+		grenzeBytes: 20 * MIB,
+		inMeldung: 'Office-Dateien',
+		inMeldungEn: 'Office files',
+		standardName: 'Datei',
+		standardNameEn: 'File',
+	},
 }
 
 /** Alle Speicherendungen, längste zuerst (für Suchmuster) */
@@ -172,11 +207,16 @@ export function bereinigeDateiname(name: string): string {
  * Name für den Download: bereinigt; gleichwertige Endung (jpeg ≙ jpg) bleibt, eine andere erlaubte wird ersetzt,
  * sonst wird die Speicherendung angehängt. Leer → `<Standardname der Gruppe>.<speicherEndung>`.
  */
-export function downloadName(wunsch: string | undefined, speicherEndung: string): string {
+export function downloadName(
+	wunsch: string | undefined,
+	speicherEndung: string,
+	sprache: 'en' | 'de' = 'de',
+): string {
 	const sauber = bereinigeDateiname(wunsch ?? '')
 	if (!sauber) {
 		const gruppe = artFuerSpeicherEndung(speicherEndung)?.gruppe
-		return `${gruppe ? GRUPPEN[gruppe].standardName : 'Datei'}.${speicherEndung}`
+		const { standardName, standardNameEn } = GRUPPEN[gruppe ?? 'text']
+		return `${sprache === 'de' ? standardName : standardNameEn}.${speicherEndung}`
 	}
 	const endung = endungAusName(sauber)
 	const bekannt = endung !== null ? artFuerEndung(endung) : undefined
@@ -188,6 +228,9 @@ export function downloadName(wunsch: string | undefined, speicherEndung: string)
 }
 
 /** Für Meldungen: die erlaubten Arten in einem Satzteil. */
-export function erlaubteArtenText(): string {
+export function erlaubteArtenText(sprache: 'en' | 'de' = 'de'): string {
+	if (sprache === 'en') {
+		return 'images (PNG, JPEG, GIF, WebP), PDF, videos (MP4, WebM, MOV), text and code (TXT, MD, CSV, JSON, HTML, CSS, JS, TS, PY, XML, YAML, SQL, SVG) and Office (DOCX, XLSX, PPTX)'
+	}
 	return 'Bilder (PNG, JPEG, GIF, WebP), PDF, Videos (MP4, WebM, MOV), Text und Code (TXT, MD, CSV, JSON, HTML, CSS, JS, TS, PY, XML, YAML, SQL, SVG) und Office (DOCX, XLSX, PPTX)'
 }

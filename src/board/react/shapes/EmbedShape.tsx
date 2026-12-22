@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { memo, useEffect, useState } from 'react'
 import { boxesIntersect, PAGE_UNIT } from '../../core'
 import type { ShapeOf } from '../../core'
@@ -36,7 +37,7 @@ export const EmbedShape = memo(function EmbedShape({ shape, erasing }: ShapeView
 	const editor = useBoard()
 	const { w, h, url } = shape.props
 	const allowed = isAllowedEmbedUrl(url)
-	const label = (allowed && toEmbed(url)?.label) || 'Einbettung'
+	const label = (allowed && toEmbed(url)?.label) || t('Embed', 'Einbettung')
 	const live = useLive(editor, shape)
 	return (
 		<div
@@ -60,7 +61,7 @@ export const EmbedShape = memo(function EmbedShape({ shape, erasing }: ShapeView
 			</div>
 			{!allowed ? (
 				<span className="board-media-error" style={{ fontSize: 14 * PAGE_UNIT }}>
-					Link kann nicht eingebettet werden
+					{t('This link cannot be embedded', 'Link kann nicht eingebettet werden')}
 				</span>
 			) : live ? (
 				<iframe
@@ -75,7 +76,7 @@ export const EmbedShape = memo(function EmbedShape({ shape, erasing }: ShapeView
 				<span className="board-embed-placeholder" style={{ fontSize: 40 * PAGE_UNIT }}>
 					<span aria-hidden="true">▶</span>
 					<span className="board-embed-placeholder-label" style={{ fontSize: 14 * PAGE_UNIT }}>
-						{label} · zum Abspielen heranzoomen
+						{label} · {t('zoom in to play', 'zum Abspielen heranzoomen')}
 					</span>
 				</span>
 			)}

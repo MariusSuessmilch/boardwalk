@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { unionBoxes } from '../../core'
 import type { AnyShape, Box } from '../../core'
@@ -24,8 +25,14 @@ function padHint(editor: BoardEditor, hovered: AnyShape | undefined) {
 		top: b.y + b.h + 2 * NOTE_PAD_SHEET_OFFSET * pad.props.scale,
 		width: b.w,
 		text: only
-			? 'Ziehen verschiebt den Block · Doppelklick: Vorlage bearbeiten'
-			: 'Ziehen: Notiz abziehen · Klick: Block auswählen',
+			? t(
+					'Drag to move the pad · Double-click: edit the template',
+					'Ziehen verschiebt den Block · Doppelklick: Vorlage bearbeiten',
+				)
+			: t(
+					'Drag: pull off a note · Click: select the pad',
+					'Ziehen: Notiz abziehen · Klick: Block auswählen',
+				),
 	}
 }
 

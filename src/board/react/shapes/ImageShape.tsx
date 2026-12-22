@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { memo, useState } from 'react'
 import { PAGE_UNIT } from '../../core'
 import { safeAssetSrc } from '../media/embeds'
@@ -34,7 +35,7 @@ export const ImageShape = memo(function ImageShape({
 			<div className="board-image-clip">
 				{failed || !src ? (
 					<span className="board-media-error" style={{ fontSize: 14 * PAGE_UNIT }}>
-						Bild nicht ladbar
+						{t('Could not load the image', 'Bild nicht ladbar')}
 					</span>
 				) : (
 					<>

@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useState, type ReactNode } from 'react'
 import { icon as svg } from './chrome/icons'
 import { useBoard, useEditorState } from './editor/context'
@@ -179,7 +180,7 @@ export function ToolBar() {
 		<div
 			className="board-tools ui-panel ui-panel-col"
 			role="toolbar"
-			aria-label="Werkzeuge"
+			aria-label={t('Tools', 'Werkzeuge')}
 			aria-orientation="vertical"
 		>
 			{LAYOUT.map((id) => {
@@ -193,10 +194,10 @@ export function ToolBar() {
 						<span key="shapes" className="board-tool">
 							{button(shape, {
 								group: true,
-								label: 'Formen',
-								title: `Formen (${hints.join(', ')})`,
+								label: t('Shapes', 'Formen'),
+								title: t(`Shapes (${hints.join(', ')})`, `Formen (${hints.join(', ')})`),
 							})}
-							{shapesActive && !hasSelection && choices('shapes', SHAPE_TOOLS, 'Form')}
+							{shapesActive && !hasSelection && choices('shapes', SHAPE_TOOLS, t('Shape', 'Form'))}
 						</span>
 					)
 				}
@@ -208,7 +209,7 @@ export function ToolBar() {
 						NOTE_TOOLS.includes(toolId) &&
 						!hasSelection &&
 						!readOnly &&
-						choices('note', NOTE_TOOLS, 'Notiz-Art')
+						choices('note', NOTE_TOOLS, t('Note type', 'Notiz-Art'))
 					) : toolId === id && !hasSelection ? (
 						<ToolStyleFlyout toolId={id} />
 					) : null

@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useSyncExternalStore } from 'react'
 import type { ContentDoc } from '../content/types'
 import { copyText } from './copy-text'
@@ -95,6 +96,12 @@ export async function copyDoc(doc: ContentDoc, known?: string): Promise<void> {
 
 export function copyMessage(n: CopyNotice): string {
 	return n.status === 'ok'
-		? `${n.titel} kopiert. Jetzt mit Strg+V einfügen, auf dem Mac Cmd+V.`
-		: `${n.titel} konnte nicht kopiert werden. Öffne die Karte und markiere den Text von Hand.`
+		? t(
+				`${n.titel} copied. Paste it with Ctrl+V, on a Mac with Cmd+V.`,
+				`${n.titel} kopiert. Jetzt mit Strg+V einfügen, auf dem Mac Cmd+V.`,
+			)
+		: t(
+				`Could not copy ${n.titel}. Open the card and select the text yourself.`,
+				`${n.titel} konnte nicht kopiert werden. Öffne die Karte und markiere den Text von Hand.`,
+			)
 }

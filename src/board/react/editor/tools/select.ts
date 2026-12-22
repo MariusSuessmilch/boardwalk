@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n'
 import { boxContains, boxContainsPoint, getFrameAt } from '../../../core'
 import type { AnyShape, Box } from '../../../core'
 import { getShapeDef } from '../../shapes/defs'
@@ -74,7 +75,7 @@ function pullablePad(editor: BoardEditor, hit: AnyShape | undefined, e: BoardPoi
  */
 class SelectTool implements Tool {
 	readonly id = 'select'
-	readonly label = 'Auswahl'
+	readonly label = t('Select', 'Auswahl')
 	readonly shortcut = 'v'
 	readonly cursor = 'default'
 	private state: State = { name: 'idle' }

@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import type { SlideTexts, SlideTextOverride } from '../../sync/slide-texts'
 import type { ZoomSource } from '../copy-buttons'
 import {
@@ -21,7 +22,7 @@ import { EditSession } from './session'
  * board without overrides: `bind` only registers a callback).
  */
 
-export const MSG_SLIDE_OVERFLOW = 'Text läuft über den Rand'
+export const MSG_SLIDE_OVERFLOW = t('Text runs over the edge', 'Text läuft über den Rand')
 
 export interface BindOptions {
 	/** The slide is shown (not only kept loaded while hidden). */

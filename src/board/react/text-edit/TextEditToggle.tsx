@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { useMemo, useSyncExternalStore } from 'react'
 import { icon } from '../chrome/icons'
 import type { TextEditController } from './controller'
@@ -38,7 +39,9 @@ export function TextEditToggle({
 		[controller, frameId, version],
 	)
 	if (!controller || !mayEdit) return null
-	const label = on ? 'Folientext bearbeiten beenden' : 'Folientext bearbeiten'
+	const label = on
+		? t('Stop editing slide text', 'Folientext bearbeiten beenden')
+		: t('Edit slide text', 'Folientext bearbeiten')
 	return (
 		<span className="te-wrap" data-kurs-staff="">
 			<button
@@ -47,7 +50,14 @@ export function TextEditToggle({
 				data-text-edit-toggle=""
 				aria-pressed={on}
 				aria-label={label}
-				title={on ? label : 'Folientext bearbeiten: Text der Folie direkt ändern'}
+				title={
+					on
+						? label
+						: t(
+								'Edit slide text: change the text of the slide directly',
+								'Folientext bearbeiten: Text der Folie direkt ändern',
+							)
+				}
 				onClick={() => controller.setMode(!on)}
 			>
 				<TextEditIcon />

@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { FONT_SIZES } from '../../core'
 import type { AnyShape, ColorName, FillStyle, ShapeType, SizeName } from '../../core'
 import type { BoardEditor, EditorStyles, StyleKey } from '../editor/BoardEditor'
@@ -29,36 +30,36 @@ export const PANEL_COLORS: readonly ColorName[] = [
  * nur einmal vor, auch für Farben, die nicht mehr zur Wahl stehen (ältere Shapes zeigen sie im Chip).
  */
 export const NOTE_LABELS: Record<ColorName, string> = {
-	black: 'Gelb',
-	grey: 'Grau',
-	'light-violet': 'Hellrosa',
+	black: t('Yellow', 'Gelb'),
+	grey: t('Gray', 'Grau'),
+	'light-violet': t('Light pink', 'Hellrosa'),
 	violet: 'Pink',
 	blue: 'Aqua',
-	'light-blue': 'Helltürkis',
+	'light-blue': t('Light turquoise', 'Helltürkis'),
 	yellow: 'Mint',
-	orange: 'Zartrosa',
-	green: 'Türkis',
-	'light-green': 'Grün',
-	'light-red': 'Koralle',
-	red: 'Rosa',
-	white: 'Weiß',
+	orange: t('Pale pink', 'Zartrosa'),
+	green: t('Turquoise', 'Türkis'),
+	'light-green': t('Green', 'Grün'),
+	'light-red': t('Coral', 'Koralle'),
+	red: t('Rose', 'Rosa'),
+	white: t('White', 'Weiß'),
 }
 
 /** Deutsche Namen je Farbe als Linie, Text, Form, Pfeil oder Schriftfarbe (jeder Name nur einmal). */
 export const LINE_LABELS: Record<ColorName, string> = {
-	black: 'Schwarz',
-	grey: 'Grau',
-	'light-violet': 'Rosa',
+	black: t('Black', 'Schwarz'),
+	grey: t('Gray', 'Grau'),
+	'light-violet': t('Rose', 'Rosa'),
 	violet: 'Pink',
-	blue: 'Mitteltürkis',
-	'light-blue': 'Helltürkis',
-	yellow: 'Türkis',
+	blue: t('Medium turquoise', 'Mitteltürkis'),
+	'light-blue': t('Light turquoise', 'Helltürkis'),
+	yellow: t('Turquoise', 'Türkis'),
 	orange: 'Flamingo',
-	green: 'Dunkeltürkis',
-	'light-green': 'Grün',
-	'light-red': 'Rot',
-	red: 'Beere',
-	white: 'Weiß',
+	green: t('Dark turquoise', 'Dunkeltürkis'),
+	'light-green': t('Green', 'Grün'),
+	'light-red': t('Red', 'Rot'),
+	red: t('Berry', 'Beere'),
+	white: t('White', 'Weiß'),
 }
 
 /** Name der Farbe so, wie sie im Kontext aussieht (Notiz-Füllung oder Linie). */
@@ -70,9 +71,9 @@ export const SIZES: readonly SizeName[] = ['s', 'm', 'l', 'xl']
 export const SIZE_LABELS: Record<SizeName, string> = { s: 'S', m: 'M', l: 'L', xl: 'XL' }
 export const FILLS: readonly FillStyle[] = ['none', 'semi', 'solid']
 export const FILL_LABELS: Record<FillStyle, string> = {
-	none: 'Keine Füllung',
-	semi: 'Halb gefüllt',
-	solid: 'Gefüllt',
+	none: t('No fill', 'Keine Füllung'),
+	semi: t('Half filled', 'Halb gefüllt'),
+	solid: t('Filled', 'Gefüllt'),
 }
 
 /** Stile, die ein Werkzeug für neue Shapes nutzt (Stiloptionen am Werkzeug, solange nichts ausgewählt ist). */

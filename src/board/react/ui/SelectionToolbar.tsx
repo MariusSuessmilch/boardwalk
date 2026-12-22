@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { useLayoutEffect, useRef } from 'react'
 import { pageToScreen } from '../../core'
 import { DuplicateIcon, TrashIcon } from '../chrome/icons'
@@ -53,7 +54,7 @@ export function SelectionToolbar() {
 			ref={ref}
 			className="board-context-bar"
 			role="toolbar"
-			aria-label="Auswahl"
+			aria-label={t('Selection', 'Auswahl')}
 			data-selection-toolbar=""
 			onPointerDown={keepFocus}
 			onMouseDown={keepFocus}
@@ -68,8 +69,11 @@ export function SelectionToolbar() {
 				type="button"
 				className="ui-btn"
 				data-action="duplicate"
-				aria-label="Duplizieren"
-				title={`Duplizieren (Cmd/Strg+D)${count > 1 ? ` · ${count} Shapes` : ''}`}
+				aria-label={t('Duplicate', 'Duplizieren')}
+				title={
+					t('Duplicate (Cmd/Ctrl+D)', 'Duplizieren (Cmd/Strg+D)') +
+					(count > 1 ? ` · ${t(`${count} shapes`, `${count} Shapes`)}` : '')
+				}
 				onClick={() => editor.duplicateSelected()}
 			>
 				<DuplicateIcon />
@@ -78,8 +82,11 @@ export function SelectionToolbar() {
 				type="button"
 				className="ui-btn"
 				data-action="delete"
-				aria-label="Löschen"
-				title={`Löschen (Entf)${count > 1 ? ` · ${count} Shapes` : ''}`}
+				aria-label={t('Delete', 'Löschen')}
+				title={
+					t('Delete (Del)', 'Löschen (Entf)') +
+					(count > 1 ? ` · ${t(`${count} shapes`, `${count} Shapes`)}` : '')
+				}
 				onClick={() => editor.deleteSelected()}
 			>
 				<TrashIcon />

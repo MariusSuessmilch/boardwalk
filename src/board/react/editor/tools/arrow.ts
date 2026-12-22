@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n'
 import { arrowTerminalAt, getShapePagePosition, isArrowBinding } from '../../../core'
 import type { AnyShape, Vec } from '../../../core'
 import { emptyDoc } from '../../richtext/doc'
@@ -18,7 +19,7 @@ interface State {
  */
 class ArrowTool implements Tool {
 	readonly id = 'arrow'
-	readonly label = 'Pfeil'
+	readonly label = t('Arrow', 'Pfeil')
 	readonly shortcut = 'a'
 	readonly edits = true
 	readonly cursor = 'crosshair'

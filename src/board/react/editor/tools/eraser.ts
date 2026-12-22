@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n'
 import type { Vec } from '../../../core'
 import type { BoardEditor } from '../BoardEditor'
 import { ERASER_STEP_PX } from '../constants'
@@ -15,7 +16,7 @@ const ERASER_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
  */
 class EraserTool implements Tool {
 	readonly id = 'eraser'
-	readonly label = 'Radierer'
+	readonly label = t('Eraser', 'Radierer')
 	readonly shortcut = 'e'
 	readonly edits = true
 	readonly cursor = ERASER_CURSOR

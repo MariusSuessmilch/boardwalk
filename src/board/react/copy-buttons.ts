@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import type { ContentDoc, ContentFrame } from '../content/types'
 import { copyText } from './copy-text'
 
@@ -205,8 +206,8 @@ export function installCopyButtons(root: ShadowRoot, options: CopyButtonsOptions
 		button.type = 'button'
 		button.className = KNOPF
 		button.dataset.kopierSymbol = String(doc.anker)
-		button.title = 'In die Zwischenablage kopieren'
-		button.setAttribute('aria-label', `Kopieren: ${doc.titel}`)
+		button.title = t('Copy to clipboard', 'In die Zwischenablage kopieren')
+		button.setAttribute('aria-label', t(`Copy: ${doc.titel}`, `Kopieren: ${doc.titel}`))
 		button.innerHTML = `${ICON_KOPIE}${ICON_OK}${ICON_FEHLER}<span class="kt-text" role="status"></span>`
 		target.appendChild(button)
 		buttons.set(button, doc)
@@ -215,7 +216,9 @@ export function installCopyButtons(root: ShadowRoot, options: CopyButtonsOptions
 
 	const feedback = (button: HTMLButtonElement, ok: boolean) => {
 		button.dataset.state = ok ? 'ok' : 'fehler'
-		button.querySelector('.kt-text')!.textContent = ok ? 'Kopiert' : 'Nicht kopiert'
+		button.querySelector('.kt-text')!.textContent = ok
+			? t('Copied', 'Kopiert')
+			: t('Not copied', 'Nicht kopiert')
 		window.clearTimeout(timers.get(button))
 		timers.set(
 			button,

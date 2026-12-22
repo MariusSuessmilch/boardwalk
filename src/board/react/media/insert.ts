@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { bereinigeDateiname, ENDUNG_FUER_MIME, GRUPPEN } from '../../../../server/board/datei-arten'
 import { PAGE_UNIT } from '../../core'
 import type { Box, Size, Vec } from '../../core'
@@ -108,7 +109,10 @@ const endungVon = (blob: Blob, fallback: string) => ENDUNG_FUER_MIME[blob.type] 
 function errorText(err: unknown, name: string): string {
 	return err instanceof UploadError
 		? err.message
-		: `„${name || 'Die Datei'}“ konnte nicht eingefügt werden.`
+		: t(
+				`Could not add ${name ? `“${name}”` : 'the file'}.`,
+				`„${name || 'Die Datei'}“ konnte nicht eingefügt werden.`,
+			)
 }
 
 interface Auftrag {
@@ -131,7 +135,7 @@ async function legeAn(
 ): Promise<string | null> {
 	const { file, endung, gruppe, at, name, uploadId } = job
 	const onProgress = (anteil: number) => uploads.fortschritt(uploadId, anteil)
-	const anzeige = name || 'Datei'
+	const anzeige = name || t('File', 'Datei')
 	try {
 		const view = editor.getViewportPageBounds()
 		let id: string | null
@@ -299,7 +303,12 @@ export async function insertFiles(
 	const jobs: Auftrag[] = angenommen.map((a, i) => {
 		const at = { x: center.x + i * step, y: center.y + i * step }
 		const name = bereinigeDateiname(a.file.name)
-		return { ...a, at, name, uploadId: uploads.start({ name: name || 'Datei', at, w: breite }) }
+		return {
+			...a,
+			at,
+			name,
+			uploadId: uploads.start({ name: name || t('File', 'Datei'), at, w: breite }),
+		}
 	})
 
 	const ids: string[] = []

@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { memo, useCallback, useState, type CSSProperties } from 'react'
 import type { RichText as RichTextDoc, ShapeOf } from '../../core'
 import { useBoard } from '../editor/context'
@@ -10,8 +11,10 @@ import { paletteFor } from './palette'
 import type { ShapeViewProps } from './views'
 
 /** Native Tooltip am Block: erklärt Abziehen, Auswählen/Verschieben und Vorlage. */
-export const NOTE_PAD_TITLE =
-	'Notizblock: Ziehen zieht eine Notiz ab. Klicken wählt den Block aus, danach verschiebt Ziehen ihn. Doppelklick bearbeitet die Vorlage.'
+export const NOTE_PAD_TITLE = t(
+	'Note pad: drag to pull off a note. Click to select the pad, then drag to move it. Double-click to edit the template.',
+	'Notizblock: Ziehen zieht eine Notiz ab. Klicken wählt den Block aus, danach verschiebt Ziehen ihn. Doppelklick bearbeitet die Vorlage.',
+)
 
 /**
  * Notizblock: oberstes Blatt wie eine Note (Farbe, Vorlage als Text, feine Leimkante oben), darunter zwei Blätter, die
@@ -58,7 +61,7 @@ export const NotePadShape = memo(function NotePadShape({
 						<rect x="0.5" y="0.5" width="10" height="6.5" rx="1" fill="currentColor" />
 						<path d="M1.5 8.75 H9.5 M2.5 10.25 H8.5" stroke="currentColor" strokeLinecap="round" />
 					</svg>
-					Notizblock
+					{t('Note pad', 'Notizblock')}
 				</div>
 			)}
 		</div>
@@ -88,7 +91,10 @@ function NotePadEditor({ shape }: { shape: ShapeOf<'note-pad'> }) {
 			/>
 			{tooLong && (
 				<div className="board-note-pad-warning" role="alert">
-					Vorlage zu lang: Änderungen werden nicht gespeichert
+					{t(
+						'Template too long: changes are not saved',
+						'Vorlage zu lang: Änderungen werden nicht gespeichert',
+					)}
 				</div>
 			)}
 		</>

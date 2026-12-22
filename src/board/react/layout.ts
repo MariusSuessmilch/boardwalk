@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import type { CSSProperties } from 'react'
 import { unionBoxes } from '../core'
 import type { Box } from '../core'
@@ -213,12 +214,12 @@ export function dateiName(doc: Pick<ContentDoc, 'dateiname' | 'url'>): string {
 }
 
 const DATEITYPEN: Record<string, string> = {
-	csv: 'CSV-Datei',
-	txt: 'Textdatei',
-	xlsx: 'Excel-Datei',
-	pdf: 'PDF-Datei',
-	json: 'JSON-Datei',
-	md: 'Markdown-Datei',
+	csv: t('CSV file', 'CSV-Datei'),
+	txt: t('Text file', 'Textdatei'),
+	xlsx: t('Excel file', 'Excel-Datei'),
+	pdf: t('PDF file', 'PDF-Datei'),
+	json: t('JSON file', 'JSON-Datei'),
+	md: t('Markdown file', 'Markdown-Datei'),
 }
 
 /** Endung ohne Punkt, klein geschrieben, z. B. 'csv'; leer ohne Endung. */
@@ -229,13 +230,14 @@ export function dateiEndung(name: string): string {
 
 /** Größe für Menschen: unter 1 MB in KB (aufgerundet, mindestens 1 KB), darüber MB mit einer Nachkommastelle. */
 export function groesseText(bytes: number): string {
-	if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`
+	if (bytes >= 1024 * 1024)
+		return `${(bytes / 1024 / 1024).toFixed(1).replace('.', t('.', ','))} MB`
 	return `${bytes > 0 ? Math.max(1, Math.ceil(bytes / 1024)) : 0} KB`
 }
 
 /** Unterzeile der Karte einer Datei zum Herunterladen, z. B. „CSV-Datei · 1 KB“ (ohne `bytes` nur der Typ). */
 export function dateiUnterzeile(doc: Pick<ContentDoc, 'dateiname' | 'url' | 'bytes'>): string {
-	const typ = DATEITYPEN[dateiEndung(dateiName(doc))] ?? 'Datei'
+	const typ = DATEITYPEN[dateiEndung(dateiName(doc))] ?? t('File', 'Datei')
 	return doc.bytes === undefined ? typ : `${typ} · ${groesseText(doc.bytes)}`
 }
 
@@ -247,8 +249,10 @@ export function dauerText(sekunden: number): string {
 
 /** „„A““, „„A“ und „B““, „„A“, „B“ und „C““. */
 function aufzaehlung(namen: string[]): string {
-	const q = namen.map((n) => `„${n}“`)
-	return q.length <= 1 ? (q[0] ?? '') : `${q.slice(0, -1).join(', ')} und ${q[q.length - 1]}`
+	const q = namen.map((n) => t(`“${n}”`, `„${n}“`))
+	return q.length <= 1
+		? (q[0] ?? '')
+		: `${q.slice(0, -1).join(', ')} ${t('and', 'und')} ${q[q.length - 1]}`
 }
 
 /**
@@ -272,8 +276,13 @@ export function videoCards(
 			video,
 			box,
 			screen: { x: VIDEO_PAD, y: VIDEO_HEAD, w: innen, h: bild },
-			titel: `Erklärvideo: ${kurz} · ${dauerText(video.laenge)}`,
-			unterzeile: namen.length ? `Zu den Folien ${aufzaehlung(namen)}` : '',
+			titel: `${t('Explainer video', 'Erklärvideo')}: ${kurz} · ${dauerText(video.laenge)}`,
+			unterzeile: namen.length
+				? t(
+						`For the ${namen.length === 1 ? 'slide' : 'slides'} ${aufzaehlung(namen)}`,
+						`Zu den Folien ${aufzaehlung(namen)}`,
+					)
+				: '',
 		}
 	})
 }

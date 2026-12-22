@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { useMemo, useSyncExternalStore, type CSSProperties } from 'react'
 import type { Peer, Presence } from '../../sync'
 import { readableOn } from '../chrome/contrast'
@@ -89,7 +90,7 @@ export function EditLocks() {
 							className="board-edit-lock-name"
 							style={{ background: lock.color, color: readableOn(lock.color) }}
 						>
-							wird bearbeitet von {lock.name}
+							{t('being edited by', 'wird bearbeitet von')} {lock.name}
 						</span>
 					</div>
 				)

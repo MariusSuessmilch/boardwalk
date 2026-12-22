@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { memo, type ReactNode } from 'react'
 import { groesseText } from '../layout'
 import { downloadDateiname, downloadUrl } from '../media/download'
@@ -25,8 +26,9 @@ const CSV_ZELLE_ZEICHEN = 40
 function kartenText(src: string | null, name: string, bytes: number) {
 	const art = artDerDatei(src, name)
 	const endung = name.slice(name.lastIndexOf('.') + 1)
-	const kuerzel = art?.kuerzel ?? (name.includes('.') ? endung.toUpperCase().slice(0, 4) : 'DATEI')
-	const bezeichnung = art?.bezeichnung ?? 'Datei'
+	const kuerzel =
+		art?.kuerzel ?? (name.includes('.') ? endung.toUpperCase().slice(0, 4) : t('FILE', 'DATEI'))
+	const bezeichnung = art ? t(art.bezeichnungEn, art.bezeichnung) : t('File', 'Datei')
 	return {
 		art,
 		kuerzel,
@@ -65,7 +67,11 @@ export function DateiKopf({ src, name, bytes, gruppe, link, zeile = true }: Kopf
 					{vorn && <span className="board-file-name-vorn">{vorn}</span>}
 					<span className="board-file-name-hinten">{hinten}</span>
 				</span>
-				{zeile && <span className="board-file-art">{src ? artZeile : 'Datei nicht ladbar'}</span>}
+				{zeile && (
+					<span className="board-file-art">
+						{src ? artZeile : t('Could not load the file', 'Datei nicht ladbar')}
+					</span>
+				)}
 			</span>
 			{href && (
 				<a
@@ -74,10 +80,10 @@ export function DateiKopf({ src, name, bytes, gruppe, link, zeile = true }: Kopf
 					href={href}
 					download={downloadDateiname(src, name) ?? undefined}
 					draggable={false}
-					aria-label={`„${name}“ herunterladen`}
+					aria-label={t(`Download “${name}”`, `„${name}“ herunterladen`)}
 				>
 					<DownloadGlyph />
-					<span>Herunterladen</span>
+					<span>{t('Download', 'Herunterladen')}</span>
 				</a>
 			)}
 		</div>
@@ -133,7 +139,10 @@ export const FileShape = memo(function FileShape({
 						<DateiVorschau src={src} csv={art?.endung === 'csv'} />
 					) : (
 						<div className="board-file-hinweis" style={{ height: FILE_HINT_H }}>
-							Für die Ansicht auf dem Board als PDF ablegen.
+							{t(
+								'To view it on the board, add it as a PDF.',
+								'Für die Ansicht auf dem Board als PDF ablegen.',
+							)}
 						</div>
 					))}
 			</div>
@@ -149,14 +158,16 @@ function DateiVorschau({ src, csv }: { src: string | null; csv: boolean }) {
 	const v = useTextVorschau(src, true)
 	let inhalt: ReactNode
 	if (v.zustand === 'laedt')
-		inhalt = <span className="board-file-leer">Vorschau wird geladen …</span>
+		inhalt = (
+			<span className="board-file-leer">{t('Loading preview …', 'Vorschau wird geladen …')}</span>
+		)
 	else if (v.zustand === 'fehler' || v.text.trim() === '') {
-		inhalt = <span className="board-file-leer">Keine Vorschau</span>
+		inhalt = <span className="board-file-leer">{t('No preview', 'Keine Vorschau')}</span>
 	} else if (csv) {
 		const rows = parseCsv(v.text, CSV_ZEILEN, CSV_SPALTEN, v.abgeschnitten)
 		inhalt =
 			rows.length === 0 ? (
-				<span className="board-file-leer">Keine Vorschau</span>
+				<span className="board-file-leer">{t('No preview', 'Keine Vorschau')}</span>
 			) : (
 				<table className="board-file-tabelle" data-testid="datei-tabelle">
 					<tbody>

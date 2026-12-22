@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { useSyncExternalStore } from 'react'
 import { artFuerEndung, endungAusName } from '../../../../server/board/datei-arten'
 import { useBoard } from '../editor/context'
@@ -35,8 +36,8 @@ function Platzhalter({ upload }: { upload: Upload }) {
 		zustand === 'fehler'
 			? meldung
 			: zustand === 'vorbereiten'
-				? 'Wird vorbereitet …'
-				: `Wird hochgeladen … ${prozent} %`
+				? t('Preparing …', 'Wird vorbereitet …')
+				: t(`Uploading … ${prozent}%`, `Wird hochgeladen … ${prozent} %`)
 	return (
 		<div
 			className="board-upload"
@@ -46,7 +47,10 @@ function Platzhalter({ upload }: { upload: Upload }) {
 			role="status"
 			style={{ left: at.x - w / 2, top: at.y - h / 2, width: w, height: h }}
 		>
-			<div className="board-file-card board-upload-card" style={{ width: FILE_BASE_W, height: FILE_HEAD_H, transform: `scale(${scale})` }}>
+			<div
+				className="board-file-card board-upload-card"
+				style={{ width: FILE_BASE_W, height: FILE_HEAD_H, transform: `scale(${scale})` }}
+			>
 				<div className="board-file-head" style={{ height: FILE_HEAD_H }}>
 					<span
 						className="board-file-kuerzel"
@@ -54,7 +58,7 @@ function Platzhalter({ upload }: { upload: Upload }) {
 						data-fehler={zustand === 'fehler' ? '' : undefined}
 						aria-hidden="true"
 					>
-						{zustand === 'fehler' ? '!' : (art?.kuerzel ?? 'DATEI')}
+						{zustand === 'fehler' ? '!' : (art?.kuerzel ?? t('FILE', 'DATEI'))}
 					</span>
 					<span className="board-file-text">
 						<span className="board-file-name" title={name}>

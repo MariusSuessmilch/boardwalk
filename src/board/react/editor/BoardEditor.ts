@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import type { Editor as TipTapEditor } from '@tiptap/core'
 import * as Y from 'yjs'
 import {
@@ -977,7 +978,12 @@ export class BoardEditor {
 		ids = ids.filter((id) => !this.isBlockedId(id))
 		const lock = ids.map((id) => this.getEditLock(id)).find((user) => user !== null)
 		if (lock) {
-			this.showNotice(`Wird gerade von ${lock.name || 'jemand anderem'} bearbeitet.`)
+			this.showNotice(
+				t(
+					`${lock.name || 'Someone else'} is editing this right now.`,
+					`Wird gerade von ${lock.name || 'jemand anderem'} bearbeitet.`,
+				),
+			)
 			ids = ids.filter((id) => !this.getEditLock(id))
 		}
 		if (ids.length === 0) return
@@ -1184,7 +1190,12 @@ export class BoardEditor {
 		if (this.current.editingId === id) return
 		const lock = this.getEditLock(id)
 		if (lock) {
-			this.showNotice(`Wird gerade von ${lock.name || 'jemand anderem'} bearbeitet.`)
+			this.showNotice(
+				t(
+					`${lock.name || 'Someone else'} is editing this right now.`,
+					`Wird gerade von ${lock.name || 'jemand anderem'} bearbeitet.`,
+				),
+			)
 			return
 		}
 		this.stopEditing()
@@ -1334,13 +1345,21 @@ export class BoardEditor {
 			this.stopEditing()
 			this.clearShapeSelection()
 			this.showNotice(
-				by ? `Wird gerade von ${by} bearbeitet.` : 'Jemand anderes hat den Text gerade geändert.',
+				by
+					? t(`${by} is editing this right now.`, `Wird gerade von ${by} bearbeitet.`)
+					: t(
+							'Someone else just changed the text.',
+							'Jemand anderes hat den Text gerade geändert.',
+						),
 			)
 			return
 		}
 		this.forkEdit(shape, session.props)
 		this.showNotice(
-			`${by || 'Jemand anderes'} hat den Text gleichzeitig geändert. Deine Fassung liegt als Kopie daneben.`,
+			t(
+				`${by || 'Someone else'} changed the text at the same time. Your version is next to it as a copy.`,
+				`${by || 'Jemand anderes'} hat den Text gleichzeitig geändert. Deine Fassung liegt als Kopie daneben.`,
+			),
 		)
 	}
 
