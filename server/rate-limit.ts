@@ -17,15 +17,20 @@ export interface GruppenLimit {
 
 const GRUPPEN_LIMIT_STANDARD = { max: 120, fensterMs: 60_000, maxEintraege: 10_000 }
 
+/** Loopback and private networks: where a proxy of the deployment sits (nginx in the Docker network). */
+const PROXY_PEER = /^(::1$|(::ffff:)?(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.))/
+
 /**
  * IP of the request as the deployment delivers it: nginx sets `X-Real-IP` to the address of the client (nginx.conf)
- * and overwrites a value sent along; without a proxy (local, tests) the address of the connection counts. The server
- * sets no `trust proxy`, `req.ip` would always be the proxy behind nginx.
+ * and overwrites a value sent along, `npm start` does the same (web.ts). The header counts only from a peer that can
+ * be such a proxy; from anyone else, and without the header (local, tests), the address of the connection counts. The
+ * server sets no `trust proxy`, `req.ip` would always be the proxy behind nginx.
  */
 export function clientIp(req: Request): string {
+	const peer = req.socket.remoteAddress ?? ''
 	const real = req.headers['x-real-ip']
-	const wert = Array.isArray(real) ? real[0] : real
-	return wert?.trim() || req.socket.remoteAddress || 'unbekannt'
+	const wert = PROXY_PEER.test(peer) ? (Array.isArray(real) ? real[0] : real) : undefined
+	return wert?.trim() || peer || 'unbekannt'
 }
 
 interface WindowCounter {

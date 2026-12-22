@@ -85,8 +85,8 @@ function eigeneSeite(req: Request): boolean {
 	const origin = req.headers['origin']
 	if (origin === undefined) return true
 	try {
-		// Nur der Rechnername: nginx reicht `Host` ohne Port durch ($host), `Origin` nennt einen abweichenden Port
-		return new URL(String(origin)).hostname === new URL(`http://${req.headers['host']}`).hostname
+		// Samt Port: ein anderer Dienst auf demselben Rechner ist eine fremde Seite (nginx reicht `Host` mit Port durch)
+		return new URL(String(origin)).host === String(req.headers['host'])
 	} catch {
 		return false
 	}

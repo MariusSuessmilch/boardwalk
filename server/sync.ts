@@ -41,6 +41,14 @@ import {
 	isBoardUpgradePath,
 } from './board/server.js'
 
+// A secret that is set but too short was ignored in silence and replaced by a generated one. Say it instead.
+if (process.env.AUTH_SECRET && process.env.AUTH_SECRET.length < 32) {
+	logger.fatal('AUTH_SECRET is too short, it needs at least 32 characters (openssl rand -hex 32)')
+	process.exitCode = 1
+	setTimeout(() => process.exit(1), 200) // pino-pretty writes in a thread of its own
+	await new Promise(() => {})
+}
+
 // users.json einmal beim Start lesen: Einladungen ohne Ablaufdatum (Altbestand) bekommen die Frist ab jetzt (auth.ts)
 loadUsers()
 
@@ -110,10 +118,11 @@ app.get('/', healthHandler)
 
 // --- Start Server ---
 const PORT = Number(process.env.SYNC_PORT ?? 3002)
-const server = app.listen(PORT, '0.0.0.0', () => {
-	logger.info(`boardwalk sync server running on http://0.0.0.0:${PORT}`)
-	logger.info(`Auth endpoints: http://0.0.0.0:${PORT}/auth/...`)
-	logger.info(`Board sync: ws://0.0.0.0:${PORT}/board-ws`)
+// Reachable from other computers only where that is wanted: in the container (nginx in front) and with `npm start`.
+// During development the Vite dev server on this computer is the only one that needs it.
+const HOST = process.env.NODE_ENV === 'production' || WEB_DIR ? '0.0.0.0' : '127.0.0.1'
+const server = app.listen(PORT, HOST, () => {
+	logger.info(`boardwalk sync server running on http://${HOST}:${PORT}`)
 })
 // Server-Fehler (z. B. EADDRINUSE) → Absturz statt stillem Weiterlaufen
 server.on('error', (err) => {
