@@ -3,9 +3,9 @@
 	"modul": "demo",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "0cf8656d608b0ea5815f80d48d78a5b2de637368",
+		"commit": "a0e845fea8d066572760faabd24a241c0dadd213",
 		"boardAbgeglichenAm": "2026-11-22",
-		"importiertAm": "2026-12-22T11:53:12.977Z"
+		"importiertAm": "2026-12-22T12:01:27.892Z"
 	},
 	"page": {
 		"id": "page:demo",
