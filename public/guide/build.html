@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a board with one prompt · Boardwalk guide</title>
+<meta name="description" content="Describe your workshop and get a finished board.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="guide.css">
+<script src="guide.js" defer></script>
+</head>
+<body>
+<header class="bar">
+<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
+<span class="bar__row">Start</span>
+</header>
+<main class="page">
+<h1>Build a board with one prompt</h1>
+<p>Describe your workshop the way you would describe it to a colleague. The agent plans the slides, builds them, looks at a picture of each one and corrects what does not fit.</p>
+<figure><img src="pictures/build.webp" alt="All slides of a finished course next to each other on the board" loading="eager"><figcaption>All slides of a finished course next to each other on the board.</figcaption></figure>
+<h2>Say this to your agent</h2>
+<p>The parts in brackets are an example. Replace them with your own workshop.</p>
+<div class="prompt">
+<div class="prompt__text">Build a board for my workshop with Boardwalk.
+
+Topic: <span class="blank">baking sourdough bread at home</span>
+Group: <span class="blank">12 beginners, two hours</span>
+Afterwards everyone should be able to: <span class="blank">look after a starter and bake a first loaf alone</span>
+
+Make about <span class="blank">8</span> slides. Include a quiz, an exercise where the group puts up sticky notes, and short notes for me as the trainer. Ask me when you need facts that you do not have. When you are done, start the board and give me two links: one for me and one for my group.</div>
+<button type="button" class="button" data-copy>Copy the prompt</button>
+</div>
+<h2>What happens</h2>
+<ul>
+<li>The agent builds the course and starts the board. For eight slides it needs about ten to twenty minutes.</li>
+<li>You open your link, walk through the slides with the arrow keys and say what you want to change.</li>
+</ul>
+<h2>Good to know</h2>
+<ul>
+<li>The more you say about your group and your goal, the better the first version fits.</li>
+<li>You can give the agent material: “Use the notes in [my-notes.docx] in my Downloads folder.”</li>
+<li>Check the facts on the slides yourself. The agent can be wrong.</li>
+<li>Write your prompts in the language you like. The slides get the language you ask for.</li>
+</ul>
+<h2>You can also say</h2>
+<ul class="say">
+<li><button type="button" data-say>Slide 3 is too full. Split it into two slides.</button></li>
+<li><button type="button" data-say>Make the examples easier. My group has never done this before.</button></li>
+<li><button type="button" data-say>Add a last slide with three things to do at home.</button></li>
+</ul>
+</main>
+<nav class="steps" aria-label="Pages">
+<a href="start.html" data-key="left" aria-label="Back: Start Boardwalk" title="Start Boardwalk">‹</a>
+<a class="steps__all" href="index.html">2 / 22<span> · Build a board with one prompt</span></a>
+<a href="invite.html" data-key="right" aria-label="Next: Invite your group" title="Invite your group">›</a>
+</nav>
+<footer>
+<p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>
+</footer>
+</body>
+</html>

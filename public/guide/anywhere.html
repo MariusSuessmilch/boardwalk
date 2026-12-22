@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let people join from anywhere · Boardwalk guide</title>
+<meta name="description" content="Let people join from outside, or keep the board online all the time.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="guide.css">
+<script src="guide.js" defer></script>
+</head>
+<body>
+<header class="bar">
+<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
+<span class="bar__row">Start</span>
+</header>
+<main class="page">
+<h1>Let people join from anywhere</h1>
+<p>A board on your computer can be reached from the same network. For an online workshop you open it to the outside for a while. For a course that lasts for weeks you put it on a server of your own.</p>
+<figure><img src="pictures/anywhere.webp" alt="Three ways to run a board: in the same network, through a temporary link, on a server" loading="eager"><figcaption>Three ways to run a board: in the same network, through a temporary link, on a server.</figcaption></figure>
+<h2>Say this to your agent</h2>
+<p>For one online workshop:</p>
+<div class="prompt">
+<div class="prompt__text">Start my board so that people outside my network can join, and give me the link for my group.</div>
+<button type="button" class="button" data-copy>Copy the prompt</button>
+</div>
+<p>For a board that is online all the time:</p>
+<div class="prompt">
+<div class="prompt__text">Put Boardwalk on a server for me, with my courses. I have a server from <span class="blank">Hetzner</span> and the web address <span class="blank">board.my-company.com</span>. Explain every step before you do it, and ask me for everything you need.</div>
+<button type="button" class="button" data-copy>Copy the prompt</button>
+</div>
+<h2>What happens</h2>
+<ul>
+<li><strong>For one workshop:</strong> the agent opens a connection through the service Cloudflare. The link works until you stop the board. The next time you get a new link.</li>
+<li><strong>On a server:</strong> the board has a fixed address and is available day and night, also when your computer is off.</li>
+</ul>
+<h2>Good to know</h2>
+<ul>
+<li>With the temporary link, your board is still on your computer. It has to stay on during the workshop.</li>
+<li>A server costs a few euros a month. You rent it from a hosting provider, and the address is a domain that you own.</li>
+<li>Set up a backup before the first course on a server. The agent finds the steps in the project.</li>
+<li>Is personal data on your board? Then ask the person who looks after data protection in your organisation before you use either way.</li>
+</ul>
+<h2>You can also say</h2>
+<ul class="say">
+<li><button type="button" data-say>Test whether the link works from outside.</button></li>
+<li><button type="button" data-say>Set up a daily backup of my board.</button></li>
+<li><button type="button" data-say>Move my new course to my server.</button></li>
+</ul>
+</main>
+<nav class="steps" aria-label="Pages">
+<a href="invite.html" data-key="left" aria-label="Back: Invite your group" title="Invite your group">‹</a>
+<a class="steps__all" href="index.html">4 / 22<span> · Let people join from anywhere</span></a>
+<a href="quiz.html" data-key="right" aria-label="Next: Put a quiz on a slide" title="Put a quiz on a slide">›</a>
+</nav>
+<footer>
+<p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>
+</footer>
+</body>
+</html>
