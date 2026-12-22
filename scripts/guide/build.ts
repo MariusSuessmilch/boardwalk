@@ -218,18 +218,21 @@ ${pages
 		.join('\n')
 	return html(
 		contents.title,
-		'What you can do with a Boardwalk board, shown in pictures, with a prompt for each step.',
+		'Boardwalk is a free whiteboard for workshops. An AI agent such as Claude Code builds the board from your description.',
 		`<header class="intro">
 <div class="intro__text">
 <img class="logo" src="logo.svg" alt="Boardwalk" width="220" height="40">
-<h1>What you can build, and what to say for it</h1>
-<p>Boardwalk is a whiteboard for workshops. You describe what you want, and a coding agent such as Claude Code builds it. Each page shows one thing that is possible, with a prompt that you can copy and adapt.</p>
+<h1>Boardwalk is a free whiteboard for workshops</h1>
+<p>You describe your workshop to an AI agent such as Claude Code, and the agent builds the board. Boardwalk is optimised for this: it brings the instructions an agent needs and checks every slide the agent builds.</p>
+<p>In the browser it uses 5 to 10 times less memory than Miro (<a href="#memory">how we measured</a>).</p>
 <p class="intro__actions"><a class="button" href="start.html">Start Boardwalk</a><a class="button button--quiet" href="build.html">Build a board with one prompt</a></p>
 </div>
 <video class="intro__film" src="pictures/tour.mp4" poster="pictures/tour.webp" controls playsinline preload="none"></video>
 </header>
 <main>
+<p class="lead">Each page shows one thing you can build, with a prompt to copy.</p>
 ${rows}
+<p class="measured" id="memory">Memory measured on 22 December 2026 in Chrome on a Mac, with the same course of about 100 slides: Boardwalk 80 to 220 MB, Miro 1,110 to 1,360 MB.</p>
 </main>
 ${footer}`,
 	)
@@ -277,7 +280,7 @@ function readme({ contents, pages }: ReturnType<typeof readPages>): string {
 	})
 	return `<!-- Written by scripts/guide/build.ts (npm run guide). Change contents.json and the pages instead. -->
 
-# What you can build, and what to say for it
+# Boardwalk guide
 
 Each page shows one thing you can do with a Boardwalk board, with a picture and a prompt for your coding agent. Copy the prompt, replace the parts in brackets and send it to the agent. While your board is running, the same guide is in its menu under **Ideas and prompts**, with fields to fill in.
 

@@ -1,6 +1,6 @@
 <!-- Written by scripts/guide/build.ts (npm run guide). Change contents.json and the pages instead. -->
 
-# What you can build, and what to say for it
+# Boardwalk guide
 
 Each page shows one thing you can do with a Boardwalk board, with a picture and a prompt for your coding agent. Copy the prompt, replace the parts in brackets and send it to the agent. While your board is running, the same guide is in its menu under **Ideas and prompts**, with fields to fill in.
 

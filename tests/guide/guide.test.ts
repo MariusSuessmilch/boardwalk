@@ -35,6 +35,10 @@ describe('picture guide', () => {
 		for (const [path, content] of files) {
 			const folder = path.startsWith('public/') ? SITE : SOURCE
 			for (const address of localAddresses(content)) {
+				if (address.startsWith('#')) {
+					expect(content, `${path} refers to ${address}`).toContain(`id="${address.slice(1)}"`)
+					continue
+				}
 				expect(existsSync(resolve(folder, address)), `${path} refers to ${address}`).toBe(true)
 			}
 		}
