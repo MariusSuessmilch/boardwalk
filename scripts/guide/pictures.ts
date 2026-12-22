@@ -30,6 +30,7 @@ import {
 } from '../board-e2e/lib/board'
 import {
 	buildCourse,
+	composedPage,
 	COURSE,
 	EXAMPLE,
 	note,
@@ -53,25 +54,10 @@ const wanted = (...names: string[]) => !only || names.some((name) => only.includ
 const stage = await openStage({ port: 8471, syncPort: 3471 })
 const { stack, browser, go, place, frameOf } = stage
 mkdirSync(PICTURES, { recursive: true })
-const converter = await browser.newPage()
 
 /** Writes a screenshot as WebP, 1600 pixels wide (a phone 780). */
 async function save(name: string, png: Buffer, width = 1600) {
-	const base64 = await converter.evaluate(
-		async ({ png, width }) => {
-			const bytes = Uint8Array.from(atob(png), (char) => char.charCodeAt(0))
-			const picture = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
-			const canvas = document.createElement('canvas')
-			canvas.width = width
-			canvas.height = Math.round((picture.height / picture.width) * width)
-			const context = canvas.getContext('2d')!
-			context.imageSmoothingQuality = 'high'
-			context.drawImage(picture, 0, 0, canvas.width, canvas.height)
-			return canvas.toDataURL('image/webp', 0.86).split(',')[1]
-		},
-		{ png: png.toString('base64'), width },
-	)
-	writeFileSync(join(PICTURES, `${name}.webp`), Buffer.from(base64, 'base64'))
+	writeFileSync(join(PICTURES, `${name}.webp`), await stage.webp(png, width))
 	console.log(`${name}.webp`)
 }
 
@@ -95,18 +81,10 @@ async function open(account: Account, board?: string, touch = false): Promise<Pa
 
 /** A picture that is composed on a page of its own, 1600 pixels wide. */
 async function compose(name: string, height: number, css: string, html: string) {
-	const font = (weight: number) =>
-		`@font-face { font-family: Guide; font-weight: ${weight}; src: url(${pathToFileURL(
-			join(
-				ROOT,
-				`public/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-${weight}-normal.woff2`,
-			),
-		)}) }`
 	const file = join(stage.temp, `${name}.html`)
-	const base = `* { box-sizing: border-box; margin: 0 } body { width: 1600px; height: ${height}px; font: 400 30px/1.35 Guide; color: #1d1c1a; background: #efedea }`
 	writeFileSync(
 		file,
-		`<!doctype html><meta charset="utf-8"><style>${[400, 600, 700].map(font).join('')}${base}${css}</style>${html}`,
+		`${composedPage(`body { width: 1600px; height: ${height}px } ${css}`)}${html}`,
 	)
 	const page = await browser.newPage({ viewport: { width: 1600, height } })
 	await page.goto(pathToFileURL(file).href)

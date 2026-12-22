@@ -8,7 +8,7 @@ You set a time, and everyone sees it running at the top right. A sound tells the
 
 1. Click the clock at the top right.
 2. Choose one of the times or type your own, for example **5** for five minutes.
-3. Start it. You can stop it, go on or add a minute at any time.
+3. Start it. Click the time at the top right to pause it, to go on or to set it back.
 
 ## Say this to your agent
 

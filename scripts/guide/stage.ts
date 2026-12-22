@@ -7,6 +7,7 @@ import { execFile } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import type { Page } from 'playwright'
 import type { BoardContentManifest } from '../../src/board/content/types'
@@ -59,6 +60,18 @@ export async function buildCourse(
 	return join(folder, 'public/board-content', COURSE)
 }
 
+/** The start of a page that is composed for a picture or for the film: the font of the board and no margins. */
+export const composedPage = (css: string) => {
+	const folder = join(ROOT, 'public/fonts-ofl/atkinson-hyperlegible-next')
+	const fonts = [400, 600, 700].map((weight) => {
+		const file = join(folder, `atkinson-hyperlegible-next-latin-${weight}-normal.woff2`)
+		return `@font-face { font-family: Guide; font-weight: ${weight}; src: url(${pathToFileURL(file)}) }`
+	})
+	const base =
+		'* { box-sizing: border-box; margin: 0 } body { font: 400 30px/1.35 Guide; color: #1d1c1a; background: #efeeeb }'
+	return `<!doctype html><meta charset="utf-8"><style>${fonts.join('')}${base}${css}</style>`
+}
+
 /** Point of the window for a point of the board. */
 export const onScreen = (page: Page, x: number, y: number): Promise<Point> =>
 	page.evaluate((p) => (window as unknown as DevWindow).__board.editor.pageToScreen(p), { x, y })
@@ -96,6 +109,7 @@ export async function openStage(ports: { port: number; syncPort: number }) {
 	process.env.BOARD_NAME_PATTERN = '{course} · {group}'
 	const stack = await startStack({ ...ports, contentDir: join(temp, 'course') })
 	const browser = await startBrowser()
+	const converter = await browser.newPage()
 	return {
 		temp,
 		built,
@@ -103,6 +117,24 @@ export async function openStage(ports: { port: number; syncPort: number }) {
 		browser,
 		frames,
 		frameOf,
+		/** A PNG as WebP of this width. */
+		async webp(png: Buffer, width: number): Promise<Buffer> {
+			const base64 = await converter.evaluate(
+				async ({ png, width }) => {
+					const bytes = Uint8Array.from(atob(png), (char) => char.charCodeAt(0))
+					const picture = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+					const canvas = document.createElement('canvas')
+					canvas.width = width
+					canvas.height = Math.round((picture.height / picture.width) * width)
+					const context = canvas.getContext('2d')!
+					context.imageSmoothingQuality = 'high'
+					context.drawImage(picture, 0, 0, canvas.width, canvas.height)
+					return canvas.toDataURL('image/webp', 0.86).split(',')[1]
+				},
+				{ png: png.toString('base64'), width },
+			)
+			return Buffer.from(base64, 'base64')
+		},
 		/** Shows a slide, by default at once and without the flight to it. */
 		async go(page: Page, slide: string, animate = false) {
 			const { index } = frameOf(slide)

@@ -26,4 +26,4 @@ Change the slide [“Your baking plan”]: [the loaf goes into the oven at 9 am,
 
 - “Undo the last change to slide 4.”
 - “Add an example for beginners after slide 5.”
-- “Only change the course. The groups that are running should keep their slides.”
+- “Make this change in a copy of the course. The groups that are running should keep their slides.”

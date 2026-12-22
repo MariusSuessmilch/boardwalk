@@ -18,6 +18,7 @@ Add a slide where everyone can try out [how the room temperature changes the tim
 ## Good to know
 
 - Describe what people can change and what they should see. This helps more than a description of the technology.
+- A laptop or a tablet is best for an exercise. On a phone, turn it sideways and zoom in.
 - Try the exercise yourself before the workshop. Formulas and numbers can be wrong.
 - The exercise has no access to the internet and saves nothing. Results that you want to keep go on sticky notes.
 

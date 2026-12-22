@@ -21,7 +21,7 @@ Get Boardwalk from https://github.com/MariusSuessmilch/boardwalk into this folde
 ## Good to know
 
 - You need a coding agent. This guide was tested with [Claude Code](https://code.claude.com/docs/en/quickstart).
-- The board runs on your computer. It is available as long as the computer is on and the agent keeps Boardwalk running.
+- The board runs on your computer. It is available as long as the computer is on and does not sleep. After a restart, ask your agent to start it again.
 - Everything you and your group put on the board is saved on your computer.
 - Keep your own link to yourself, because it opens the board with the rights of the trainer.
 
