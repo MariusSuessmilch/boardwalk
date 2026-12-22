@@ -12,140 +12,89 @@
 
 ---
 
-Boardwalk is a whiteboard for guided courses. A course is a path of slides on an infinite canvas, one row per day. A trainer walks the group along it, and participants add notes, drawings and files and answer quizzes, all in real time.
+Boardwalk is a whiteboard for workshops and courses. A course is a path of slides on an infinite canvas. You walk your group along it, and everyone adds notes, drawings and files and answers quizzes at the same time.
 
-You do not need to be a programmer to use it. You describe your course to a coding agent such as Claude Code or Codex, and the agent writes the slides, starts the board and puts it on a server. This page tells you what to say to your agent. The agent finds the technical details in the guides of this repository.
+You do not need to be a programmer. You describe your workshop to a coding agent such as Claude Code or Codex. The agent builds the slides, starts the board and gives you a link for your group.
 
-> [!NOTE]
-> **Status, November 2026.** Boardwalk works and is used for real courses, but it is young. There is no hosted demo: you try it on your own computer and run it on your own server. The interface texts are German today, an English interface is planned. What is planned and not built yet is listed under [Roadmap](#roadmap).
+<p align="center">
+  <a href="docs/guide/README.md"><img src="public/guide/pictures/start.webp" alt="A board on the screen of the trainer, with a slide in the middle and the tools on the left" width="820"></a>
+</p>
 
-## What you need
+## Start with one prompt
 
-- **A coding agent.** The examples below use [Claude Code](https://claude.com/product/claude-code). Codex and similar agents work the same way.
-- **[Node.js](https://nodejs.org/en/download) 22 or newer and [Git](https://git-scm.com/downloads)** on your computer. If you are not sure whether you have them, ask your agent to check. It tells you what is missing and how to install it.
-- **Google Chrome or Microsoft Edge**, once you build your own course. The agent uses the browser to check that every slide looks as intended.
+You need a coding agent, for example [Claude Code](https://code.claude.com/docs/en/quickstart), and Google Chrome or Microsoft Edge. Create an empty folder, open your agent in it and paste this:
 
-No account is needed and nothing is sent to a service of ours. Boardwalk runs where you start it.
-
-## Start the demo with Claude Code
-
-1. Install Claude Code as described in its [quickstart](https://code.claude.com/docs/en/quickstart) and sign in.
-2. Create an empty folder for the project and open Claude Code in it.
-3. Tell it:
-
-   > Clone `<address of this repository>` into this folder, install it and start the demo. Then give me the address to open in my browser.
-
-4. Open the address the agent gives you. It looks like `http://localhost:5173/?dev=1&modul=demo`.
-
-Claude Code asks before it runs a command. For this step it downloads the project, installs its parts and starts a small local server. Other agents take the same sentence.
-
-<details>
-<summary>The same by hand, in a terminal</summary>
-
-```bash
-git clone <address-of-this-repository> boardwalk
-cd boardwalk && npm install
-npm run dev
+```text
+Get Boardwalk from https://github.com/MariusSuessmilch/boardwalk into this folder, install it and start it with the demo course. My name is [Anna]. If something is missing on my computer, tell me what it is and install it with me. At the end give me my own link and the link for my group.
 ```
 
-Then open <http://localhost:5173/?dev=1&modul=demo>. Stop the server with Ctrl+C. If port 5173 is taken, start with `npm run dev -- --port 5180` and use that port in the address.
+You get two links. Yours opens the board as its trainer. The other one is for your group: each person opens it, types a name and is on the board, without an account. Devices in the same Wi-Fi can join, and [people elsewhere can join too](docs/guide/anywhere.md).
 
-</details>
+Then ask for your own board:
 
-### What you see
+```text
+Build a board for my workshop with Boardwalk.
 
-The demo course has 17 slides in two rows: „Tour“ shows what the board can do, „Build with your agent“ shows how a course is made. Click a slide, or use the arrow keys, to walk along. On the left are the tools: notes, text, shapes, pen, arrows, eraser and emoji. One slide runs a quiz, one has a copy button and a file to download, one runs a small interactive exercise. The button „Leitfaden“ (trainer guide) at the top right opens the trainer notes for each slide.
+Topic: [baking sourdough bread at home]
+Group: [12 beginners, two hours]
+Afterwards everyone should be able to: [look after a starter and bake a first loaf alone]
 
-This is a preview for one person. Nothing you do is saved, and nobody else can join. One slide, „Does it run Doom?“, needs game files that are not part of this repository, so it shows a note instead of the game.
+Make about [8] slides. Include a quiz, an exercise where the group puts up sticky notes, and short notes for me as the trainer. Ask me when you need facts that you do not have. When you are done, start the board and give me two links: one for me and one for my group.
+```
 
-## Try it with a group
+## What you can ask for
 
-A board that several people share needs accounts. Tell your agent:
+The **[picture guide](docs/guide/README.md)** shows every feature with a picture and a prompt that you can copy. While your board is running, you find the same guide in its menu ☰ under **Ideas and prompts**.
 
-> Start Boardwalk with accounts on this computer and create a trainer account for me. My name is … and my e-mail address is …
+<table>
+<tr>
+<td width="33%" valign="top"><a href="docs/guide/quiz.md"><img src="public/guide/pictures/quiz.webp" alt="A quiz question on a slide with the number of votes for each answer"></a><br><a href="docs/guide/quiz.md"><b>A quiz</b></a><br>Everyone answers on their own device. You see the result.</td>
+<td width="33%" valign="top"><a href="docs/guide/sticky-notes.md"><img src="public/guide/pictures/sticky-notes.webp" alt="A slide with three columns full of sticky notes"></a><br><a href="docs/guide/sticky-notes.md"><b>Sticky notes</b></a><br>An area where the group collects ideas.</td>
+<td width="33%" valign="top"><a href="docs/guide/video.md"><img src="public/guide/pictures/video.webp" alt="A slide with a film and a play button"></a><br><a href="docs/guide/video.md"><b>A video</b></a><br>A film that plays on the slide.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="docs/guide/exercise.md"><img src="public/guide/pictures/exercise.webp" alt="A slide with an exercise to try out"></a><br><a href="docs/guide/exercise.md"><b>An exercise</b></a><br>Something to try out, for each person on their own screen.</td>
+<td width="33%" valign="top"><a href="docs/guide/your-look.md"><img src="public/guide/pictures/your-look.webp" alt="The same slide in two different looks"></a><br><a href="docs/guide/your-look.md"><b>Your look</b></a><br>Your colours, your font and your logo on every slide.</td>
+<td width="33%" valign="top"><a href="docs/guide/trainer-notes.md"><img src="public/guide/pictures/trainer-notes.webp" alt="The trainer guide next to a slide"></a><br><a href="docs/guide/trainer-notes.md"><b>Notes for you</b></a><br>What to say and what to ask, next to each slide.</td>
+</tr>
+</table>
 
-The agent gives you an invite link. It signs you in, without a password, and works for 14 days. Then:
+> [!NOTE]
+> **Status, December 2026.** Boardwalk works and is used for real courses, but it is young. There is no hosted version: it runs on your computer or on your own server.
 
-1. Open the invite link. You land on the board, and the panel „Kurs-Boards“ (course boards) opens. Every course has a „Vorlage“ (template) that only trainers can change.
-2. Click „Neues Kurs-Board“ (new course board), choose the course „Boardwalk demo“, enter a group number and click „Kurs-Board anlegen“ (create course board). The group gets a board of its own with the slides as they are now.
-3. Copy the group link with „Link kopieren“ (copy link).
-4. Open the group link in a private window or another browser, enter a name and click „Beitreten“ (join). This person is a participant and needs no account. Both windows now work on the same board in real time.
+## Start it by hand
 
-On your computer only you can reach the board. For a real group, put it on a server, see [Put it online](#put-it-online).
+This is for people who prefer a terminal. You need [Node.js](https://nodejs.org/en/download) 22 or newer and [Git](https://git-scm.com/downloads).
 
-## Build your own course
+```bash
+git clone https://github.com/MariusSuessmilch/boardwalk
+cd boardwalk
+npm install
+npm start -- --course demo --group "Team"
+```
 
-A course is a folder of slides plus one small settings file. You do not write it yourself. Tell your agent:
+The command prints your link and the link of the group. `npm start -- --share` also lets people outside your network join, `--background` keeps the board running after the command has ended, `npm start -- --stop` stops it. Everything on the boards is saved in `server/data/`.
 
-> Read `docs/agents/building-a-course.md` and build a course about _your topic_ for _your group_, over three days. Show me the result in the browser when you are done.
+The demo course has 17 slides in two rows: “Tour” shows what the board can do, “Build with your agent” shows how a course is made.
 
-Then look at the slides and say what to change, in plain words: „Slide 4 is too full“, „add a quiz after the second exercise“, „use our colours“. The agent changes the slides and shows you the result again.
+## Keep it online
 
-What you can ask for on a slide:
+A board on your computer is available while the computer is on. For courses that last for weeks, put Boardwalk on a small Linux server with a domain name of your own:
 
-- any layout, in your own design and colours
-- a quiz, steered by the trainer
-- a text with a copy button, for example a prompt that participants paste somewhere else
-- a file to download
-- a small interactive exercise
-- notes for the trainer, shown next to the slide
+```text
+Read docs/self-hosting.md and set up Boardwalk on my server. The address of the server is [203.0.113.10] and the domain name is [board.my-company.com]. Explain every step before you do it, and ask me for everything else you need.
+```
 
-Before you use a course, ask the agent to go through the checklist at the end of its guide.
+- The agent needs access to the server. Your hosting provider tells you how to log in.
+- Your data stays on your server: accounts, boards, uploaded files. Let the agent set up a backup before the first real course.
+- New and changed courses go to the running server without a restart, and nobody is disconnected. The agent uploads them with an access key that you create in the board under ☰ → **Settings …** → **Access keys for agents**.
+- If you have several courses, a design of your own and settings for your server, keep them together in [a folder of your own](docs/content-folder.md), outside this project.
 
-## Put it online
+## Limits you should know
 
-For a group you need a small Linux server that you rent from a hosting provider, and a domain name that points to it. Then tell your agent:
-
-> Read `docs/self-hosting.md` and set up Boardwalk on my server. The address of the server is … and the domain name is … Ask me for everything else you need.
-
-The agent installs Boardwalk on the server, gets the HTTPS certificate and creates your trainer account. You get an invite link for yourself and create a course board with a group link, as in [Try it with a group](#try-it-with-a-group).
-
-Good to know before you start:
-
-- The agent needs access to the server. Your hosting provider tells you how to log in. Let the agent explain each step it wants to take.
-- Your data stays on your server: accounts, boards, uploaded files. The guide describes backups. Set one up before the first real course.
-- Updates work the same way: „Update Boardwalk on my server as described in `docs/self-hosting.md`.“
-
-### Change a course while the board is running
-
-A new or changed course does not need a new installation. In the board, open the ☰ menu, „Einstellungen …“ (settings), „Zugangsschlüssel für Agenten“ (access keys for agents) and create a key with the rights „Kurse lesen“ (read courses) and „Inhalte schreiben“ (write content). The key is shown once. Then tell your agent:
-
-> Upload the course _name_ to `https://<your domain>` and activate it. I will give you the access key when you ask for it.
-
-The server checks every slide before it accepts it. Nobody is disconnected. In the settings, section „Kurse“ (courses), you see every uploaded version and can go back to an earlier one. You can withdraw the key in the same place at any time.
-
-If you have several courses, a design of your own and settings for your server, keep them together in a folder of your own, outside this project. Your agent finds this in [`docs/content-folder.md`](docs/content-folder.md).
-
-## What works today
-
-**The board**
-
-- Infinite canvas with one row of slides per course day, slide navigation and a slide list
-- Sticky notes, note pads, text, shapes, pen, arrows, eraser, emoji, and a laser pointer for trainers
-- Everyone works at the same time and sees the others' cursors
-- Snapping, undo and redo, zoom to fit, keyboard shortcuts, large buttons on tablets
-
-**Running a course**
-
-- Three roles: trainer, freelancer, participant
-- One template per course, and a permanent board per group created from it. The slides of a group board stay as they were when it was created, so later changes to the course do not disturb a running group
-- Group link: participants join without an account, with a name of their choice. A trainer can renew the link, which locks out everyone who joined with the old one
-- Trainers hide slides until the right moment, run a shared timer, and read a trainer guide next to each slide
-- Invite links instead of passwords. Anyone who opens the board at least once in 30 days stays signed in
-- Print view per course day, for saving a board as PDF from the browser
-- Trainers can correct the text of a slide directly on the board. This is a beta feature, off by default, switched on in the settings
-
-**On the slides and the board**
-
-- **Quiz.** One question at a time, four answers, steered by the trainer. Participants see the anonymous distribution and their own result, names stay with the trainer
-- **Files.** Drag and drop images, PDFs, videos, text, code and office files onto the board. Everyone can download them; PDFs and videos open in place
-- **Copy buttons, downloads, interactive exercises and explainer videos** on slides
-
-**Limits you should know**
-
-- Hiding a slide is a cover for the course flow, not protection of secrets. A signed-in participant with technical knowledge can read hidden slides. Do not put solutions on the board that nobody may see in advance. Without signing in, nobody gets any slide
-- The interface is German today
-- There is no hosted version. You run it yourself
+- Covering a slide hides it for the course of the workshop. It does not protect a secret: a participant with technical knowledge can read covered slides. Without the link of a group, nobody gets any slide.
+- A phone is good for looking at slides and for answering a quiz. For working on the board, use a laptop or a tablet.
+- The slides come from an agent. Check the facts on them before your workshop.
 
 ## Why slides are web pages
 
@@ -158,8 +107,6 @@ Because slides come from an agent, each one is checked before it reaches a parti
 **Planned, not built yet**
 
 - An MCP server, so an agent can create boards, add a quiz and read results without this repository
-- An English interface next to the German one, with English as the default
-- The Boardwalk look in the app itself (the design system exists, the app does not use it yet)
 - An installer with one command and ready-made container images, so that hosting needs no copy of the source
 - A backup of the board data at a second location
 
@@ -181,11 +128,13 @@ flowchart LR
 - **Client:** React and an own canvas engine on the DOM, under `src/board/`
 - **Server:** Express and Hocuspocus (Yjs), under `server/`. Each board has two documents: one only staff can write (hidden slides, timer, quiz control) and one for everyone's work
 - **Content:** slides, thumbnails and quiz files per course under `public/board-content/`, written by the import in `scripts/board-content/` from the sources in `content-quellen/<course>/`, or uploaded to a running server through the HTTP API (`npm run push`)
-- **Operation:** three small containers behind Caddy with automatic HTTPS, started with Docker Compose
+- **On one computer:** `npm start` runs everything in one process, `scripts/start.ts`
+- **On a server:** three small containers behind Caddy with automatic HTTPS, started with Docker Compose
 - **Checks:** unit tests (`npm test`) and browser test suites under `scripts/board-e2e/`
 
 | Document                                                               | Content                                                                        |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [`docs/guide/`](docs/guide/README.md)                                  | The picture guide: every feature with a picture and a prompt                   |
 | [`docs/agents/building-a-course.md`](docs/agents/building-a-course.md) | Guide for a coding agent that builds a course: files, elements, import, checks |
 | [`docs/self-hosting.md`](docs/self-hosting.md)                         | Running Boardwalk on your own server: settings, HTTPS, updates, backup         |
 | [`docs/content-folder.md`](docs/content-folder.md)                     | Your content folder: courses, theme and settings outside this repository       |

@@ -1,0 +1,46 @@
+name: Guide
+
+# Publishes the picture guide (public/guide/) with GitHub Pages. It does nothing until Pages is switched on for the
+# repository: Settings → Pages → Source "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/guide/**'
+      - '.github/workflows/guide.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: guide
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # The pages refer to the font next to their folder, as in public/
+      - name: Collect the files
+        run: |
+          mkdir site
+          cp -R public/guide site/guide
+          cp -R public/fonts-ofl site/fonts-ofl
+          echo '<!doctype html><meta http-equiv="refresh" content="0; url=guide/index.html"><title>Boardwalk guide</title><a href="guide/index.html">Boardwalk guide</a>' > site/index.html
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

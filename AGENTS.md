@@ -4,7 +4,7 @@
 
 These rules apply to the Boardwalk codebase and must be respected in every commit, regardless of what else is being changed. If `AGENTS.local.md` exists (it comes from an installation's overlay), read it too: it adds the invariants of that installation.
 
-To build a course for this board, read `docs/agents/building-a-course.md` first; it has the file layout, the import loop, the checklist and how to show the course with `npm start`.
+To build a course for this board, read `docs/agents/building-a-course.md` first; it has the file layout, the import loop, the checklist and how to show the course with `npm start`. What a person without technical knowledge can ask for, with the words they use, is in the picture guide `docs/guide/`.
 
 ### No tldraw
 
