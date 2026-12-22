@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { FILE_BASE_W } from '../shapes/file'
 import { PAGE_UNIT } from '../../core'
 import type { ShapeOf } from '../../core'
 import { setup } from '../editor/test-utils'
@@ -367,7 +368,7 @@ describe('Einfügen von Dateien', () => {
 		const file = store.get(id) as ShapeOf<'file'>
 		expect(file.type).toBe('file')
 		// zwei Zeilen: Kopf 240 + Vorschau-Mindesthöhe 200
-		expect(file.props).toMatchObject({ name: 'Teilnehmerliste März.csv', w: 960, h: 440 })
+		expect(file.props).toMatchObject({ name: 'Teilnehmerliste März.csv', w: 1536, h: 704 })
 		expect(file.props.src).toMatch(/\.csv$/)
 		expect(file.props.bytes).toBeGreaterThan(0)
 		expect(file.x + file.props.w / 2).toBeCloseTo(2000)
@@ -382,7 +383,9 @@ describe('Einfügen von Dateien', () => {
 				{ x: 2000, y: 1500 },
 				deps(),
 			)
-			return (store.get(id) as ShapeOf<'file'>).props.h
+			// im Grundmaß der Karte
+			const { w, h } = (store.get(id) as ShapeOf<'file'>).props
+			return Math.round((h * FILE_BASE_W) / w)
 		}
 		const zeilen = (n: number) => Array.from({ length: n }, (_, i) => `z${i}`).join('\n')
 		// Text: 80 + n · 34 über dem Kopf von 240, mindestens 200
@@ -407,14 +410,15 @@ describe('Einfügen von Dateien', () => {
 			throw new Error('nein')
 		})
 		const [id] = await insertFiles(editor, [csv()], { x: 2000, y: 1500 }, d)
-		expect((store.get(id) as ShapeOf<'file'>).props.h).toBe(800)
+		expect((store.get(id) as ShapeOf<'file'>).props.h).toBe(1280)
 	})
 
-	it('Office-Karte ist niedriger (960 × 312), mp4 wird zu einer video-Shape', async () => {
+	it('Office-Karte ist niedriger (1536 × 499), mp4 wird zu einer video-Shape', async () => {
 		const { editor, store } = connected()
 		const docx = new File([new Uint8Array(10)], 'Konzept.docx')
 		const [a, b] = await insertFiles(editor, [docx, mp4()], { x: 2000, y: 1500 }, deps())
-		expect((store.get(a) as ShapeOf<'file'>).props).toMatchObject({ w: 960, h: 312 })
+		const { w, h } = (store.get(a) as ShapeOf<'file'>).props
+		expect([w, Math.round(h)]).toEqual([1536, 499])
 		const video = store.get(b) as ShapeOf<'video'>
 		expect(video.type).toBe('video')
 		expect(video.props).toMatchObject({ name: 'film.mp4', bytes: 100 })

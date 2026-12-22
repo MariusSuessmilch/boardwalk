@@ -7,6 +7,8 @@ import {
 
 /** Datei-Karte im Grundmaß (Seiten-Einheiten); die Shape skaliert alles mit `w / FILE_BASE_W`. */
 export const FILE_BASE_W = 960
+/** Breite einer neuen Karte: Dann ist ihre Schrift auf einem Laptop ohne Heranzoomen lesbar. */
+export const FILE_START_W = 1.6 * FILE_BASE_W
 /** Kopf: Kürzel-Feld, Name, Art und Größe, Knopf (wie die Kopiertext-Karten, `DOC_HEIGHT`). */
 export const FILE_HEAD_H = 240
 /** Zeile mit dem Hinweis unter dem Kopf der Office-Karte. */

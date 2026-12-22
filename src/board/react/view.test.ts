@@ -18,6 +18,20 @@ function vf(id: string, x: number, y: number, w = 1000, h = 750): ViewFrame {
 }
 
 describe('nextLod (Hysterese)', () => {
+	it('zeigt die eingepasste Folie auf einem Smartphone als HTML, damit ihre Knöpfe da sind', () => {
+		const frame = {
+			id: 'f',
+			box: { x: 0, y: 0, w: 1000, h: 560 },
+			extent: { x: 0, y: 0, w: 1000, h: 560 },
+		}
+		const phone = { w: 390, h: 844 }
+		expect(computeView([frame], { x: 0, y: 0, z: 0.298 }, phone, {}).lod.f).toBe('html')
+		expect(computeView([frame], { x: 0, y: 0, z: 0.16 }, phone, { f: 'html' }).lod.f).toBe('thumb')
+		expect(computeView([frame], { x: 0, y: 0, z: 0.298 }, { w: 1280, h: 800 }, {}).lod.f).toBe(
+			'thumb',
+		)
+	})
+
 	it('schaltet erst ab LOD_HTML_UP hoch und erst unter LOD_HTML_DOWN zurück', () => {
 		expect(nextLod('thumb', LOD_HTML_UP - 1, true, true)).toBe('thumb')
 		expect(nextLod('thumb', LOD_HTML_UP, true, true)).toBe('html')

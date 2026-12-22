@@ -6,6 +6,7 @@ import type { Box } from '../core'
 import { BoardCanvas } from './BoardCanvas'
 import { BoardEditorProvider } from './editor/context'
 import { setup } from './editor/test-utils'
+import { DOC_HEIGHT } from './constants'
 import { layoutFrames, navigationBox } from './layout'
 import {
 	ERSATZ,
@@ -236,7 +237,7 @@ describe('folgenBild: Weiche, Spuren, Zusammenführung', () => {
 				...l.docs.map((d) => ({ ...d.box, x: d.box.x + l.frame.x, y: d.box.y + l.frame.y })),
 				...l.videos.map((v) => ({ ...v.box, x: v.box.x + l.frame.x, y: v.box.y + l.frame.y })),
 			])
-			expect(hindernisse.some((h) => h.h === 240)).toBe(true) // Kopiertext-Karten sind dabei
+			expect(hindernisse.some((h) => h.h > DOC_HEIGHT && h.h < 1000)).toBe(true) // Kopiertext-Karten sind dabei
 			for (const p of b.pfeile) {
 				for (const s of stueckBoxen(p)) {
 					for (const h of hindernisse)
@@ -374,7 +375,12 @@ describe('WegeLayer und BoardCanvas', () => {
 		expect(welt.firstElementChild?.classList.contains('board-wege')).toBe(true)
 		// Sprungziel aus den Layouts, die die Pfeile nicht kennen: Frame samt Kopiertext-Karten
 		const l12 = layouts.find((l) => l.frame.id === 'frame:12')!
-		expect(navigationBox(l12)).toEqual({ x: X12, y: 0, w: W, h: H + 200 + 240 })
+		expect(navigationBox(l12)).toEqual({
+			x: X12,
+			y: 0,
+			w: W,
+			h: l12.docs[0].box.y + l12.docs[0].box.h,
+		})
 		expect(navigationBox(layouts.find((l) => l.frame.id === 'frame:17')!)).toEqual({
 			x: XN,
 			y: 0,

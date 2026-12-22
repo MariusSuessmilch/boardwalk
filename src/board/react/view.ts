@@ -5,6 +5,7 @@ import {
 	HTML_KEEP_MARGIN,
 	LOD_HTML_DOWN,
 	LOD_HTML_UP,
+	LOD_HTML_WINDOW_SHARE,
 	THUMB_SMALL_PX,
 } from './constants'
 
@@ -30,11 +31,19 @@ export const EMPTY_VIEW: ViewState = { ids: [], lod: {} }
 /**
  * Hysterese: hoch auf HTML erst bei `LOD_HTML_UP` und nur im Bild; zurück aufs Vorschaubild erst unter
  * `LOD_HTML_DOWN` oder wenn der Frame auch den Halte-Rand verlassen hat. Unter `THUMB_SMALL_PX` das kleine
- * Vorschaubild.
+ * Vorschaubild. `factor` senkt beide Schwellen in einem schmalen Fenster (`LOD_HTML_WINDOW_SHARE`).
  */
-export function nextLod(prev: Lod, screenWidth: number, inView: boolean, inKeep: boolean): Lod {
+export function nextLod(
+	prev: Lod,
+	screenWidth: number,
+	inView: boolean,
+	inKeep: boolean,
+	factor = 1,
+): Lod {
 	const html =
-		prev === 'html' ? screenWidth >= LOD_HTML_DOWN && inKeep : screenWidth >= LOD_HTML_UP && inView
+		prev === 'html'
+			? screenWidth >= LOD_HTML_DOWN * factor && inKeep
+			: screenWidth >= LOD_HTML_UP * factor && inView
 	if (html) return 'html'
 	return screenWidth < THUMB_SMALL_PX ? 'thumb-s' : 'thumb'
 }
@@ -74,6 +83,7 @@ export function computeView(
 	const view = getViewportPageBounds(camera, viewport)
 	const cull = expandBox(view, CULL_MARGIN)
 	const keep = expandBox(view, HTML_KEEP_MARGIN)
+	const factor = Math.min(1, (viewport.w * LOD_HTML_WINDOW_SHARE) / LOD_HTML_UP)
 	const ids: string[] = []
 	const lod: Record<string, Lod> = {}
 	for (const f of frames) {
@@ -81,7 +91,7 @@ export function computeView(
 		ids.push(f.id)
 		const inView = boxesIntersect(f.box, view)
 		const inKeep = inView || boxesIntersect(f.box, keep)
-		lod[f.id] = nextLod(prev[f.id] ?? 'thumb', f.box.w * camera.z, inView, inKeep)
+		lod[f.id] = nextLod(prev[f.id] ?? 'thumb', f.box.w * camera.z, inView, inKeep, factor)
 	}
 	return { ids, lod }
 }

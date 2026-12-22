@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureManifest } from './__fixtures__/manifest'
-import { DOC_GAP, DOC_OFFSET_Y, DOC_WIDTH, PILL_HEIGHT, PILL_INSET } from './constants'
+import {
+	DOC_GAP,
+	DOC_HEIGHT,
+	DOC_MAX_SCALE,
+	DOC_OFFSET_Y,
+	DOC_WIDTH,
+	PILL_HEIGHT,
+	PILL_INSET,
+} from './constants'
 import type { ContentFrame, ContentLink, ContentVerbinder } from '../content/types'
 import {
 	connectorRoute,
@@ -126,13 +134,16 @@ describe('fitPillText', () => {
 })
 
 describe('docCards', () => {
-	it('eine Reihe 200 unter der Unterkante, bündig links, 784 breit, 100 Abstand', () => {
+	it('eine Reihe unter der Unterkante, bündig links, vergrößert, solange alle unter die Folie passen', () => {
 		const cards = docCards(checkin)
-		expect(cards.map((c) => c.box.x)).toEqual([0, DOC_WIDTH + DOC_GAP])
-		expect(cards.every((c) => c.box.y === 2400 + DOC_OFFSET_Y && c.box.w === 784)).toBe(true)
-		expect(DOC_OFFSET_Y).toBe(200)
-		expect(DOC_GAP).toBe(100)
+		const w = DOC_WIDTH * DOC_MAX_SCALE
+		expect(cards.map((c) => c.box.x)).toEqual([0, w + DOC_GAP])
+		expect(cards.every((c) => c.box.y === 2400 + DOC_OFFSET_Y && c.box.w === w)).toBe(true)
 		expect(cards[0].doc.titel).toBe('Beispiel-Prompt')
+		const row = (n: number) => docCards({ ...checkin, kopiertexte: Array(n).fill(cards[0].doc) })
+		expect(row(3).at(-1)!.box.x + row(3)[0].box.w).toBeCloseTo(checkin.w)
+		expect(row(9)[0].box).toMatchObject({ w: DOC_WIDTH, h: DOC_HEIGHT })
+		expect(row(0)).toEqual([])
 	})
 })
 
@@ -217,7 +228,9 @@ describe('layoutFrame', () => {
 		expect(a.extent.x).toBe(checkin.x)
 		expect(a.extent.y).toBe(checkin.y)
 		expect(a.extent.w).toBe(3200)
-		expect(a.extent.y + a.extent.h).toBe(checkin.y + 2400 + DOC_OFFSET_Y + 240)
+		expect(a.extent.y + a.extent.h).toBe(
+			checkin.y + 2400 + DOC_OFFSET_Y + DOC_HEIGHT * DOC_MAX_SCALE,
+		)
 		const b = layoutFrame(erwartung)
 		expect(b.extent.y + b.extent.h).toBe(erwartung.y + 3050 + 100)
 		expect(b.elements).toHaveLength(3)

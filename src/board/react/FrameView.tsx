@@ -14,6 +14,7 @@ import {
 } from 'react'
 import type { ContentDoc, ContentLink } from '../content/types'
 import './content.css'
+import { DOC_HEIGHT, DOC_WIDTH } from './constants'
 import { installCopyButtons, type ZoomSource } from './copy-buttons'
 import { copyDoc, prefetchDocText, useCopyNotice } from './doc-copy'
 import { installInteraktiv } from './interaktiv'
@@ -197,6 +198,16 @@ export const FrameView = memo(function FrameView({
  * Kopiertext-Karte: zwei gleichrangige Knöpfe nebeneinander, kein verschachtelter Button. Links Symbol und Titel
  * (öffnet das Panel zum Lesen), rechts „Kopieren“ (legt den Text sofort in die Zwischenablage).
  */
+/** Karte im Grundmaß, auf die Größe ihrer Box gebracht (`docCards` in layout.ts). */
+const cardStyle = (box: { x: number; y: number; w: number; h: number }) => ({
+	left: box.x,
+	top: box.y,
+	width: DOC_WIDTH,
+	height: DOC_HEIGHT,
+	transform: `scale(${box.w / DOC_WIDTH})`,
+	transformOrigin: '0 0',
+})
+
 function DocCardView({
 	doc,
 	box,
@@ -215,11 +226,7 @@ function DocCardView({
 	}, [prefetch, doc])
 	const warm = () => prefetchDocText(doc)
 	return (
-		<div
-			className="board-doc"
-			style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
-			data-copied={done ?? undefined}
-		>
+		<div className="board-doc" style={cardStyle(box)} data-copied={done ?? undefined}>
 			<button type="button" className="board-doc-open" onClick={() => onOpen(doc)}>
 				<span className="board-doc-icon" aria-hidden="true">
 					<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -242,7 +249,7 @@ function DocCardView({
 				onPointerEnter={warm}
 				onPointerDown={warm}
 				onFocus={warm}
-				aria-label={`${doc.titel} kopieren`}
+				aria-label={t(`Copy ${doc.titel}`, `${doc.titel} kopieren`)}
 			>
 				<CopyGlyph done={done === 'ok'} />
 				<span>
@@ -295,7 +302,7 @@ function DateiCardView({
 			href={doc.url}
 			download={name}
 			draggable={false}
-			style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
+			style={cardStyle(box)}
 			title={name}
 			aria-label={t(`Download ${doc.titel} (${zeile})`, `${doc.titel} herunterladen (${zeile})`)}
 		>

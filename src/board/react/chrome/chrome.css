@@ -848,6 +848,9 @@
 	text-transform: uppercase;
 	color: var(--ui-accent-text);
 }
+.ui-dialog-body > section + section {
+	margin-top: 24px;
+}
 .ui-languages {
 	display: flex;
 	gap: 8px;

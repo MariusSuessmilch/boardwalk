@@ -7,6 +7,7 @@ import {
 	CSV_ZEILEN,
 	fileBaseHeight,
 	FILE_BASE_W,
+	FILE_START_W,
 	vorschauHoehe,
 	zaehleZeilen,
 } from '../shapes/file'
@@ -88,9 +89,9 @@ export async function lesAnfang(file: Blob): Promise<string> {
 	return new TextDecoder('utf-8').decode(await file.slice(0, VORSCHAU_BYTES).arrayBuffer())
 }
 
-/** Breite der Datei-Karte und des Platzhalters: das Grundmaß, nie mehr als der halbe Ausschnitt. */
+/** Breite der Datei-Karte und des Platzhalters: nie mehr als der halbe Ausschnitt. */
 function kartenBreite(view: Box): number {
-	return Math.min(FILE_BASE_W, view.w * MAX_VIEW_SHARE)
+	return Math.min(FILE_START_W, view.w * MAX_VIEW_SHARE)
 }
 
 /** Lokal (Dev ohne Anmeldung, keine Presence): Object-URL statt Upload, wird nicht geteilt. */

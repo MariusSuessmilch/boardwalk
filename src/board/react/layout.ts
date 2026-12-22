@@ -15,6 +15,7 @@ import type {
 import {
 	DOC_GAP,
 	DOC_HEIGHT,
+	DOC_MAX_SCALE,
 	DOC_OFFSET_Y,
 	DOC_WIDTH,
 	PILL_FONT,
@@ -195,17 +196,19 @@ export function pillGroups(frame: Pick<ContentFrame, 'w' | 'h' | 'slide' | 'link
 }
 
 /**
- * Kopiertext-Karten (auch Dateien zum Herunterladen, `art: 'datei'`): eine Reihe 200 unter der Unterkante, bündig links,
- * je 784 breit, 100 Abstand, in der Reihenfolge des Manifests. Kopiertexte, die als Box auf der Folie stehen (`anker`),
+ * Kopiertext-Karten (auch Dateien zum Herunterladen, `art: 'datei'`): eine Reihe unter der Unterkante, bündig links
+ * (`DOC_*` in constants.ts), in der Reihenfolge des Manifests. Kopiertexte, die als Box auf der Folie stehen (`anker`),
  * haben dort ihr Kopier-Symbol und keine Karte.
  */
-export function docCards(frame: Pick<ContentFrame, 'h' | 'kopiertexte'>): DocCard[] {
-	return frame.kopiertexte
-		.filter((doc) => doc.anker === undefined)
-		.map((doc, i) => ({
-			doc,
-			box: { x: i * (DOC_WIDTH + DOC_GAP), y: frame.h + DOC_OFFSET_Y, w: DOC_WIDTH, h: DOC_HEIGHT },
-		}))
+export function docCards(frame: Pick<ContentFrame, 'w' | 'h' | 'kopiertexte'>): DocCard[] {
+	const docs = frame.kopiertexte.filter((doc) => doc.anker === undefined)
+	const room = (frame.w - (docs.length - 1) * DOC_GAP) / docs.length
+	const scale = Math.min(DOC_MAX_SCALE, Math.max(1, room / DOC_WIDTH))
+	const w = DOC_WIDTH * scale
+	return docs.map((doc, i) => ({
+		doc,
+		box: { x: i * (w + DOC_GAP), y: frame.h + DOC_OFFSET_Y, w, h: DOC_HEIGHT * scale },
+	}))
 }
 
 /** Name, unter dem der Browser eine Datei zum Herunterladen speichert: `dateiname`, sonst der Name aus der URL. */

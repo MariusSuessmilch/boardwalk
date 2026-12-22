@@ -96,7 +96,8 @@ describe('navigationBox', () => {
 			'Stufe 4',
 		])
 		const rechts = Math.max(...gemischt.docs.map((d) => d.box.x + d.box.w))
-		expect(navigationBox(gemischt)).toEqual({ x: 49000, y: 0, w: rechts, h: unten })
+		const unterkante = gemischt.docs[0].box.y + gemischt.docs[0].box.h
+		expect(navigationBox(gemischt)).toEqual({ x: 49000, y: 0, w: rechts, h: unterkante })
 	})
 
 	it('Kopiertexte mit Box auf der Folie (Kopier-Symbol) haben keine Karte und zählen nicht', () => {

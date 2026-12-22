@@ -6,6 +6,11 @@ import type { ShapeType } from '../core'
 export const LOD_HTML_UP = 360
 /** Darunter fällt ein Frame mit HTML zurück aufs Vorschaubild (Hysterese). */
 export const LOD_HTML_DOWN = 300
+/**
+ * In einem schmalen Fenster (Smartphone hochkant) reicht dieser Anteil der Fensterbreite: Die eingepasste Folie ist dort
+ * nur rund 300 px breit und braucht trotzdem ihre Knöpfe (Kopieren, Übung starten), die nur das HTML hat.
+ */
+export const LOD_HTML_WINDOW_SHARE = 0.65
 
 /** Frame-Breite auf dem Bildschirm, unter der das kleine Vorschaubild (160 px, `thumbSmall`) reicht. */
 export const THUMB_SMALL_PX = 150
@@ -100,8 +105,13 @@ export const VIDEO_HEAD = 250
  * haben feste px-Größen und wären auf 3.000 Board-Einheiten winzig. Bei eingepasster Karte etwa 1:1 auf dem Bildschirm. */
 export const VIDEO_PLAYER_WIDTH = 1280
 
-/** Kopiertext-Karten unter dem Frame, in Board-Einheiten (wie auf Miro). */
-export const DOC_OFFSET_Y = 200
+/**
+ * Kopiertext- und Datei-Karten unter dem Frame, in Board-Einheiten. Die Karte hat ein Grundmaß (board.css) und wird
+ * vergrößert, solange alle Karten einer Folie nebeneinander darunter passen, höchstens um `DOC_MAX_SCALE`: Dann ist ihre
+ * Schrift auf einem Laptop ohne Heranzoomen lesbar.
+ */
+export const DOC_OFFSET_Y = 140
 export const DOC_WIDTH = 784
 export const DOC_HEIGHT = 240
+export const DOC_MAX_SCALE = 1.7
 export const DOC_GAP = 100

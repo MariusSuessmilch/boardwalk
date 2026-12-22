@@ -4,11 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ContentDoc } from '../content/types'
 import FRAGMENT from './__fixtures__/fragment.html?raw'
 import { fixtureManifest } from './__fixtures__/manifest'
-import { DOC_GAP, DOC_WIDTH, IMAGE_WAIT_MS } from './constants'
+import { IMAGE_WAIT_MS } from './constants'
 import { resetDocCopy } from './doc-copy'
 import { FragmentLoader, ImageKeeper } from './fragments'
 import { FrameView } from './FrameView'
-import { layoutFrame } from './layout'
+import { docCards, layoutFrame } from './layout'
 import { SlideHtml } from './SlideHtml'
 
 function deferred() {
@@ -461,7 +461,7 @@ describe('FrameView: Datei-Karten (Herunterladen)', () => {
 		expect(karte.querySelector('button, .board-doc-open[type]')).toBeNull()
 		expect(karte.textContent).not.toMatch(/Kopier/)
 		// in der Reihe hinter den beiden Kopiertexten
-		expect(karte.style.left).toBe(`${2 * (DOC_WIDTH + DOC_GAP)}px`)
+		expect(karte.style.left).toBe(`${docCards(frame)[2].box.x}px`)
 		// Kein Laden vorab: nur Folie und Kopiertexte, nie die Datei
 		const geladen = fetchSpy.mock.calls.map(([u]) => String(u))
 		expect(geladen.some((u) => u.endsWith('.txt'))).toBe(true)

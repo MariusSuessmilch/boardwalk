@@ -212,7 +212,7 @@ ${START}:hover { transform: scale(1.04); }
 ${START}:focus-visible { outline: 3px solid var(--ui-focus, #1d56c9); outline-offset: 3px; }
 .ia-rahmen.ia-rahmen {
 	position: absolute; inset: 0; z-index: 3; display: block; width: 100%; height: 100%;
-	margin: 0; padding: 0; border: 0; background: transparent; pointer-events: auto;
+	margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; pointer-events: auto;
 }
 .ia-fertig.ia-fertig {
 	position: absolute; top: 12px; right: 12px; z-index: 4; box-sizing: border-box;
