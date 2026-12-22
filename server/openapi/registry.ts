@@ -38,6 +38,7 @@ import {
 	GruppeJoinRequest,
 	KursBoardFeldError,
 	KursBoardLinkResponse,
+	KursBoardSlidesResponse,
 	KursBoardsListResponse,
 	LeitfadenResponse,
 	MeResponse,
@@ -384,6 +385,47 @@ registry.registerPath({
 		},
 		500: {
 			description: 'Link konnte nicht erneuert werden',
+			content: { 'application/json': { schema: ErrorResponse } },
+		},
+	},
+})
+
+registry.registerPath({
+	method: 'post',
+	path: '/board/kurs-boards/{id}/slides',
+	summary: 'Aktuelle Folien auf ein Kurs-Board übernehmen',
+	description:
+		'Friert die aktuellen Folien des Kurses ein und zeigt sie auf diesem Board. Link, Notizen und Quiz-Ergebnisse bleiben; Notizen wandern mit ihrer Folie, offene Seiten laden neu. Trainer immer, Freelancer nur bei selbst angelegten Boards.',
+	tags: ['kurs-boards'],
+	security: bearerOrCookie,
+	request: {
+		params: z.object({
+			id: z.string().openapi({ example: 'k-2026-11-19-demo-3f9a1c' }),
+		}),
+	},
+	responses: {
+		200: {
+			description: 'Das Board mit seinem Folienstand',
+			content: { 'application/json': { schema: KursBoardSlidesResponse } },
+		},
+		401: {
+			description: 'Nicht authentifiziert',
+			content: { 'application/json': { schema: ErrorResponse } },
+		},
+		403: {
+			description: 'Keine Berechtigung (Freelancer bei fremdem Board, Teilnehmer, Gäste)',
+			content: { 'application/json': { schema: ErrorResponse } },
+		},
+		404: {
+			description: 'Kurs-Board nicht gefunden',
+			content: { 'application/json': { schema: ErrorResponse } },
+		},
+		500: {
+			description: 'Folien konnten nicht aktualisiert werden',
+			content: { 'application/json': { schema: ErrorResponse } },
+		},
+		502: {
+			description: 'Folien des Kurses nicht abrufbar',
 			content: { 'application/json': { schema: ErrorResponse } },
 		},
 	},

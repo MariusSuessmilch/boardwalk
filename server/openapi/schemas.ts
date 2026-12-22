@@ -390,6 +390,11 @@ export const KursBoardsListResponse = z
 				'IANA-Zeitzone für „heute“ im Formular (Einstellung `BOARD_TIMEZONE`); leer = Zeitzone des Browsers',
 			example: '',
 		}),
+		adresse: z.string().openapi({
+			description:
+				'Adresse der Installation für kopierte Gruppenlinks (Einstellung `BASE_URL`); leer = Adresse im Browser',
+			example: 'https://board.example.com',
+		}),
 	})
 	.openapi('KursBoardsListResponse')
 
@@ -435,6 +440,15 @@ export const KursBoardFeldError = z
 export const KursBoardLinkResponse = z
 	.object({ link: KursBoardLink })
 	.openapi('KursBoardLinkResponse')
+
+export const KursBoardSlidesResponse = z
+	.object({
+		board: KursBoardInfo,
+		updated: z.boolean().openapi({
+			description: '`false`, wenn das Board die aktuellen Folien schon zeigt',
+		}),
+	})
+	.openapi('KursBoardSlidesResponse')
 
 export const DeleteKursBoardRequest = z
 	.object({

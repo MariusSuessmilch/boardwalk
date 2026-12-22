@@ -143,9 +143,14 @@
 						"type": "string",
 						"description": "IANA-Zeitzone für „heute“ im Formular (Einstellung `BOARD_TIMEZONE`); leer = Zeitzone des Browsers",
 						"example": ""
+					},
+					"adresse": {
+						"type": "string",
+						"description": "Adresse der Installation für kopierte Gruppenlinks (Einstellung `BASE_URL`); leer = Adresse im Browser",
+						"example": "https://board.example.com"
 					}
 				},
-				"required": ["boards", "namensmuster", "zeitzone"]
+				"required": ["boards", "namensmuster", "zeitzone", "adresse"]
 			},
 			"KursBoardInfo": {
 				"type": "object",
@@ -286,6 +291,17 @@
 				"type": "object",
 				"properties": { "link": { "$ref": "#/components/schemas/KursBoardLink" } },
 				"required": ["link"]
+			},
+			"KursBoardSlidesResponse": {
+				"type": "object",
+				"properties": {
+					"board": { "$ref": "#/components/schemas/KursBoardInfo" },
+					"updated": {
+						"type": "boolean",
+						"description": "`false`, wenn das Board die aktuellen Folien schon zeigt"
+					}
+				},
+				"required": ["board", "updated"]
 			},
 			"DeleteKursBoardResponse": {
 				"type": "object",
@@ -1283,6 +1299,62 @@
 					},
 					"500": {
 						"description": "Link konnte nicht erneuert werden",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					}
+				}
+			}
+		},
+		"/board/kurs-boards/{id}/slides": {
+			"post": {
+				"summary": "Aktuelle Folien auf ein Kurs-Board übernehmen",
+				"description": "Friert die aktuellen Folien des Kurses ein und zeigt sie auf diesem Board. Link, Notizen und Quiz-Ergebnisse bleiben; Notizen wandern mit ihrer Folie, offene Seiten laden neu. Trainer immer, Freelancer nur bei selbst angelegten Boards.",
+				"tags": ["kurs-boards"],
+				"security": [{ "bearerAuth": [] }, { "cookieAuth": [] }],
+				"parameters": [
+					{
+						"schema": { "type": "string", "example": "k-2026-11-19-demo-3f9a1c" },
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Das Board mit seinem Folienstand",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/KursBoardSlidesResponse" }
+							}
+						}
+					},
+					"401": {
+						"description": "Nicht authentifiziert",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"403": {
+						"description": "Keine Berechtigung (Freelancer bei fremdem Board, Teilnehmer, Gäste)",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"404": {
+						"description": "Kurs-Board nicht gefunden",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"500": {
+						"description": "Folien konnten nicht aktualisiert werden",
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+						}
+					},
+					"502": {
+						"description": "Folien des Kurses nicht abrufbar",
 						"content": {
 							"application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
 						}

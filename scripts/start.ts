@@ -7,6 +7,10 @@
  *   npm start -- --share                                 also reachable from outside this network, through a tunnel
  *   npm start -- --port <port>                           another port than 8400
  *
+ * When Boardwalk is already running, the command uses it: it creates the board, brings changed slides to the boards,
+ * prints the links and ends. While it runs, it notices every new import (scripts/board-content/import.ts): a new course
+ * can be used at once, and the boards of a changed course show the new slides, with the same link and all notes.
+ *
  * It builds the app when the source changed, starts the server (server/sync.ts, which then serves the app and the
  * slides too, server/web.ts), makes sure there is a trainer, and prints the links in plain words. Group links carry an
  * address that other people can reach: that of this computer in the local network, or that of the tunnel. All data is
@@ -23,6 +27,7 @@ import {
 	readdirSync,
 	readFileSync,
 	statSync,
+	watchFile,
 	writeFileSync,
 } from 'node:fs'
 import { createServer } from 'node:net'
@@ -148,10 +153,51 @@ function openTunnel(port: number): Promise<{ url: string; process: ChildProcess 
 }
 
 interface BoardInfo {
+	id: string
 	name: string
 	modul: string
 	gruppe: string
 	link: { token: string }
+}
+
+/** Requests of the trainer to the running server. */
+function client(local: string, token: string) {
+	const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+	const post = (path: string, body: unknown = {}) =>
+		fetch(`${local}${path}`, { method: 'POST', headers, body: JSON.stringify(body) })
+	return {
+		/** All boards and the address others reach them at, or null when this server does not know the trainer. */
+		async list(): Promise<{ boards: BoardInfo[]; adresse: string } | null> {
+			const res = await fetch(`${local}/board/kurs-boards`, { headers }).catch(() => null)
+			if (!res?.ok) return null
+			return (await res.json()) as { boards: BoardInfo[]; adresse: string }
+		},
+		async create(course: string, group: string, trainer: string): Promise<void> {
+			const now = new Date()
+			const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+				.map((n) => String(n).padStart(2, '0'))
+				.join('-')
+			const body = { modul: course, datum: today, trainer, gruppe: group }
+			let res = await post('/board/kurs-boards', body)
+			// A running board needs a moment to notice a course that was imported just now
+			for (let i = 0; !res.ok && i < 3; i++) {
+				await new Promise((r) => setTimeout(r, 1000))
+				res = await post('/board/kurs-boards', body)
+			}
+			if (!res.ok) stop(`The board could not be created: ${await res.text()}`)
+		},
+		/** Brings the current slides to every board; returns the names of the boards that changed. */
+		async updateSlides(boards: readonly BoardInfo[]): Promise<string[]> {
+			const changed: string[] = []
+			for (const board of boards) {
+				const res = await post(`/board/kurs-boards/${board.id}/slides`)
+				if (!res.ok)
+					console.error(`The slides of "${board.name}" were not updated: ${await res.text()}`)
+				else if (((await res.json()) as { updated: boolean }).updated) changed.push(board.name)
+			}
+			return changed
+		},
+	}
 }
 
 async function main() {
@@ -167,114 +213,134 @@ async function main() {
 	if (values.group && !values.course) stop('Please also name the course: --course <id>')
 	const port = Number(values.port)
 	if (!Number.isInteger(port) || port < 1 || port > 65535) stop(`Not a port: ${values.port}`)
-	if (!(await portIsFree(port))) {
-		stop(
-			`Port ${port} is in use. If Boardwalk is already running in another window, stop it there first (Ctrl+C).\n` +
-				`Otherwise choose another port: npm start -- --port ${port + 1}`,
-		)
-	}
-
-	await buildWhenChanged()
-
 	process.chdir(ROOT)
-	process.env.BOARD_WEB_DIR = WEB_DIR
-	process.env.SYNC_PORT = String(port)
 	process.env.LOG_LEVEL ??= 'warn'
-
-	const { courses } = await import('../server/board/courses.js')
-	await import('../server/sync.js')
-	const auth = await import('../server/auth.js')
 	const local = `http://localhost:${port}`
-	for (let i = 0; !(await fetch(`${local}/healthz`).catch(() => null))?.ok; i++) {
+	const running = !(await portIsFree(port))
+
+	if (!running) {
+		await buildWhenChanged()
+		process.env.BOARD_WEB_DIR = WEB_DIR
+		process.env.SYNC_PORT = String(port)
+		await import('../server/sync.js')
+	}
+	const { courses, initCourses, COURSE_INDEX_FILE } = await import('../server/board/courses.js')
+	const auth = await import('../server/auth.js')
+	for (let i = 0; !running && !(await fetch(`${local}/healthz`).catch(() => null))?.ok; i++) {
 		if (i > 100) stop('The board did not start.')
 		await new Promise((r) => setTimeout(r, 100))
 	}
 
-	const known = courses().courses.map((c) => c.id)
-	if (values.course && !known.includes(values.course)) {
-		stop(`There is no course "${values.course}". Courses here: ${known.join(', ')}`)
-	}
-
 	// The trainer: the first one there is, else a new one. An invite link that ran out is replaced.
 	let trainer = auth.listUsers().find((u) => u.role === 'trainer')
-	trainer ??= auth.createUser(TRAINER_EMAIL, values.name?.trim() || 'Trainer', 'trainer').user
-	if (trainer.inviteExpiresAt && Date.parse(trainer.inviteExpiresAt) < Date.now()) {
-		trainer = auth.reissueInvite(trainer.email) ?? trainer
+	if (!running) {
+		trainer ??= auth.createUser(TRAINER_EMAIL, values.name?.trim() || 'Trainer', 'trainer').user
+		if (trainer.inviteExpiresAt && Date.parse(trainer.inviteExpiresAt) < Date.now()) {
+			trainer = auth.reissueInvite(trainer.email) ?? trainer
+		}
+	}
+	const board =
+		trainer && client(local, auth.createSessionToken(trainer.email, trainer.role, trainer.name))
+	let known = await board?.list()
+	if (!trainer || !board || !known) {
+		stop(
+			`Port ${port} is in use by another program.\n` +
+				`Choose another port: npm start -- --port ${port + 1}`,
+		)
+	}
+	if (running && values.share) {
+		stop(
+			'Boardwalk is already running. To share it outside this network, stop it first (Ctrl+C in its window),\n' +
+				'then start it again with: npm start -- --share',
+		)
+	}
+
+	const ids = courses().courses.map((c) => c.id)
+	if (values.course && !ids.includes(values.course)) {
+		stop(`There is no course "${values.course}". Courses here: ${ids.join(', ')}`)
 	}
 
 	// Where other people reach the board. The server puts it into the group links (BASE_URL).
-	const address = await networkAddress()
-	let shared = address ? `http://${address}:${port}` : null
-	if (values.share) {
-		console.log('Opening the tunnel …')
-		try {
-			const tunnel = await openTunnel(port)
-			shared = tunnel.url
-			process.once('exit', () => tunnel.process.kill())
-			tunnel.process.once('exit', () =>
-				console.error('\nThe tunnel closed. Links from outside no longer work. Start again.'),
-			)
-		} catch (error) {
-			stop((error as Error).message)
+	let shared: string | null = known.adresse || null
+	if (!running) {
+		const address = await networkAddress()
+		shared = address ? `http://${address}:${port}` : null
+		if (values.share) {
+			console.log('Opening the tunnel …')
+			try {
+				const tunnel = await openTunnel(port)
+				shared = tunnel.url
+				process.once('exit', () => tunnel.process.kill())
+				tunnel.process.once('exit', () =>
+					console.error('\nThe tunnel closed. Links from outside no longer work. Start again.'),
+				)
+			} catch (error) {
+				stop((error as Error).message)
+			}
 		}
+		if (shared) process.env.BASE_URL = shared
 	}
-	if (shared) process.env.BASE_URL = shared
 
-	const headers = {
-		'Content-Type': 'application/json',
-		Authorization: `Bearer ${auth.createSessionToken(trainer.email, trainer.role, trainer.name)}`,
-	}
-	const listBoards = async () => {
-		const res = await fetch(`${local}/board/kurs-boards`, { headers })
-		return ((await res.json()) as { boards: BoardInfo[] }).boards
-	}
-	let boards = await listBoards()
 	if (values.course) {
 		const group = values.group?.trim() || '1'
-		if (!boards.some((b) => b.modul === values.course && b.gruppe === group)) {
-			const now = new Date()
-			const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
-				.map((n) => String(n).padStart(2, '0'))
-				.join('-')
-			const res = await fetch(`${local}/board/kurs-boards`, {
-				method: 'POST',
-				headers,
-				body: JSON.stringify({
-					modul: values.course,
-					datum: today,
-					trainer: trainer.name,
-					gruppe: group,
-				}),
-			})
-			if (!res.ok) stop(`The board could not be created: ${await res.text()}`)
-			boards = await listBoards()
+		if (!known.boards.some((b) => b.modul === values.course && b.gruppe === group)) {
+			await board.create(values.course, group, trainer.name)
+			known = (await board.list()) ?? known
 		}
 	}
+	const changed = await board.updateSlides(known.boards)
 
-	const reach = values.share
-		? 'Anyone with a group link can join, from anywhere, as long as this window stays open.\nThe address is new at every start, so send the link again after a restart.'
+	const outside = shared?.startsWith('https:') ?? false
+	const reach = outside
+		? 'Anyone with a group link can join, from anywhere, as long as Boardwalk is running.\nThe address is new at every start, so send the link again after a restart.'
 		: shared
-			? 'People in the same network (for example the same Wi-Fi) can join, as long as this window stays open.\nFor people elsewhere, start with: npm start -- --share'
+			? 'People in the same network (for example the same Wi-Fi) can join, as long as Boardwalk is running.\nFor people elsewhere, start with: npm start -- --share'
 			: 'This computer is in no network, so only this computer reaches the board.'
 	const lines = [
 		'',
-		'Boardwalk is running.',
+		running ? 'Boardwalk is already running, in another window.' : 'Boardwalk is running.',
 		'',
 		`Your link as the trainer (keep it to yourself):`,
 		`  ${local}/auth/invite?token=${trainer.inviteToken}`,
 		'',
 	]
-	if (boards.length > 0) {
+	if (known.boards.length > 0) {
 		lines.push('Links for your groups:')
-		for (const board of boards.slice(0, 20)) {
-			lines.push(`  ${board.name}`, `  ${shared ?? local}/g/${board.link.token}`)
+		for (const b of known.boards.slice(0, 20)) {
+			lines.push(`  ${b.name}`, `  ${shared ?? local}/g/${b.link.token}`)
 		}
 	} else {
-		lines.push('There is no board for a group yet. Create one in the menu, or start with:')
-		lines.push(`  npm start -- --course ${known[0] ?? '<id>'} --group "Team"`)
+		lines.push('There is no board for a group yet. Create one in the menu, or with:')
+		lines.push(`  npm start -- --course ${ids[0] ?? '<id>'} --group "Team"`)
 	}
-	lines.push('', reach, 'To stop: Ctrl+C. Everything on the boards is saved.', '')
-	console.log(lines.join('\n'))
+	if (changed.length > 0) lines.push('', `New slides on: ${changed.join(', ')}`)
+	lines.push('', reach)
+	if (!running) {
+		lines.push(
+			'Keep this window open. To stop: Ctrl+C. Everything on the boards is saved.',
+			'When your agent changes the slides, the boards show them by themselves.',
+		)
+	}
+	console.log([...lines, ''].join('\n'))
+	if (running) return
+
+	// Every import writes the course index last: then the courses and slides are complete.
+	const { logger } = await import('../server/logger.js')
+	let work = Promise.resolve()
+	watchFile(COURSE_INDEX_FILE, { interval: 1000 }, () => {
+		work = work.then(async () => {
+			const before = new Set(courses().courses.map((c) => c.id))
+			for (const course of initCourses(logger).courses) {
+				if (!before.has(course.id)) {
+					console.log(
+						`New course: ${course.name}. Link for a group: npm start -- --course ${course.id} --group "Team"`,
+					)
+				}
+			}
+			const names = await board.updateSlides((await board.list())?.boards ?? [])
+			if (names.length > 0) console.log(`New slides on: ${names.join(', ')}`)
+		})
+	})
 }
 
 main().catch((error: unknown) =>

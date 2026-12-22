@@ -223,6 +223,17 @@ export class KursBoardStore {
 		return Object.values(this.laden().boards).some((b) => b.stand === stand)
 	}
 
+	/** Trägt einen anderen Folienstand ein (slide-update.ts); `null`, wenn es das Board nicht gibt. */
+	standSetzen(id: string, stand: string): KursBoard | null {
+		const daten = this.laden()
+		const alt = Object.hasOwn(daten.boards, id) ? daten.boards[id] : undefined
+		if (!alt) return null
+		const board: KursBoard = { ...alt, stand }
+		this.speichern({ ...daten, boards: { ...daten.boards, [id]: board } })
+		daten.boards[id] = board
+		return structuredClone(board)
+	}
+
 	/** Neues Token, Version + 1; `null`, wenn es das Board nicht gibt. */
 	linkErneuern(id: string): KursBoard | null {
 		const daten = this.laden()

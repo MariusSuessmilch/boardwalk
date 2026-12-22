@@ -30,6 +30,8 @@ interface Props {
 	/** Letzte Meldung über verworfene bzw. nicht speicherbare Arbeit; `null` = keine */
 	loss: BoardLoss | null
 	onDismissLoss: () => void
+	/** Das Board hat neue Folien, die Seite lädt gleich neu (new-slides.ts) */
+	newSlides?: boolean
 }
 
 /**
@@ -37,8 +39,14 @@ interface Props {
  * die Verbindung fehlt, und eine Meldung, wenn lokale Arbeit verworfen wird (Reset, voll, zu groß), mit den nicht
  * gespeicherten Texten zum Kopieren.
  */
-export function ConnectionNotices({ status, unsent, loss, onDismissLoss }: Props) {
-	if (status !== 'offline' && status !== 'denied' && !loss) return null
+export function ConnectionNotices({
+	status,
+	unsent,
+	loss,
+	onDismissLoss,
+	newSlides = false,
+}: Props) {
+	if (status !== 'offline' && status !== 'denied' && !loss && !newSlides) return null
 	return (
 		<div className="board-conn-notices">
 			{status === 'denied' && (
@@ -77,6 +85,19 @@ export function ConnectionNotices({ status, unsent, loss, onDismissLoss }: Props
 								)}
 							</p>
 						)}
+					</div>
+				</div>
+			)}
+			{newSlides && (
+				<div className="board-conn-notice" data-notice="new-slides" role="status">
+					<div className="board-conn-notice-body">
+						<p>
+							<strong>{t('The slides were updated.', 'Die Folien wurden aktualisiert.')}</strong>{' '}
+							{t(
+								'The page reloads by itself as soon as you are not typing. Your notes stay.',
+								'Die Seite lädt von selbst neu, sobald du nichts mehr schreibst. Deine Notizen bleiben.',
+							)}
+						</p>
 					</div>
 				</div>
 			)}

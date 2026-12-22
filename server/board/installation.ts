@@ -6,6 +6,7 @@
  * | `BOARD_NAME_PATTERN` | `{date} {course} {trainer} Group {group}`  | name of a new course board (board-name.ts); German: `Gruppe` |
  * | `BOARD_LANGUAGE`     | `en`                                     | `en` or `de`, default language of the interface       |
  * | `BOARD_TIMEZONE`     | empty = the time zone of the browser     | IANA zone for „today“ in the form for a course board  |
+ * | `BASE_URL`           | empty = the address in the browser       | address of the board for others, used in copied links |
  * | `BOARD_UPLOADS`      | `on`                                     | `off` refuses every writing route of the course upload API (403) |
  *
  * An invalid value is logged and replaced by the default; the server still starts. Both are sent to staff with the
@@ -59,14 +60,34 @@ export function uploadsEnabled(env: Env = process.env): boolean {
 	return true
 }
 
+/**
+ * Address other people reach the board at (`BASE_URL`), or ''. A trainer who opens the board as `localhost` would
+ * otherwise copy a group link that works on their own computer only.
+ */
+export function publicAddress(env: Env = process.env): string {
+	const value = env.BASE_URL?.trim()
+	if (!value) return ''
+	if (URL.canParse(value) && /^https?:$/.test(new URL(value).protocol)) {
+		return value.replace(/\/+$/, '')
+	}
+	logger.error({ value }, 'BASE_URL ignored for copied links, not an http or https address')
+	return ''
+}
+
 /** What the client needs to know about the installation (part of the list of course boards). */
 export interface InstallationSettings {
 	namensmuster: string
 	zeitzone: string
+	/** `BASE_URL` without a slash at the end, or '': the client then uses the address it was opened with */
+	adresse: string
 }
 
 export function installationSettings(env: Env = process.env): InstallationSettings {
 	// only to log an invalid value; server/language.ts reads the variable itself
 	boardLanguage(env)
-	return { namensmuster: boardNamePattern(env), zeitzone: boardTimezone(env) }
+	return {
+		namensmuster: boardNamePattern(env),
+		zeitzone: boardTimezone(env),
+		adresse: publicAddress(env),
+	}
 }

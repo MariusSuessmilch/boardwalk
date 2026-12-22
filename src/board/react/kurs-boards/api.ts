@@ -3,9 +3,9 @@
  * Panel; BoardPage lädt ihn nur für „Gruppenlink kopieren“ nach.
  */
 
-import { DEFAULT_BOARD_NAME_PATTERN, formatBoardName } from '../../../../server/board/board-name'
+import { defaultBoardNamePattern, formatBoardName } from '../../../../server/board/board-name'
 import { copyText } from '../copy-text'
-import { t } from '../../../i18n'
+import { language, t } from '../../../i18n'
 
 /** Höchstlänge von Trainer und Gruppe in Zeichen (server/board/kurs-boards.ts, TEXT_MAX) */
 export const TEXT_MAX = 40
@@ -50,9 +50,12 @@ export class ApiFehler extends Error {
 	}
 }
 
-/** Gruppenlink für Teilnehmende */
-export function gruppenLink(token: string, origin: string = window.location.origin): string {
-	return `${origin}/g/${token}`
+/**
+ * Gruppenlink für Teilnehmende. `adresse` ist die Adresse der Installation (`BASE_URL`, mit der Liste vom Server); leer
+ * gilt die der geöffneten Seite.
+ */
+export function gruppenLink(token: string, adresse: string = ''): string {
+	return `${adresse || window.location.origin}/g/${token}`
 }
 
 /** Einstellungen der Installation, die der Server mit der Liste schickt (server/board/installation.ts) */
@@ -61,12 +64,15 @@ export interface Einstellungen {
 	namensmuster: string
 	/** IANA-Zeitzone für „heute“ (`BOARD_TIMEZONE`); leer = Zeitzone des Browsers */
 	zeitzone: string
+	/** Adresse, unter der andere das Board erreichen (`BASE_URL`); leer = die der geöffneten Seite */
+	adresse: string
 }
 
 /** Ohne Angabe des Servers gilt der Standard der Engine. */
 export const STANDARD_EINSTELLUNGEN: Einstellungen = {
-	namensmuster: DEFAULT_BOARD_NAME_PATTERN,
+	namensmuster: defaultBoardNamePattern(language),
 	zeitzone: '',
+	adresse: '',
 }
 
 /** Heute als `JJJJ-MM-TT` in der Zeitzone der Installation (leer: die des Browsers) */
@@ -87,7 +93,7 @@ export function vorschauName(
 		trainer: string
 		gruppe: string
 	},
-	muster: string = DEFAULT_BOARD_NAME_PATTERN,
+	muster: string = STANDARD_EINSTELLUNGEN.namensmuster,
 ): string {
 	return formatBoardName(muster, {
 		date: e.datum,
@@ -152,7 +158,12 @@ export async function ladeListeMitEinstellungen(): Promise<KursBoardListe> {
 		undefined,
 		t('The list cannot be loaded', 'Die Liste lässt sich nicht laden'),
 	)
-	let daten: { boards?: unknown; namensmuster?: unknown; zeitzone?: unknown } | null = null
+	let daten: {
+		boards?: unknown
+		namensmuster?: unknown
+		zeitzone?: unknown
+		adresse?: unknown
+	} | null = null
 	try {
 		daten = await res.json()
 	} catch {
@@ -172,6 +183,7 @@ export async function ladeListeMitEinstellungen(): Promise<KursBoardListe> {
 					? daten.namensmuster
 					: STANDARD_EINSTELLUNGEN.namensmuster,
 			zeitzone: typeof daten.zeitzone === 'string' ? daten.zeitzone : '',
+			adresse: typeof daten.adresse === 'string' ? daten.adresse : '',
 		},
 	}
 }
@@ -204,15 +216,26 @@ export async function erneuereLink(id: string): Promise<KursBoardInfo['link']> {
 	return ((await res.json()) as { link: KursBoardInfo['link'] }).link
 }
 
+/** Aktuelle Folien des Kurses auf ein bestehendes Board übernehmen; `updated` ist falsch, wenn es sie schon zeigt. */
+export async function aktualisiereFolien(id: string): Promise<{ updated: boolean }> {
+	const res = await sende(
+		`/board/kurs-boards/${encodeURIComponent(id)}/slides`,
+		{ method: 'POST' },
+		t('The slides could not be updated', 'Die Folien konnten nicht aktualisiert werden'),
+	)
+	return (await res.json()) as { updated: boolean }
+}
+
 /** Gruppenlink eines Kurs-Boards in die Zwischenablage (Token aus der Liste des Servers). */
 export async function kopiereGruppenlink(id: string): Promise<void> {
-	const board = (await ladeListe()).find((b) => b.id === id)
+	const { boards, einstellungen } = await ladeListeMitEinstellungen()
+	const board = boards.find((b) => b.id === id)
 	if (!board)
 		throw new ApiFehler(
 			t('This course board no longer exists.', 'Das Kurs-Board gibt es nicht mehr.'),
 			404,
 		)
-	await copyText(gruppenLink(board.link.token))
+	await copyText(gruppenLink(board.link.token, einstellungen.adresse))
 }
 
 /** Antwort des Löschens; `hinweis` nur, wenn die Dateien auf dem Server bleiben */

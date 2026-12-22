@@ -148,6 +148,11 @@ export interface BoardConnection {
 	 * nach den `subscribeArbeit`-Listenern: Was der Editor beim Wechsel noch in den alten Store schreibt, ist dabei.
 	 */
 	subscribeLoss(listener: (loss: BoardLoss) => void): () => void
+	/**
+	 * Folienstand, den dieses Kurs-Board gerade zeigt: beim Verbinden und nach jedem Aktualisieren der Folien
+	 * (server/board/slide-update.ts)
+	 */
+	subscribeSlides(listener: (stand: string) => void): () => void
 	destroy(): void
 }
 
@@ -264,6 +269,16 @@ function parseWhoami(payload: string): WhoamiMessage | null {
 		name: m.name,
 		role: m.role,
 		readOnly: m.readOnly === true,
+	}
+}
+
+/** Folienstand aus `{ type: 'slides', stand }` (server/board/slide-update.ts), sonst `null`. */
+function parseSlides(payload: string): string | null {
+	try {
+		const msg = JSON.parse(payload) as { type?: unknown; stand?: unknown } | null
+		return msg?.type === 'slides' && typeof msg.stand === 'string' ? msg.stand : null
+	} catch {
+		return null
 	}
 }
 
@@ -529,6 +544,9 @@ export function connectBoard(options: ConnectBoardOptions): BoardConnection {
 		reportLoss({ reason, texts })
 	}
 
+	let slidesStand: string | null = null
+	const slidesListeners = new Set<(stand: string) => void>()
+
 	/** Kurs-Dokument abgeglichen bzw. geändert: Arbeitsdokument der aktuellen Generation öffnen. */
 	let kursSynced = false
 	const followGeneration = () => {
@@ -576,6 +594,10 @@ export function connectBoard(options: ConnectBoardOptions): BoardConnection {
 		onStateless: ({ payload }) => {
 			onWhoami(payload, true)
 			quizKanal.empfange(payload)
+			const stand = parseSlides(payload)
+			if (stand === null) return
+			slidesStand = stand
+			for (const listener of [...slidesListeners]) listener(stand)
 		},
 		onUnsyncedChanges: ({ number }) => {
 			if (number !== 0 || !kursUnsent) return
@@ -636,6 +658,11 @@ export function connectBoard(options: ConnectBoardOptions): BoardConnection {
 			lossListeners.add(listener)
 			return () => lossListeners.delete(listener)
 		},
+		subscribeSlides: (listener) => {
+			slidesListeners.add(listener)
+			if (slidesStand !== null) listener(slidesStand)
+			return () => slidesListeners.delete(listener)
+		},
 		destroy: () => {
 			if (destroyed) return
 			destroyed = true
@@ -645,6 +672,7 @@ export function connectBoard(options: ConnectBoardOptions): BoardConnection {
 			arbeitListeners.clear()
 			unsentListeners.clear()
 			lossListeners.clear()
+			slidesListeners.clear()
 			kursDoc.off('update', onKursUpdate)
 			unsubscribeSession()
 			destroyArbeit(arbeit)

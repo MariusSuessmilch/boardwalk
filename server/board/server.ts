@@ -46,6 +46,8 @@ import type { BoardModul } from './module.js'
 import { VORLAGE_RAUM } from './module.js'
 import type { VorlageZugriff } from './kopie.js'
 import { parseBoardDocName } from './rooms.js'
+import { slidesMessage } from './slide-update.js'
+import { kursBoards } from './kurs-boards.js'
 import { endTimerOnTime } from './timer.js'
 import { istRaumVerworfen, markiereRaumVerworfen } from './verworfene-raeume.js'
 
@@ -177,6 +179,10 @@ export function createBoardServer(options: BoardServerOptions): BoardServer {
 			// Identität + Schreibrecht für genau dieses Dokument an den Client
 			if (!isBoardContext(context)) return
 			connection.sendStateless(JSON.stringify(whoamiMessage(context, connection.readOnly)))
+			const ref = parseBoardDocName(documentName)
+			const kursBoard = ref?.kind === 'kurs' ? kursBoards().get(ref.courseId) : null
+			// Wer beim Aktualisieren der Folien nicht verbunden war, erfährt es hier (slide-update.ts)
+			if (kursBoard) connection.sendStateless(slidesMessage(kursBoard.stand))
 			await quiz.verbunden(connection, documentName)
 			changeCounts.set(context, 0)
 			log.info(

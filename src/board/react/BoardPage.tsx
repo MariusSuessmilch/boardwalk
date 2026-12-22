@@ -73,6 +73,7 @@ import { laufendeFrage } from './quiz/hinweis'
 import { useQuizSteuerungen } from './quiz/hooks'
 import { baueQuizKontext, QuizKontext } from './quiz/kontext'
 import { erzeugeLokalenKanal } from './quiz/lokal'
+import { slideBeforeReload, useNewSlides } from './new-slides'
 import { usePhone } from './quiz/phone'
 import { PhoneQuiz } from './quiz/PhoneQuiz'
 import { QuizHinweis } from './quiz/QuizHinweis'
@@ -289,6 +290,8 @@ interface BoardConnectionState {
 	quiz: QuizKanal | null
 	/** Lokale Änderungen, die der Server noch nicht bestätigt hat */
 	unsent: boolean
+	/** Folienstand, den das Kurs-Board laut Server zeigt; `null`, solange er es nicht gesagt hat */
+	slidesStand: string | null
 	/** Letzte Meldung über verworfene bzw. nicht speicherbare Arbeit (Reset, voll, zu groß); `null` = keine */
 	loss: BoardLoss | null
 	dismissLoss: () => void
@@ -310,6 +313,7 @@ function useBoardConnection(
 	const [quiz, setQuiz] = useState<QuizKanal | null>(null)
 	const [unsent, setUnsent] = useState(false)
 	const [loss, setLoss] = useState<BoardLoss | null>(null)
+	const [slidesStand, setSlidesStand] = useState<string | null>(null)
 	const dismissLoss = useCallback(() => setLoss(null), [])
 	// Dev ohne Anmeldung: Kurs-Funktionen zum Ausprobieren, nichts wird geteilt.
 	const localKurs = useMemo(
@@ -357,14 +361,17 @@ function useBoardConnection(
 				prev ? { reason: next.reason, texts: [...prev.texts, ...next.texts] } : next,
 			),
 		)
+		const unsubscribeSlides = connection.subscribeSlides(setSlidesStand)
 		const stopWarning = warnBeforeUnload(() => editor.flushEdit(), connection.unsent.get)
 		return () => {
 			alive = false
 			unsubscribe()
 			unsubscribeUnsent()
 			unsubscribeLoss()
+			unsubscribeSlides()
 			stopWarning()
 			setUnsent(false)
+			setSlidesStand(null)
 			unbind()
 			setKurs(null)
 			setQuiz(null)
@@ -383,10 +390,11 @@ function useBoardConnection(
 				kursSynced: true,
 				quiz: localQuiz,
 				unsent,
+				slidesStand,
 				loss,
 				dismissLoss,
 			}
-		: { status: shown, kurs, kursSynced, quiz, unsent, loss, dismissLoss }
+		: { status: shown, kurs, kursSynced, quiz, unsent, slidesStand, loss, dismissLoss }
 }
 
 function BoardView({
@@ -419,11 +427,16 @@ function BoardView({
 	const [adminOpen, setAdminOpen] = useState(false)
 	const [helpOpen, setHelpOpen] = useState(false)
 	const [leitfadenOpen, setLeitfadenOpen] = useState(false)
-	const { status, kurs, kursSynced, quiz, unsent, loss, dismissLoss } = useBoardConnection(
-		editor,
-		user,
-		ziel,
-	)
+	const { status, kurs, kursSynced, quiz, unsent, slidesStand, loss, dismissLoss } =
+		useBoardConnection(editor, user, ziel)
+	const editing = useSyncExternalStore(editor.subscribe, () => editor.state.editingId !== null)
+	const newSlides = useNewSlides({
+		room: ziel.raum,
+		shown: ziel.stand,
+		current: slidesStand,
+		busy: editing || unsent,
+		frameId: stageId,
+	})
 	// Rolle aus whoami (connection.me), nie aus Annahmen des Clients.
 	const me = useSyncExternalStore(editor.subscribe, () => editor.me)
 	const presence = useSyncExternalStore(editor.subscribe, () => editor.presence)
@@ -563,9 +576,13 @@ function BoardView({
 	const onFirstLayout = useCallback(
 		(viewport: Size) => {
 			// Handy: die erste Folie statt der Übersicht, auf der dort nichts zu erkennen ist
-			const start = viewport.w <= FIT_NARROW_MAX ? frames[0] : undefined
+			// Nach dem Neuladen wegen neuer Folien (new-slides.ts): zurück zu der Folie, auf der die Person war
+			const vorher = slideBeforeReload(ziel.raum)
+			const start =
+				frames.find((f) => f.id === vorher) ??
+				(viewport.w <= FIT_NARROW_MAX ? frames[0] : undefined)
 			if (start) {
-				setIndex(0)
+				setIndex(frames.indexOf(start))
 				setStageId(start.id)
 			}
 			const box = start ? (sprungziele.get(start.id) ?? start) : all
@@ -574,7 +591,7 @@ function BoardView({
 			controller.set(camera)
 			if (import.meta.env.DEV && window.__board) window.__board.ready = true
 		},
-		[all, controller, fitCamera, frames, sprungziele],
+		[all, controller, fitCamera, frames, sprungziele, ziel.raum],
 	)
 	const closeDoc = useCallback(() => setDoc(null), [])
 
@@ -733,6 +750,7 @@ function BoardView({
 					unsent={unsent}
 					loss={loss}
 					onDismissLoss={dismissLoss}
+					newSlides={newSlides}
 				/>
 				{/* Links: Werkzeuge, darunter Undo/Redo (gemeinsam senkrecht zentriert) */}
 				<div className="board-left">

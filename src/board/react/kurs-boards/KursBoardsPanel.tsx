@@ -5,6 +5,7 @@ import { copyText } from '../copy-text'
 import {
 	ApiFehler,
 	TEXT_MAX,
+	aktualisiereFolien,
 	erneuereLink,
 	geheZurVorlage,
 	gruppenLink,
@@ -192,10 +193,13 @@ function LoeschenFrage({
 
 function Zeile({
 	board,
+	adresse,
 	onErneuert,
 	onGeloescht,
 }: {
 	board: KursBoardInfo
+	/** Adresse der Installation für den Gruppenlink (Einstellungen) */
+	adresse: string
 	onErneuert: (board: KursBoardInfo, link: KursBoardInfo['link']) => void
 	onGeloescht: (board: KursBoardInfo, ergebnis: Geloescht) => void
 }) {
@@ -203,6 +207,7 @@ function Zeile({
 	const [frage, setFrage] = useState(false)
 	const [laeuft, setLaeuft] = useState(false)
 	const [kopiert, setKopiert] = useState(false)
+	const [folien, setFolien] = useState<'' | 'laeuft' | 'neu' | 'gleich'>('')
 	const [fehler, setFehler] = useState('')
 	useEffect(() => {
 		if (!kopiert) return
@@ -212,10 +217,20 @@ function Zeile({
 
 	const kopieren = () => {
 		setFehler('')
-		copyText(gruppenLink(board.link.token)).then(
+		copyText(gruppenLink(board.link.token, adresse)).then(
 			() => setKopiert(true),
 			() => setFehler(t('Copying did not work.', 'Das Kopieren hat nicht geklappt.')),
 		)
+	}
+	const folienAktualisieren = async () => {
+		setFolien('laeuft')
+		setFehler('')
+		try {
+			setFolien((await aktualisiereFolien(board.id)).updated ? 'neu' : 'gleich')
+		} catch (e) {
+			setFolien('')
+			setFehler(e instanceof Error ? e.message : String(e))
+		}
 	}
 	const erneuern = async () => {
 		setLaeuft(true)
@@ -250,6 +265,19 @@ function Zeile({
 				<button type="button" className="kb-knopf" data-kb-kopieren="" onClick={kopieren}>
 					{kopiert ? t('Copied', 'Kopiert') : t('Copy link', 'Link kopieren')}
 				</button>
+				{board.darfLinkErneuern && (
+					<button
+						type="button"
+						className="kb-knopf"
+						data-kb-folien=""
+						disabled={folien === 'laeuft'}
+						onClick={folienAktualisieren}
+					>
+						{folien === 'laeuft'
+							? t('Updating …', 'Wird aktualisiert …')
+							: t('Update slides', 'Folien aktualisieren')}
+					</button>
+				)}
 				{board.darfLinkErneuern && !frage && (
 					<button
 						type="button"
@@ -276,6 +304,19 @@ function Zeile({
 					? t(`Group link for ${board.name} copied.`, `Gruppenlink für ${board.name} kopiert.`)
 					: ''}
 			</p>
+			{(folien === 'neu' || folien === 'gleich') && (
+				<p className="kb-hinweis" role="status" data-kb-folien-stand={folien}>
+					{folien === 'neu'
+						? t(
+								'This board now shows the current slides of the course. Link, notes and quiz results stay as they were.',
+								'Dieses Board zeigt jetzt die aktuellen Folien des Kurses. Link, Notizen und Quiz-Ergebnisse bleiben.',
+							)
+						: t(
+								'This board already shows the current slides.',
+								'Dieses Board zeigt schon die aktuellen Folien.',
+							)}
+				</p>
+			)}
 			{frage && (
 				<div
 					className="kb-frage"
@@ -699,8 +740,12 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 											<Zeile
 												key={b.id}
 												board={b}
+												adresse={liste.einstellungen.adresse}
 												onErneuert={(board, link) => {
-													setNeuerLink({ name: board.name, url: gruppenLink(link.token) })
+													setNeuerLink({
+														name: board.name,
+														url: gruppenLink(link.token, liste.einstellungen.adresse),
+													})
 													laden()
 												}}
 												onGeloescht={(board, ergebnis) => {
@@ -756,7 +801,10 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 								)}
 							</p>
 							<LinkFeld
-								url={gruppenLink(angelegt.link.token)}
+								url={gruppenLink(
+									angelegt.link.token,
+									liste.status === 'bereit' ? liste.einstellungen.adresse : '',
+								)}
 								beschriftung={t('Group link', 'Gruppenlink')}
 							/>
 							{angelegt.hinweise.length > 0 && (

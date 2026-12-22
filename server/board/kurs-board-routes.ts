@@ -54,6 +54,7 @@ import { courses } from './courses.js'
 import { installationSettings } from './installation.js'
 import { istVorlageRaum } from './module.js'
 import { schliesseGastVerbindungen, verwerfeRaum, vorlageZugriff } from './server.js'
+import { announceSlides, moveShapesOfBoard, slideBoxes } from './slide-update.js'
 
 /** Was die Liste und das Anlegen über ein Kurs-Board melden (ohne E-Mail des Erstellers). */
 export interface KursBoardInfo {
@@ -76,8 +77,8 @@ export interface KursBoardInfo {
 }
 
 export interface KursBoardRoutesOptions {
-	/** Hocuspocus des Boards: offene Dokumente (Kopie, Gast-Verbindungen schließen) und Generationen */
-	board: Pick<Hocuspocus, 'documents'> & {
+	/** Hocuspocus des Boards: offene Dokumente (Kopie, Gast-Verbindungen schließen, neue Folien) und Generationen */
+	board: Pick<Hocuspocus, 'documents' | 'openDirectConnection'> & {
 		generations: Pick<BoardGenerations, 'current'>
 		quiz?: Pick<BoardQuiz, 'verwerfen'>
 	}
@@ -100,9 +101,13 @@ export interface KursBoardRoutesOptions {
 	inhalteDir?: string
 	/** Standard: `entferneStandWennUnbenutzt` (Tests: verlangsamen) */
 	entferneStand?: typeof entferneStandWennUnbenutzt
+	/** So lange (ms) bleibt ein abgelöster Folienstand liegen, offene Seiten laden daraus noch (Standard 10 min) */
+	alterStandMs?: number
 	/** Standard: `rm -rf` des Raumordners (Tests: Fehler einspritzen) */
 	entferneRaumordner?: (ordner: string) => Promise<void>
 }
+
+const ALTER_STAND_MS = 10 * 60 * 1000
 
 const istStaff = (konto: Konto) => konto.role === 'trainer' || konto.role === 'freelancer'
 const gleicheMail = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
@@ -260,6 +265,16 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 		}
 	}
 
+	/** Friert ein; wird der Stand gerade entfernt, abwarten und neu einfrieren (er entsteht dann neu). */
+	async function friereGeordnet(modul: string): Promise<string> {
+		for (;;) {
+			const stand = await friere(modul)
+			const entfernt = entfernend.get(stand)
+			if (!entfernt) return stand
+			await entfernt.catch(() => undefined)
+		}
+	}
+
 	router.get('/board/kurs-boards', authMiddleware, staffKonto, (_req: Request, res: Response) => {
 		const konto = (res as MitKonto).locals.konto
 		const boards = store()
@@ -297,13 +312,7 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 			{
 				let stand: string
 				try {
-					// Wird der Stand gerade entfernt, abwarten und neu einfrieren (er entsteht dann neu)
-					for (;;) {
-						stand = await friere(modul)
-						const entfernt = entfernend.get(stand)
-						if (!entfernt) break
-						await entfernt.catch(() => undefined)
-					}
+					stand = await friereGeordnet(modul)
 				} catch (err) {
 					log(req).error({ err, modul }, 'Kurs-Board: Folien einfrieren fehlgeschlagen')
 					res.status(502).json({
@@ -428,6 +437,94 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 				res
 					.status(500)
 					.json({ error: t('Could not renew the link.', 'Der Link konnte nicht erneuert werden.') })
+			}
+		},
+	)
+
+	// Aktuelle Folien des Kurses auf ein bestehendes Board übernehmen (slide-update.ts); Link und Inhalte bleiben
+	router.post(
+		'/board/kurs-boards/:id/slides',
+		authMiddleware,
+		staffKonto,
+		async (req: Request, res: Response) => {
+			const konto = (res as MitKonto).locals.konto
+			const id = String(req.params.id)
+			const vorher = store().get(id)
+			if (!vorher) {
+				res.status(404).json({ error: t('Course board not found', 'Kurs-Board nicht gefunden') })
+				return
+			}
+			if (!darfLinkErneuern(vorher, konto)) {
+				res.status(403).json({
+					error: t(
+						'Only trainers or the person who created the board can update its slides',
+						'Nur Trainer oder wer das Board angelegt hat, darf die Folien aktualisieren',
+					),
+				})
+				return
+			}
+			let stand: string
+			try {
+				stand = await friereGeordnet(vorher.modul)
+			} catch (err) {
+				log(req).error({ err, id }, 'Kurs-Board: Folien einfrieren fehlgeschlagen')
+				res.status(502).json({
+					error: t(
+						'Could not fetch the slides of this course. Please try again later.',
+						'Die Folien des Moduls konnten nicht geholt werden. Bitte später noch einmal versuchen.',
+					),
+				})
+				return
+			}
+			if (stand === vorher.stand) {
+				res.json({ board: kursBoardInfo(vorher, konto), updated: false })
+				return
+			}
+			reserviert.set(stand, (reserviert.get(stand) ?? 0) + 1)
+			try {
+				const [alt, neu] = await Promise.all([
+					// Fehlt der alte Stand, ist nicht bekannt, welche Notiz zu welcher Folie gehört: nichts verschieben
+					slideBoxes(vorher.stand, options.inhalteDir).catch(() => []),
+					slideBoxes(stand, options.inhalteDir),
+				])
+				// Hat ein zweiter Aufruf die Folien inzwischen getauscht, sind die Notizen schon verschoben
+				const inzwischen = store().get(id)
+				if (inzwischen && inzwischen.stand !== vorher.stand) {
+					res.json({ board: kursBoardInfo(inzwischen, konto), updated: inzwischen.stand === stand })
+					return
+				}
+				const nachher = store().standSetzen(id, stand)
+				if (!nachher) {
+					res.status(404).json({ error: t('Course board not found', 'Kurs-Board nicht gefunden') })
+					return
+				}
+				let verschoben: number
+				try {
+					verschoben = await moveShapesOfBoard(board, nachher, alt, neu)
+				} catch (err) {
+					store().standSetzen(id, vorher.stand)
+					throw err
+				}
+				const benachrichtigt = announceSlides(board, nachher)
+				log(req).info(
+					{ id, vorher: vorher.stand, stand, verschoben, benachrichtigt },
+					'Kurs-Board: Folien aktualisiert',
+				)
+				setTimeout(() => {
+					void entferneStandGeordnet(vorher.stand).catch((err: unknown) =>
+						logger.error({ err, stand: vorher.stand }, 'Kurs-Board: Folienstand nicht entfernt'),
+					)
+				}, options.alterStandMs ?? ALTER_STAND_MS).unref()
+				res.json({ board: kursBoardInfo(nachher, konto), updated: true })
+			} catch (err) {
+				log(req).error({ err, id, stand }, 'Kurs-Board: Folien aktualisieren fehlgeschlagen')
+				res.status(500).json({
+					error: t('Could not update the slides.', 'Die Folien konnten nicht aktualisiert werden.'),
+				})
+			} finally {
+				const rest = (reserviert.get(stand) ?? 1) - 1
+				if (rest > 0) reserviert.set(stand, rest)
+				else reserviert.delete(stand)
 			}
 		},
 	)

@@ -4,7 +4,12 @@ import {
 	DEFAULT_BOARD_NAME_PATTERN,
 	formatBoardName,
 } from '../board-name.js'
-import { boardNamePattern, boardTimezone, installationSettings } from '../installation.js'
+import {
+	boardNamePattern,
+	boardTimezone,
+	installationSettings,
+	publicAddress,
+} from '../installation.js'
 
 const values = { date: '2026-11-19', course: 'Basics', trainer: 'Tina', group: '1' }
 
@@ -53,19 +58,26 @@ describe('installation settings from the environment', () => {
 		expect(installationSettings({})).toEqual({
 			namensmuster: DEFAULT_BOARD_NAME_PATTERN,
 			zeitzone: '',
+			adresse: '',
 		})
 	})
 
 	it('takes valid values', () => {
-		const env = { BOARD_NAME_PATTERN: '{course} {group}', BOARD_TIMEZONE: 'Europe/Berlin' }
+		const env = {
+			BOARD_NAME_PATTERN: '{course} {group}',
+			BOARD_TIMEZONE: 'Europe/Berlin',
+			BASE_URL: 'https://board.example.com/',
+		}
 		expect(installationSettings(env)).toEqual({
 			namensmuster: '{course} {group}',
 			zeitzone: 'Europe/Berlin',
+			adresse: 'https://board.example.com',
 		})
 	})
 
 	it('falls back to the defaults for invalid values and still returns', () => {
 		expect(boardNamePattern({ BOARD_NAME_PATTERN: '{nope}' })).toBe(DEFAULT_BOARD_NAME_PATTERN)
 		expect(boardTimezone({ BOARD_TIMEZONE: 'Mars/Olympus' })).toBe('')
+		expect(publicAddress({ BASE_URL: 'javascript:alert(1)' })).toBe('')
 	})
 })
