@@ -61,7 +61,7 @@ import { BoardEditor } from './editor/BoardEditor'
 import { installClipboard } from './editor/clipboard'
 import { BoardEditorProvider } from './editor/context'
 import type { KeyInput } from './editor/types'
-import { FIT_NARROW_MAX, fitInsets, isCoarsePointer } from './fit'
+import { fitInsets, isCoarsePointer } from './fit'
 import { FollowStatus } from './kurs/FollowStatus'
 import { useModulSchriften } from './modul-schriften'
 import { isStaffIdentity } from './kurs/gating'
@@ -576,12 +576,10 @@ function BoardView({
 	)
 	const onFirstLayout = useCallback(
 		(viewport: Size) => {
-			// Handy: die erste Folie statt der Übersicht, auf der dort nichts zu erkennen ist
+			// Die erste Folie statt der Übersicht, auf der bei einer langen Reihe nichts zu erkennen ist.
 			// Nach dem Neuladen wegen neuer Folien (new-slides.ts): zurück zu der Folie, auf der die Person war
 			const vorher = slideBeforeReload(ziel.raum)
-			const start =
-				frames.find((f) => f.id === vorher) ??
-				(viewport.w <= FIT_NARROW_MAX ? frames[0] : undefined)
+			const start = frames.find((f) => f.id === vorher) ?? frames.at(0)
 			if (start) {
 				setIndex(frames.indexOf(start))
 				setStageId(start.id)
