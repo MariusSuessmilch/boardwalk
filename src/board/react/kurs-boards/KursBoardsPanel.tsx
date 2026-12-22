@@ -21,6 +21,7 @@ import {
 	type Geloescht,
 	type KursBoardInfo,
 } from './api'
+import { t } from '../../../i18n'
 import './kurs-boards.css'
 
 interface Props {
@@ -39,8 +40,10 @@ type Liste =
 	| { status: 'fehler'; meldung: string }
 	| { status: 'bereit'; boards: KursBoardInfo[]; einstellungen: Einstellungen }
 
-const BEREITS_GELOESCHT =
-	'Das Board war schon gelöscht. Falls der erste Versuch einen Fehler gezeigt hat, bitte die Administration prüfen lassen, ob noch Dateien übrig sind.'
+const BEREITS_GELOESCHT = t(
+	'The board had already been deleted. If the first attempt showed an error, please ask your administrator to check whether any files are left.',
+	'Das Board war schon gelöscht. Falls der erste Versuch einen Fehler gezeigt hat, bitte die Administration prüfen lassen, ob noch Dateien übrig sind.',
+)
 
 const FOKUSSIERBAR =
 	'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
@@ -73,15 +76,18 @@ function LinkFeld({ url, beschriftung }: { url: string; beschriftung: string }) 
 					onFocus={(e) => e.currentTarget.select()}
 				/>
 				<button type="button" className="kb-knopf" data-kb-kopieren="" onClick={kopieren}>
-					{stand === 'kopiert' ? 'Kopiert' : 'Link kopieren'}
+					{stand === 'kopiert' ? t('Copied', 'Kopiert') : t('Copy link', 'Link kopieren')}
 				</button>
 			</div>
 			<p className="kb-live" role="status" aria-live="polite">
-				{stand === 'kopiert' ? 'Kopiert' : ''}
+				{stand === 'kopiert' ? t('Copied', 'Kopiert') : ''}
 			</p>
 			{stand === 'fehler' && (
 				<p className="kb-fehler" role="alert">
-					Das Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn von Hand.
+					{t(
+						'Copying did not work. Select the link and copy it by hand.',
+						'Das Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn von Hand.',
+					)}
 				</p>
 			)}
 		</div>
@@ -113,7 +119,14 @@ function LoeschenFrage({
 		try {
 			onGeloescht(await loescheBoard(board.id, eingabe))
 		} catch (e) {
-			setFehler(e instanceof Error ? e.message : 'Das Kurs-Board konnte nicht gelöscht werden.')
+			setFehler(
+				e instanceof Error
+					? e.message
+					: t(
+							'The course board could not be deleted.',
+							'Das Kurs-Board konnte nicht gelöscht werden.',
+						),
+			)
 			unterwegs.current = false
 			setLaeuft(false)
 		}
@@ -122,19 +135,27 @@ function LoeschenFrage({
 		<form
 			className="kb-frage kb-loeschen"
 			data-kb-loeschen-frage=""
-			aria-label="Kurs-Board löschen"
+			aria-label={t('Delete course board', 'Kurs-Board löschen')}
 			onSubmit={(e) => {
 				e.preventDefault()
 				void loeschen()
 			}}
 		>
 			<p>
-				<strong>Dieses Kurs-Board wird gelöscht.</strong> Notizen, Zeichnungen, Dateien und
-				Quiz-Ergebnisse der Gruppe werden entfernt. Das lässt sich nicht rückgängig machen. Der
-				Gruppenlink gilt danach nicht mehr.
+				<strong>
+					{t('This course board will be deleted.', 'Dieses Kurs-Board wird gelöscht.')}
+				</strong>{' '}
+				{t(
+					'The group’s notes, drawings, files and quiz results will be removed. This cannot be undone. The group link will stop working.',
+					'Notizen, Zeichnungen, Dateien und Quiz-Ergebnisse der Gruppe werden entfernt. Das lässt sich nicht rückgängig machen. Der Gruppenlink gilt danach nicht mehr.',
+				)}
 			</p>
 			<label htmlFor={feldId}>
-				Tippe zur Bestätigung den Namen des Boards: <strong>{board.name}</strong>
+				{t(
+					'To confirm, type the name of the board:',
+					'Tippe zur Bestätigung den Namen des Boards:',
+				)}{' '}
+				<strong>{board.name}</strong>
 			</label>
 			<input
 				id={feldId}
@@ -154,10 +175,10 @@ function LoeschenFrage({
 					data-kb-loeschen-ja=""
 					disabled={!passt || laeuft}
 				>
-					{laeuft ? 'Wird gelöscht …' : 'Endgültig löschen'}
+					{laeuft ? t('Deleting …', 'Wird gelöscht …') : t('Delete for good', 'Endgültig löschen')}
 				</button>
 				<button type="button" className="kb-knopf" disabled={laeuft} onClick={onAbbrechen}>
-					Abbrechen
+					{t('Cancel', 'Abbrechen')}
 				</button>
 			</div>
 			{fehler && (
@@ -193,7 +214,7 @@ function Zeile({
 		setFehler('')
 		copyText(gruppenLink(board.link.token)).then(
 			() => setKopiert(true),
-			() => setFehler('Das Kopieren hat nicht geklappt.'),
+			() => setFehler(t('Copying did not work.', 'Das Kopieren hat nicht geklappt.')),
 		)
 	}
 	const erneuern = async () => {
@@ -204,7 +225,11 @@ function Zeile({
 			setFrage(false)
 			onErneuert(board, link)
 		} catch (e) {
-			setFehler(e instanceof Error ? e.message : 'Der Link konnte nicht erneuert werden.')
+			setFehler(
+				e instanceof Error
+					? e.message
+					: t('The link could not be renewed.', 'Der Link konnte nicht erneuert werden.'),
+			)
 		} finally {
 			setLaeuft(false)
 		}
@@ -214,14 +239,16 @@ function Zeile({
 		<li className="kb-zeile" data-kb-board={board.id}>
 			<div className="kb-zeile-text">
 				<strong className="kb-name">{board.name}</strong>
-				<span className="kb-meta">Angelegt von {board.erstelltVonName}</span>
+				<span className="kb-meta">
+					{t(`Created by ${board.erstelltVonName}`, `Angelegt von ${board.erstelltVonName}`)}
+				</span>
 			</div>
 			<div className="kb-aktionen">
 				<a className="kb-knopf" href={`/?board=${encodeURIComponent(board.id)}`} data-kb-oeffnen="">
-					Öffnen
+					{t('Open', 'Öffnen')}
 				</a>
 				<button type="button" className="kb-knopf" data-kb-kopieren="" onClick={kopieren}>
-					{kopiert ? 'Kopiert' : 'Link kopieren'}
+					{kopiert ? t('Copied', 'Kopiert') : t('Copy link', 'Link kopieren')}
 				</button>
 				{board.darfLinkErneuern && !frage && (
 					<button
@@ -230,7 +257,7 @@ function Zeile({
 						data-kb-erneuern=""
 						onClick={() => setFrage(true)}
 					>
-						Link erneuern
+						{t('Renew link', 'Link erneuern')}
 					</button>
 				)}
 				{board.darfLoeschen && !loeschenFrage && (
@@ -240,18 +267,27 @@ function Zeile({
 						data-kb-loeschen=""
 						onClick={() => setLoeschenFrage(true)}
 					>
-						Löschen
+						{t('Delete', 'Löschen')}
 					</button>
 				)}
 			</div>
 			<p className="kb-live" role="status" aria-live="polite">
-				{kopiert ? `Gruppenlink für ${board.name} kopiert.` : ''}
+				{kopiert
+					? t(`Group link for ${board.name} copied.`, `Gruppenlink für ${board.name} kopiert.`)
+					: ''}
 			</p>
 			{frage && (
-				<div className="kb-frage" role="group" aria-label="Link erneuern" data-kb-frage="">
+				<div
+					className="kb-frage"
+					role="group"
+					aria-label={t('Renew link', 'Link erneuern')}
+					data-kb-frage=""
+				>
 					<p>
-						Der alte Link gilt danach nicht mehr. Wer über ihn auf dem Board ist, muss mit dem neuen
-						Link neu beitreten.
+						{t(
+							'The old link will stop working. Anyone who is on the board through it has to join again with the new link.',
+							'Der alte Link gilt danach nicht mehr. Wer über ihn auf dem Board ist, muss mit dem neuen Link neu beitreten.',
+						)}
 					</p>
 					<div className="kb-aktionen">
 						<button
@@ -261,7 +297,9 @@ function Zeile({
 							disabled={laeuft}
 							onClick={erneuern}
 						>
-							{laeuft ? 'Wird erneuert …' : 'Neuen Link erstellen'}
+							{laeuft
+								? t('Renewing …', 'Wird erneuert …')
+								: t('Create new link', 'Neuen Link erstellen')}
 						</button>
 						<button
 							type="button"
@@ -269,7 +307,7 @@ function Zeile({
 							disabled={laeuft}
 							onClick={() => setFrage(false)}
 						>
-							Abbrechen
+							{t('Cancel', 'Abbrechen')}
 						</button>
 					</div>
 				</div>
@@ -323,8 +361,8 @@ function Formular({
 		e.preventDefault()
 		if (laeuft) return
 		const lokal = {
-			...(feldModul ? {} : { modul: 'Bitte ein Modul wählen.' }),
-			...(datum ? {} : { datum: 'Bitte ein Datum wählen.' }),
+			...(feldModul ? {} : { modul: t('Please choose a course.', 'Bitte ein Modul wählen.') }),
+			...(datum ? {} : { datum: t('Please choose a date.', 'Bitte ein Datum wählen.') }),
 			...(textFehler(trainer, 'Trainer') ? { trainer: textFehler(trainer, 'Trainer')! } : {}),
 			...(textFehler(gruppe, 'Gruppe') ? { gruppe: textFehler(gruppe, 'Gruppe')! } : {}),
 		}
@@ -352,7 +390,12 @@ function Formular({
 				setFehler({ [f.feld]: f.message })
 			} else {
 				setMeldung(
-					err instanceof Error ? err.message : 'Das Kurs-Board konnte nicht angelegt werden.',
+					err instanceof Error
+						? err.message
+						: t(
+								'The course board could not be created.',
+								'Das Kurs-Board konnte nicht angelegt werden.',
+							),
 				)
 			}
 			setLaeuft(false)
@@ -391,9 +434,12 @@ function Formular({
 	return (
 		<form className="kb-form" onSubmit={senden} noValidate>
 			<p className="kb-hinweis">
-				Das neue Board übernimmt die Vorlage des Moduls und den heutigen Folienstand.
+				{t(
+					'The new board uses the course template and the slides as they are today.',
+					'Das neue Board übernimmt die Vorlage des Moduls und den heutigen Folienstand.',
+				)}
 			</p>
-			{feld('modul', 'Modul', (p) => (
+			{feld('modul', t('Course', 'Modul'), (p) => (
 				<select
 					{...p}
 					ref={erstes}
@@ -407,7 +453,7 @@ function Formular({
 					))}
 				</select>
 			))}
-			{feld('datum', 'Datum', (p) => (
+			{feld('datum', t('Date', 'Datum'), (p) => (
 				<input {...p} type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
 			))}
 			{feld('trainer', 'Trainer', (p) => (
@@ -415,23 +461,23 @@ function Formular({
 					{...p}
 					type="text"
 					value={trainer}
-					placeholder="Name des Trainers"
+					placeholder={t('Trainer’s name', 'Name des Trainers')}
 					maxLength={TEXT_MAX * 2}
 					onChange={(e) => setTrainer(e.target.value)}
 				/>
 			))}
-			{feld('gruppe', 'Gruppe', (p) => (
+			{feld('gruppe', t('Group', 'Gruppe'), (p) => (
 				<input
 					{...p}
 					type="text"
 					value={gruppe}
-					placeholder="Nr."
+					placeholder={t('No.', 'Nr.')}
 					maxLength={TEXT_MAX * 2}
 					onChange={(e) => setGruppe(e.target.value)}
 				/>
 			))}
 			<div className="kb-vorschau">
-				<span className="kb-vorschau-label">Name des Boards</span>
+				<span className="kb-vorschau-label">{t('Board name', 'Name des Boards')}</span>
 				<strong data-kb-vorschau="">{name}</strong>
 			</div>
 			{meldung && (
@@ -441,7 +487,7 @@ function Formular({
 			)}
 			<div className="kb-aktionen kb-aktionen-ende">
 				<button type="button" className="kb-knopf" onClick={onZurueck} disabled={laeuft}>
-					Abbrechen
+					{t('Cancel', 'Abbrechen')}
 				</button>
 				<button
 					type="submit"
@@ -450,7 +496,9 @@ function Formular({
 					disabled={laeuft}
 					aria-disabled={laeuft}
 				>
-					{laeuft ? 'Wird angelegt …' : 'Kurs-Board anlegen'}
+					{laeuft
+						? t('Creating …', 'Wird angelegt …')
+						: t('Create course board', 'Kurs-Board anlegen')}
 				</button>
 			</div>
 		</form>
@@ -484,7 +532,10 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 				nr === stand.current &&
 				setListe({
 					status: 'fehler',
-					meldung: e instanceof Error ? e.message : 'Die Liste lässt sich nicht laden.',
+					meldung:
+						e instanceof Error
+							? e.message
+							: t('The list cannot be loaded.', 'Die Liste lässt sich nicht laden.'),
 				}),
 		)
 	}, [])
@@ -544,10 +595,10 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 
 	const ueberschrift =
 		ansicht === 'neu'
-			? 'Neues Kurs-Board'
+			? t('New course board', 'Neues Kurs-Board')
 			: ansicht === 'angelegt'
-				? 'Kurs-Board angelegt'
-				: 'Kurs-Boards'
+				? t('Course board created', 'Kurs-Board angelegt')
+				: t('Course boards', 'Kurs-Boards')
 
 	return (
 		<div
@@ -568,7 +619,12 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 					<h2 id={titelId} ref={titel} tabIndex={-1}>
 						{ueberschrift}
 					</h2>
-					<button type="button" className="ui-btn" aria-label="Schließen" onClick={onClose}>
+					<button
+						type="button"
+						className="ui-btn"
+						aria-label={t('Close', 'Schließen')}
+						onClick={onClose}
+					>
 						<CloseIcon />
 					</button>
 				</header>
@@ -578,7 +634,7 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 							{geloescht && (
 								<div className="kb-neuer-link" data-kb-geloescht="" role="status">
 									<p>
-										<strong>{geloescht.name}</strong> ist gelöscht.
+										<strong>{geloescht.name}</strong> {t('has been deleted.', 'ist gelöscht.')}
 									</p>
 									{geloescht.hinweis && <p className="kb-fehler">{geloescht.hinweis}</p>}
 								</div>
@@ -586,15 +642,21 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 							{neuerLink && (
 								<div className="kb-neuer-link" data-kb-neuer-link="">
 									<p>
-										Neuer Link für <strong>{neuerLink.name}</strong>. Gib ihn den Teilnehmenden, der
-										alte gilt nicht mehr.
+										{t('New link for', 'Neuer Link für')} <strong>{neuerLink.name}</strong>
+										{t(
+											'. Give it to your participants. The old link no longer works.',
+											'. Gib ihn den Teilnehmenden, der alte gilt nicht mehr.',
+										)}
 									</p>
-									<LinkFeld url={neuerLink.url} beschriftung="Neuer Gruppenlink" />
+									<LinkFeld
+										url={neuerLink.url}
+										beschriftung={t('New group link', 'Neuer Gruppenlink')}
+									/>
 								</div>
 							)}
 							{liste.status === 'laedt' && (
 								<p className="kb-zustand" role="status">
-									Kurs-Boards werden geladen …
+									{t('Loading course boards …', 'Kurs-Boards werden geladen …')}
 								</p>
 							)}
 							{liste.status === 'fehler' && (
@@ -603,20 +665,20 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 										{liste.meldung}
 									</p>
 									<button type="button" className="kb-knopf kb-haupt" onClick={laden}>
-										Noch einmal versuchen
+										{t('Try again', 'Noch einmal versuchen')}
 									</button>
 								</div>
 							)}
 							{liste.status === 'bereit' && liste.boards.length === 0 && (
 								<div className="kb-zustand" data-kb-leer="">
-									<p>Noch kein Kurs-Board angelegt.</p>
+									<p>{t('No course board yet.', 'Noch kein Kurs-Board angelegt.')}</p>
 									<button
 										type="button"
 										className="kb-knopf kb-haupt"
 										data-kb-neu=""
 										onClick={() => setAnsicht('neu')}
 									>
-										Neues Kurs-Board
+										{t('New course board', 'Neues Kurs-Board')}
 									</button>
 								</div>
 							)}
@@ -629,7 +691,7 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 											data-kb-neu=""
 											onClick={() => setAnsicht('neu')}
 										>
-											Neues Kurs-Board
+											{t('New course board', 'Neues Kurs-Board')}
 										</button>
 									</div>
 									<ul className="kb-liste">
@@ -688,13 +750,18 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 								<strong>{angelegt.board.name}</strong>
 							</p>
 							<p className="kb-hinweis">
-								Mit diesem Link kommen Teilnehmende aufs Board: Sie öffnen ihn, geben ihren Namen
-								ein und sind dabei.
+								{t(
+									'Participants use this link to join the board: they open it, enter their name and they are in.',
+									'Mit diesem Link kommen Teilnehmende aufs Board: Sie öffnen ihn, geben ihren Namen ein und sind dabei.',
+								)}
 							</p>
-							<LinkFeld url={gruppenLink(angelegt.link.token)} beschriftung="Gruppenlink" />
+							<LinkFeld
+								url={gruppenLink(angelegt.link.token)}
+								beschriftung={t('Group link', 'Gruppenlink')}
+							/>
 							{angelegt.hinweise.length > 0 && (
 								<div className="kb-hinweise" data-kb-hinweise="">
-									<p>Bitte beachten:</p>
+									<p>{t('Please note:', 'Bitte beachten:')}</p>
 									<ul>
 										{angelegt.hinweise.map((h) => (
 											<li key={h}>{h}</li>
@@ -704,14 +771,14 @@ export default function KursBoardsPanel({ boards, modul, trainerName, onClose }:
 							)}
 							<div className="kb-aktionen kb-aktionen-ende">
 								<button type="button" className="kb-knopf" onClick={zurListe}>
-									Zur Liste
+									{t('Back to the list', 'Zur Liste')}
 								</button>
 								<a
 									className="kb-knopf kb-haupt"
 									href={`/?board=${encodeURIComponent(angelegt.board.id)}`}
 									data-kb-board-oeffnen=""
 								>
-									Board öffnen
+									{t('Open board', 'Board öffnen')}
 								</a>
 							</div>
 						</div>
