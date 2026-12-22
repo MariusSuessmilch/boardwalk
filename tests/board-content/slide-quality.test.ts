@@ -71,6 +71,12 @@ describe('text that is hard to read', () => {
 			await hints('<p style="background: #1d56c9; color: #fff; padding: 9px">White on blue</p>'),
 		).toEqual([])
 	})
+	it('takes the middle of a gradient as the background', async () => {
+		const on = (gradient: string) =>
+			`<div style="background: linear-gradient(90deg, ${gradient}); padding: 40px; color: #a9a9c0">On a gradient</div>`
+		expect(await hints(on('#eef, #fde'))).toEqual(only(/"On a gradient"/))
+		expect(await hints(on('#112, #223'))).toEqual([])
+	})
 	it('reads the colour behind a label from the shape under it and leaves text on a photo alone', async () => {
 		const label = (fill: string) =>
 			`<svg width="300" height="90"><rect width="300" height="90" fill="${fill}"/><text x="60" y="55" fill="#fff">Label</text></svg>`
@@ -115,6 +121,7 @@ describe('wording', () => {
 			only(/an empty phrase: "Unlock the full potential"/),
 		)
 		expect(await hints('<p>Das hebt dein Brot auf das nächste Level.</p>')).toHaveLength(1)
+		expect(await hints('<p>In der heutigen schnelllebigen Arbeitswelt</p>')).toHaveLength(1)
 	})
 })
 

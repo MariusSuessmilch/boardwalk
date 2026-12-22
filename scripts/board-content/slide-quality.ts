@@ -14,7 +14,7 @@ export interface SlideText {
 	/** size as shown, in pixels of the slide */
 	size: number
 	bold: boolean
-	/** letters and what is behind them as `#rrggbb`; null when a picture or a gradient is behind them */
+	/** letters and what is behind them as `#rrggbb` (a gradient: its middle); null when a picture is behind them */
 	color: string | null
 	background: string | null
 	/** pixels to the nearest edge of the slide; negative beyond it (cut-text.ts names that) */
@@ -62,7 +62,7 @@ async function measure(): Promise<SlideMeasure> {
 			.slice(0, 3)
 			.map((v) => Math.round(v).toString(16).padStart(2, '0'))
 			.join('')
-	/** Colour behind a point, from the element `from` downwards; null for a picture or a gradient. */
+	/** Colour behind a point, from the element `from` downwards; null for a picture. */
 	const behind = (x: number, y: number, from: Element): number[] | null => {
 		const stack = document.elementsFromPoint(x, y)
 		const start = stack.indexOf(from)
@@ -71,7 +71,15 @@ async function measure(): Promise<SlideMeasure> {
 			const style = getComputedStyle(e)
 			const shape = e instanceof SVGGeometryElement
 			if (/^(img|image|video|canvas|iframe)$/.test(e.localName)) return null
-			if (style.backgroundImage !== 'none' || (shape && style.fill.startsWith('url'))) return null
+			if (shape && style.fill.startsWith('url')) return null
+			if (style.backgroundImage !== 'none') {
+				const stops = style.backgroundImage.match(/(?:rgba?|color|oklch|oklab)\([^()]*\)/g)
+				if (!stops || style.backgroundImage.includes('url(')) return null
+				const colors = stops.map(rgba)
+				const middle = (i: number) => colors.reduce((sum, c) => sum + c[i]!, 0) / colors.length
+				layers.push([middle(0), middle(1), middle(2), middle(3)])
+				if (middle(3) > 0.99) break
+			}
 			if (e instanceof SVGElement && !shape && e.localName !== 'svg') continue
 			if (shape && style.fill === 'none') continue
 			const c = rgba(shape ? style.fill : style.backgroundColor)
@@ -272,7 +280,9 @@ const EMPTY_PHRASE = new RegExp(
 		"let['’]s dive in(?:to)?",
 		'harness the power',
 		'embark on',
-		'in (?:der|einer) heutigen [\\wäöüß]+(?: [\\wäöüß]+)? Welt',
+		'in (?:der|einer) heutigen (?:[\\wäöüß]+ ){0,2}[\\wäöüß]*welt',
+		'schlüssel zum erfolg',
+		'key to success',
 		'auf (?:das|ein) (?:nächste|neue)s? (?:Level|Niveau)',
 		'(?:volle[sn]?|ganze[sn]?) Potenzial',
 		'nahtlos',
