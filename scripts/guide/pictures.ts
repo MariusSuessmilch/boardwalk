@@ -30,7 +30,6 @@ import {
 } from '../board-e2e/lib/board'
 import {
 	buildCourse,
-	colorNote,
 	COURSE,
 	EXAMPLE,
 	note,
@@ -98,7 +97,10 @@ async function open(account: Account, board?: string, touch = false): Promise<Pa
 async function compose(name: string, height: number, css: string, html: string) {
 	const font = (weight: number) =>
 		`@font-face { font-family: Guide; font-weight: ${weight}; src: url(${pathToFileURL(
-			join(ROOT, `public/fonts-ofl/atkinson-hyperlegible-next-latin-${weight}-normal.woff2`),
+			join(
+				ROOT,
+				`public/fonts-ofl/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-${weight}-normal.woff2`,
+			),
 		)}) }`
 	const file = join(stage.temp, `${name}.html`)
 	const base = `* { box-sizing: border-box; margin: 0 } body { width: 1600px; height: ${height}px; font: 400 30px/1.35 Guide; color: #1d1c1a; background: #efedea }`
@@ -117,6 +119,14 @@ const slidePicture = (folder: string, slug: string) =>
 
 const click = async (page: Page, find: string | Locator) =>
 	(typeof find === 'string' ? page.locator(find).first() : find).click()
+
+/** Changes the look of what this person put on the board last. */
+const style = (page: Page, props: Record<string, string>) =>
+	page.evaluate((props) => {
+		const { editor } = (window as unknown as DevWindow).__board
+		const id = editor.state.editingId ?? editor.getSelectedShapes()[0]?.id
+		if (id) editor.updateShape(id, { props })
+	}, props)
 
 /** Takes the focus from a button, so that no picture shows its ring. */
 const unfocus = (page: Page) =>
@@ -165,7 +175,7 @@ const WAYS = [
 			put(330, 142, PERSON, 1.2),
 	},
 	{
-		title: 'Through a temporary link',
+		title: 'With a temporary link',
 		text: 'For one online workshop. Your computer stays on.',
 		drawing:
 			`<path d="M128 206c50 0 46-84 92-96M250 110c50 12 40 96 92 96" ${LINE}/>` +
@@ -215,7 +225,7 @@ try {
 			790,
 			'body { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; padding: 40px; align-content: center } img { width: 100%; display: block; border-radius: 8px; box-shadow: 0 2px 10px #0002 }',
 			stage.frames
-				.map((frame) => slidePicture(join(stage.temp, 'course'), frame.id.replace('frame:', '')))
+				.map((frame) => slidePicture(join(stage.temp, 'course'), frame.folie!.replace('/', '-')))
 				.join(''),
 		)
 	if (wanted('your-look')) {
@@ -308,10 +318,10 @@ try {
 		const slide = frameOf('10-plan')
 		await ben.mouse.move(5, 5)
 		await ben.evaluate((box) => (window as unknown as DevWindow).__board.fitBox(box, false), {
-			x: slide.x + slide.w * 0.1,
-			y: slide.y + slide.h * 0.55,
-			w: slide.w * 0.8,
-			h: slide.h * 0.75,
+			x: slide.x - slide.w * 0.08,
+			y: slide.y + slide.h * 0.42,
+			w: slide.w * 0.86,
+			h: slide.h * 0.94,
 		})
 		await shot('download', ben)
 	}
@@ -342,8 +352,13 @@ try {
 		}
 		await phone.locator('button[data-quiz-antwort="1"]').first().waitFor()
 		await Promise.all([answer(ben, 1), answer(chloe, 1), answer(david, 0), answer(emma, 1)])
-		// Their pointers would cover the answers
-		await Promise.all(group.map((page) => page.mouse.move(5, 5)))
+		// Their pointers would cover the answers: they look at another slide
+		await Promise.all(
+			group.map(async (page) => {
+				await go(page, '09-timeline')
+				await page.mouse.move(VIEW.width / 2, VIEW.height / 2)
+			}),
+		)
 		await phone.locator('button[data-quiz-antwort="1"]').first().tap()
 		await shot('quiz-phone', phone, 780)
 		await click(trainer, trainer.getByRole('button', { name: 'Show answer' }))
@@ -394,7 +409,7 @@ try {
 				[x, 0.36],
 				[x + 0.22, 0.58],
 			])
-			await colorNote(ben, color)
+			await style(ben, { color, fill: 'semi', size: 'l' })
 			const middle = await at(ben, x + 0.11, 0.47)
 			await ben.mouse.dblclick(middle.x, middle.y)
 			await ben.keyboard.type(text)
@@ -405,6 +420,7 @@ try {
 		const title = await at(chloe, 0.05, 0.12)
 		await chloe.mouse.click(title.x, title.y)
 		await chloe.keyboard.type('Our plan for Saturday')
+		await style(chloe, { size: 'xl' })
 		await chloe.keyboard.press('Escape')
 		await chloe.keyboard.press('Escape')
 		await box('r', 0.05, 'Mix the dough', 'blue')
@@ -450,14 +466,25 @@ try {
 	}
 	if (wanted('files')) {
 		const last = frameOf('12-next')
-		const area = { x: last.x, y: last.y + last.h + 400, w: last.w, h: last.h }
+		const area = { x: last.x, y: last.y + last.h + 700, w: last.w * 1.4, h: last.h * 1.2 }
 		await david.evaluate((box) => (window as unknown as DevWindow).__board.fitBox(box, false), area)
 		const at = (x: number, y: number) => onScreen(david, area.x + area.w * x, area.y + area.h * y)
-		await drop(david, ['loaf.jpg'], await at(0.2, 0.5))
+		await drop(david, ['loaf.jpg'], await at(0.18, 0.5))
 		await pause(1200)
-		await drop(david, ['recipe.pdf'], await at(0.62, 0.5))
+		await david.evaluate(() => {
+			const { editor } = (window as unknown as DevWindow).__board
+			const [photo] = editor.getSelectedShapes()
+			const { w, h } = photo.props as { w: number; h: number }
+			const smaller = {
+				props: { w: w * 0.66, h: h * 0.66 },
+				x: photo.x + w * 0.17,
+				y: photo.y + h * 0.17,
+			}
+			editor.updateShape(photo.id, smaller)
+		})
+		await drop(david, ['recipe.pdf'], await at(0.55, 0.5))
 		await pause(1500)
-		await drop(david, ['baking-log.csv'], await at(0.95, 0.5))
+		await drop(david, ['baking-log.csv'], await at(0.88, 0.5))
 		await pause(1500)
 		await david.keyboard.press('Escape')
 		await shot('files', david)
@@ -478,7 +505,19 @@ try {
 			timeout: 20_000,
 		})
 		await pause(1500)
-		await shot('pdf', page)
+		// Three pages of the PDF, laid out next to each other
+		const pages = await Promise.all(
+			[1, 0, 8].map(async (n) => {
+				const png = await page.locator('.druck-seite').nth(n).screenshot()
+				return `<img src="data:image/png;base64,${png.toString('base64')}" alt="">`
+			}),
+		)
+		await compose(
+			'pdf',
+			760,
+			'body { position: relative } img { position: absolute; width: 900px; border: 1px solid #cfcac4; background: #fff; box-shadow: 0 4px 24px #0003 } img:nth-of-type(1) { right: 48px; top: 48px } img:nth-of-type(2) { left: 350px; top: 120px } img:nth-of-type(3) { left: 48px; bottom: 48px }',
+			pages.reverse().join(''),
+		)
 		await page.close()
 	}
 	if (wanted('change-slides')) {
@@ -500,6 +539,8 @@ try {
 		await shot('change-slides', ben)
 	}
 	if (wanted('help')) {
+		// The page loads the new slides of the step before by itself
+		await emma.getByText('The slides were updated.').waitFor({ state: 'hidden', timeout: 30_000 })
 		stack.processes[0].kill('SIGTERM')
 		await emma.locator('[data-notice="offline"]').first().waitFor({ timeout: 30_000 })
 		await shot('help', emma)
