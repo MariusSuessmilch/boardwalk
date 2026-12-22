@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import {
 	artFuerEndung,
 	endungFuerDatei,
@@ -53,42 +54,76 @@ export function meldungFuerFehler(
 	name: string,
 	extra: FehlerZusatz = {},
 ): string {
-	const n = `„${name}“`
+	const n = t(`“${name}”`, `„${name}“`)
 	const art = extra.endung ? artFuerEndung(extra.endung) : undefined
 	const g = grund ?? (extra.status === 413 ? 'zu-gross' : extra.status === 429 ? 'zu-viele' : '')
 	switch (g) {
 		case 'art-nicht-erlaubt':
 		case 'typ-ungueltig':
 		case 'endung-ungueltig':
-			return `${n} lässt sich nicht hochladen. Erlaubt sind ${erlaubteArtenText()}.`
+			return t(
+				`You cannot upload ${n}. You can use ${erlaubteArtenText('en')}.`,
+				`${n} lässt sich nicht hochladen. Erlaubt sind ${erlaubteArtenText('de')}.`,
+			)
 		case 'zu-gross': {
 			const gruppe = art ? GRUPPEN[art.gruppe] : undefined
 			const grenze = extra.grenzeBytes ?? gruppe?.grenzeBytes
 			const groesse = extra.groesse === undefined ? '' : ` (${groesseText(extra.groesse)})`
-			if (!gruppe || grenze === undefined) return `${n} ist zu groß${groesse}.`
-			return `${n} ist zu groß${groesse}. Erlaubt sind bei ${gruppe.inMeldung} höchstens ${grenzeText(grenze)}.`
+			if (!gruppe || grenze === undefined)
+				return t(`${n} is too big${groesse}.`, `${n} ist zu groß${groesse}.`)
+			return t(
+				`${n} is too big${groesse}. The limit for ${gruppe.inMeldungEn} is ${grenzeText(grenze)}.`,
+				`${n} ist zu groß${groesse}. Erlaubt sind bei ${gruppe.inMeldung} höchstens ${grenzeText(grenze)}.`,
+			)
 		}
 		case 'leer':
-			return `${n} ist leer.`
+			return t(`${n} is empty.`, `${n} ist leer.`)
 		case 'inhalt-passt-nicht':
 			if (art?.gruppe === 'text') {
-				const tipp = art.endung === 'csv' ? ' In Excel beim Speichern „CSV UTF-8“ wählen.' : ''
-				return `${n} ist keine gültige Textdatei (UTF-8).${tipp}`
+				const tipp =
+					art.endung === 'csv'
+						? t(
+								' In Excel, choose “CSV UTF-8” when you save.',
+								' In Excel beim Speichern „CSV UTF-8“ wählen.',
+							)
+						: ''
+				return t(
+					`${n} is not a valid text file (UTF-8).${tipp}`,
+					`${n} ist keine gültige Textdatei (UTF-8).${tipp}`,
+				)
 			}
-			return `Der Inhalt von ${n} passt nicht zur Endung .${extra.endung ?? ''}.`
+			return t(
+				`The content of ${n} does not match the ending .${extra.endung ?? ''}.`,
+				`Der Inhalt von ${n} passt nicht zur Endung .${extra.endung ?? ''}.`,
+			)
 		case 'raum-voll':
-			return 'Der Speicherplatz dieses Boards ist voll. Bitte die Trainerin oder den Trainer ansprechen.'
+			return t(
+				'This board has no storage space left. Please tell your trainer.',
+				'Der Speicherplatz dieses Boards ist voll. Bitte die Trainerin oder den Trainer ansprechen.',
+			)
 		case 'zu-viele': {
 			const min = Math.max(1, Math.ceil((extra.retryAfter ?? 0) / 60))
-			return `Zu viele Uploads in kurzer Zeit. Bitte in ${min === 1 ? '1 Minute' : `${min} Minuten`} erneut versuchen.`
+			return t(
+				`Too many uploads in a short time. Please try again in ${min === 1 ? '1 minute' : `${min} minutes`}.`,
+				`Zu viele Uploads in kurzer Zeit. Bitte in ${min === 1 ? '1 Minute' : `${min} Minuten`} erneut versuchen.`,
+			)
 		}
 		case 'nicht-angemeldet':
 		case 'keine-berechtigung':
-			return 'Hochladen nicht erlaubt (Anmeldung prüfen).'
+			return t(
+				'Upload not allowed (check that you are signed in).',
+				'Hochladen nicht erlaubt (Anmeldung prüfen).',
+			)
 		default:
 			if (extra.status === 401 || extra.status === 403) {
-				return 'Hochladen nicht erlaubt (Anmeldung prüfen).'
+				return t(
+					'Upload not allowed (check that you are signed in).',
+					'Hochladen nicht erlaubt (Anmeldung prüfen).',
+				)
 			}
-			return `${n} konnte nicht hochgeladen werden. Bitte erneut versuchen.`
+			return t(
+				`Could not upload ${n}. Please try again.`,
+				`${n} konnte nicht hochgeladen werden. Bitte erneut versuchen.`,
+			)
 	}
 }

@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 /**
  * Fertig-Signal der Druckansicht: Alles, was ins PDF soll, ist geladen. Bilder werden auf „eager“ umgestellt, weil
  * Seiten außerhalb des Bildschirms sonst nie laden; Vorschaubilder (`.board-thumb`) zählen nicht, sie sind unter dem
@@ -8,7 +9,8 @@
 export function pendingPrintAssets(root: ParentNode, expectedFrames: number): string[] {
 	const pending: string[] = []
 	const ready = root.querySelectorAll('.board-frame[data-ready="1"]').length
-	if (ready < expectedFrames) pending.push(`Folien ${ready}/${expectedFrames}`)
+	if (ready < expectedFrames)
+		pending.push(t(`slides ${ready}/${expectedFrames}`, `Folien ${ready}/${expectedFrames}`))
 
 	const images: HTMLImageElement[] = [
 		...root.querySelectorAll<HTMLImageElement>('img:not(.board-thumb)'),
@@ -23,8 +25,11 @@ export function pendingPrintAssets(root: ParentNode, expectedFrames: number): st
 
 	for (const page of root.querySelectorAll('.board-pdf-page')) {
 		// Bild der Seite (oben mitgeprüft) oder Fehlermeldung; sonst lädt pdf.js noch.
-		if (!page.querySelector('img') && !/nicht ladbar/.test(page.textContent ?? '')) {
-			pending.push('PDF-Seite')
+		if (
+			!page.querySelector('img') &&
+			!new RegExp(t('Could not load', 'nicht ladbar')).test(page.textContent ?? '')
+		) {
+			pending.push(t('PDF page', 'PDF-Seite'))
 		}
 	}
 	return pending
@@ -50,10 +55,16 @@ export async function waitForPrintAssets(
 			// Schriften können erst durch eben eingefügte Inhalte angestoßen worden sein: noch einmal prüfen.
 			await nextFrame()
 			pending = pendingPrintAssets(root, expectedFrames)
-			if (document.fonts.status !== 'loaded') pending.push('Schriften')
+			if (document.fonts.status !== 'loaded') pending.push(t('fonts', 'Schriften'))
 			if (pending.length === 0) return
 		}
-		if (Date.now() > deadline) throw new Error(`Nicht geladen: ${pending.slice(0, 5).join(', ')}`)
+		if (Date.now() > deadline)
+			throw new Error(
+				t(
+					`Not loaded: ${pending.slice(0, 5).join(', ')}`,
+					`Nicht geladen: ${pending.slice(0, 5).join(', ')}`,
+				),
+			)
 		await new Promise((resolve) => setTimeout(resolve, 100))
 	}
 }

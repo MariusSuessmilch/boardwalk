@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import type { ContentDoc } from '../content/types'
 import './content.css'
@@ -52,7 +53,7 @@ export function DocPanel({ doc, onClose }: { doc: ContentDoc; onClose: () => voi
 					type="button"
 					className="board-panel-close"
 					onClick={onClose}
-					aria-label="Schließen"
+					aria-label={t('Close', 'Schließen')}
 				>
 					×
 				</button>
@@ -60,7 +61,12 @@ export function DocPanel({ doc, onClose }: { doc: ContentDoc; onClose: () => voi
 			{html !== null ? (
 				<div className="board-panel-md" dangerouslySetInnerHTML={{ __html: html }} />
 			) : (
-				<pre>{text ?? (load.state === 'laden' ? 'Lade …' : 'Text nicht ladbar.')}</pre>
+				<pre>
+					{text ??
+						(load.state === 'laden'
+							? t('Loading …', 'Lade …')
+							: t('Could not load the text.', 'Text nicht ladbar.'))}
+				</pre>
 			)}
 			<footer>
 				<button
@@ -71,7 +77,11 @@ export function DocPanel({ doc, onClose }: { doc: ContentDoc; onClose: () => voi
 					disabled={text === null}
 				>
 					<CopyGlyph done={status === 'ok'} />
-					{status === 'ok' ? 'Kopiert' : status === 'fehler' ? 'Nicht kopiert' : 'Kopieren'}
+					{status === 'ok'
+						? t('Copied', 'Kopiert')
+						: status === 'fehler'
+							? t('Not copied', 'Nicht kopiert')
+							: t('Copy', 'Kopieren')}
 				</button>
 			</footer>
 		</aside>

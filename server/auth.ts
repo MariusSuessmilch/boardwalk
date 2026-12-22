@@ -5,6 +5,7 @@
  * Keine externen Abhängigkeiten — nur Node.js built-ins (crypto, fs, path).
  */
 
+import { t } from './language.js'
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'fs'
 import { fileURLToPath } from 'url'
@@ -256,10 +257,16 @@ export function nutzerFehler(
 	courseId: string | undefined,
 ): string | null {
 	if (email !== undefined && istGastEmail(email)) {
-		return 'E-Mail-Adressen der Form gast/… sind für Gäste der Kurs-Boards reserviert'
+		return t(
+			'Email addresses like gast/… are reserved for course board guests',
+			'E-Mail-Adressen der Form gast/… sind für Gäste der Kurs-Boards reserviert',
+		)
 	}
 	if (courseId !== undefined && istReservierterRaum(courseId)) {
-		return `Raum "${courseId}" ist reserviert (Vorlage und Kurs-Boards)`
+		return t(
+			`Room "${courseId}" is reserved (template and course boards)`,
+			`Raum "${courseId}" ist reserviert (Vorlage und Kurs-Boards)`,
+		)
 	}
 	return null
 }
@@ -286,7 +293,9 @@ export function createUser(
 	const store = loadUsers()
 
 	if (store.users[email]) {
-		throw new Error(`Nutzer "${email}" existiert bereits`)
+		throw new Error(
+			t(`An account for "${email}" already exists`, `Nutzer "${email}" existiert bereits`),
+		)
 	}
 
 	const inviteToken = newInviteToken()

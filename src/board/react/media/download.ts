@@ -1,3 +1,4 @@
+import { language, t } from '../../../i18n'
 import {
 	artFuerSpeicherEndung,
 	bereinigeDateiname,
@@ -17,9 +18,9 @@ function speicherEndung(pfad: string): string {
 export function downloadDateiname(src: unknown, name: string | undefined): string | null {
 	const sicher = safeAssetSrc(src, { gruppen: ALLE_GRUPPEN })
 	if (!sicher) return null
-	if (sicher.startsWith('blob:')) return bereinigeDateiname(name ?? '') || 'Datei'
+	if (sicher.startsWith('blob:')) return bereinigeDateiname(name ?? '') || t('File', 'Datei')
 	const ende = speicherEndung(sicher)
-	return artFuerSpeicherEndung(ende) ? downloadName(name, ende) : null
+	return artFuerSpeicherEndung(ende) ? downloadName(name, ende, language) : null
 }
 
 /**

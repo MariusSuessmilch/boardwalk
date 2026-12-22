@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { memo, useEffect, useRef, useState } from 'react'
 import { VIDEO_PLAYER_WIDTH } from './constants'
 import type { PlacedVideo } from './layout'
@@ -45,7 +46,7 @@ export const VideoCard = memo(function VideoCard({ card, active }: Props) {
 					<button
 						type="button"
 						className="board-video-start"
-						aria-label={`Video abspielen: ${video.titel}`}
+						aria-label={t(`Play video: ${video.titel}`, `Video abspielen: ${video.titel}`)}
 						onClick={() => {
 							setFehler(false)
 							setLaeuft(true)
@@ -59,7 +60,11 @@ export const VideoCard = memo(function VideoCard({ card, active }: Props) {
 						</span>
 					</button>
 				) : null}
-				{fehler && <span className="board-video-fehler">Das Video ist hier nicht verfügbar.</span>}
+				{fehler && (
+					<span className="board-video-fehler">
+						{t('This video is not available here.', 'Das Video ist hier nicht verfügbar.')}
+					</span>
+				)}
 			</div>
 		</div>
 	)

@@ -12,6 +12,7 @@
  * never overwritten: reading throws until somebody repairs it. A leftover temporary file is ignored.
  */
 
+import { t } from './language.js'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -184,18 +185,39 @@ export function createApiKey(
 	now = Date.now(),
 ): { key: string; record: ApiKeyRecord } {
 	const name = textFeld(input.name)
-	if (name === null) throw new ApiKeyInputError('Name: 1 bis 40 Zeichen, ohne Steuerzeichen')
+	if (name === null)
+		throw new ApiKeyInputError(
+			t(
+				'Name: 1 to 40 characters, no control characters',
+				'Name: 1 bis 40 Zeichen, ohne Steuerzeichen',
+			),
+		)
 	const raw = input.scopes
 	if (!Array.isArray(raw) || raw.length === 0 || !raw.every(isApiScope)) {
-		throw new ApiKeyInputError(`Rechte: mindestens eines von ${API_SCOPES.join(', ')}`)
+		throw new ApiKeyInputError(
+			t(
+				`Permissions: at least one of ${API_SCOPES.join(', ')}`,
+				`Rechte: mindestens eines von ${API_SCOPES.join(', ')}`,
+			),
+		)
 	}
 	const scopes = [...new Set(raw as ApiScope[])]
 	const days = input.days === undefined ? DEFAULT_DAYS : input.days
 	if (typeof days !== 'number' || !Number.isInteger(days) || days < 1 || days > MAX_DAYS) {
-		throw new ApiKeyInputError(`Laufzeit: ganze Tage von 1 bis ${MAX_DAYS}, nie unbegrenzt`)
+		throw new ApiKeyInputError(
+			t(
+				`Lifetime: whole days from 1 to ${MAX_DAYS}, never unlimited`,
+				`Laufzeit: ganze Tage von 1 bis ${MAX_DAYS}, nie unbegrenzt`,
+			),
+		)
 	}
 	if (store.countLive(input.user, now) >= MAX_LIVE_KEYS_PER_USER) {
-		throw new ApiKeyLimitError(`Höchstens ${MAX_LIVE_KEYS_PER_USER} gültige Schlüssel je Konto`)
+		throw new ApiKeyLimitError(
+			t(
+				`At most ${MAX_LIVE_KEYS_PER_USER} active keys per account`,
+				`Höchstens ${MAX_LIVE_KEYS_PER_USER} gültige Schlüssel je Konto`,
+			),
+		)
 	}
 	let id = randomBytes(4).toString('hex')
 	while (store.idTaken(id)) id = randomBytes(4).toString('hex')

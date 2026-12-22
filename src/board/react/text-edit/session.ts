@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { SLIDE_TEXT_MAX_CHARS } from '../../../../server/board/slide-text'
 import { allTextNodes, sameVisibleText, type BlockModel, type TextBlock } from './blocks'
 import {
@@ -25,10 +26,10 @@ import {
  * no tool, selection or pan from them. `dispose` restores everything: attributes, listeners, `contenteditable`.
  */
 
-export const MSG_OVERFLOW = 'Der Text läuft über den Rand.'
-export const MSG_TOO_LONG = 'Der Text ist zu lang.'
-export const MSG_NOT_SAVED = 'Nicht gespeichert.'
-export const RESTORE_LABEL = 'Original wiederherstellen'
+export const MSG_OVERFLOW = t('The text runs over the edge.', 'Der Text läuft über den Rand.')
+export const MSG_TOO_LONG = t('The text is too long.', 'Der Text ist zu lang.')
+export const MSG_NOT_SAVED = t('Not saved.', 'Nicht gespeichert.')
+export const RESTORE_LABEL = t('Restore original', 'Original wiederherstellen')
 
 export interface SessionHost {
 	/** Saves the new texts of a block (removes the override if they equal the original). May throw. */

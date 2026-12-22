@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import type { ChangedText, FrameTextList, TextEditController } from './controller'
 
 /**
@@ -23,27 +24,36 @@ export function ChangedTexts({
 		<div
 			className={inline ? 'te-pop te-inline' : 'te-pop'}
 			role="region"
-			aria-label="Folientext bearbeiten"
+			aria-label={t('Edit slide text', 'Folientext bearbeiten')}
 			data-text-edit-list=""
 		>
 			{!inline &&
 				(frameId === null ? (
-					<p className="te-hint">Öffne eine Folie, um ihren Text zu bearbeiten.</p>
+					<p className="te-hint">
+						{t('Open a slide to edit its text.', 'Öffne eine Folie, um ihren Text zu bearbeiten.')}
+					</p>
 				) : (
 					<p className="te-hint">
-						Klicke auf einen Text der Folie. Enter speichert, Esc verwirft. Alle sehen die Änderung.
+						{t(
+							'Click a text on the slide. Enter saves, Esc discards. Everyone sees the change.',
+							'Klicke auf einen Text der Folie. Enter speichert, Esc verwirft. Alle sehen die Änderung.',
+						)}
 					</p>
 				))}
-			<h3 className="te-head">Geänderte Texte auf dieser Folie</h3>
+			<h3 className="te-head">
+				{t('Changed texts on this slide', 'Geänderte Texte auf dieser Folie')}
+			</h3>
 			{changed.length === 0 ? (
-				<p className="te-none">Auf dieser Folie ist nichts geändert.</p>
+				<p className="te-none">
+					{t('Nothing has changed on this slide.', 'Auf dieser Folie ist nichts geändert.')}
+				</p>
 			) : (
 				<ul className="te-list">
 					{changed.map((item) => (
 						<Item
 							key={item.key}
 							item={item}
-							action="Original wiederherstellen"
+							action={t('Restore original', 'Original wiederherstellen')}
 							onAction={() => controller.removeKey(item.key)}
 						/>
 					))}
@@ -51,17 +61,19 @@ export function ChangedTexts({
 			)}
 			{outdated.length > 0 && (
 				<>
-					<h3 className="te-head">Veraltet</h3>
+					<h3 className="te-head">{t('Out of date', 'Veraltet')}</h3>
 					<p className="te-none">
-						Der Originaltext dieser Stellen hat sich geändert (neuer Import). Die Änderungen werden
-						nicht angezeigt.
+						{t(
+							'The original text in these places has changed (new import). Your changes are not shown.',
+							'Der Originaltext dieser Stellen hat sich geändert (neuer Import). Die Änderungen werden nicht angezeigt.',
+						)}
 					</p>
 					<ul className="te-list">
 						{outdated.map((item) => (
 							<Item
 								key={item.key}
 								item={item}
-								action="Entfernen"
+								action={t('Remove', 'Entfernen')}
 								onAction={() => controller.removeKey(item.key)}
 							/>
 						))}
@@ -85,12 +97,12 @@ function Item({
 		<li className="te-item" data-text-edit-item={item.index}>
 			{item.original !== null && (
 				<p className="te-orig">
-					<span className="te-tag">Original</span>
+					<span className="te-tag">{t('Original', 'Original')}</span>
 					{item.original}
 				</p>
 			)}
 			<p className="te-new">
-				<span className="te-tag">{item.original !== null ? 'Neu' : 'Text'}</span>
+				<span className="te-tag">{item.original !== null ? t('New', 'Neu') : 'Text'}</span>
 				{item.current}
 			</p>
 			<button type="button" className="te-action" onClick={onAction}>

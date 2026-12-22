@@ -13,6 +13,7 @@
  * Vite-Proxy) ist die eigene Herkunft die Vite-Adresse, weil der Proxy den Host nicht umschreibt (vite.config.ts).
  */
 
+import { t } from './language.js'
 import type { IncomingMessage } from 'node:http'
 import type { TLSSocket } from 'node:tls'
 import type { NextFunction, Request, Response } from 'express'
@@ -59,7 +60,9 @@ function reject(req: Request, res: Response): void {
 		},
 		'Anfrage von fremder Herkunft abgelehnt',
 	)
-	res.status(403).json({ error: 'Anfrage von fremder Herkunft abgelehnt' })
+	res.status(403).json({
+		error: t('Request from a foreign origin refused', 'Anfrage von fremder Herkunft abgelehnt'),
+	})
 }
 
 /** Zustandsändernde Anfragen (alles außer GET, HEAD, OPTIONS) von fremder Herkunft: 403. Gilt für alle Routen. */

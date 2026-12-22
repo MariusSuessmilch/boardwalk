@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n'
 import type { Vec } from '../../../core'
 import type { BoardEditor } from '../BoardEditor'
 import { DRAW_MIN_STEP_PX, DRAW_SYNC_MS } from '../constants'
@@ -21,7 +22,7 @@ interface Stroke {
  */
 class DrawTool implements Tool {
 	readonly id = 'draw'
-	readonly label = 'Stift'
+	readonly label = t('Pen', 'Stift')
 	readonly shortcut = 'd'
 	readonly edits = true
 	readonly cursor = 'crosshair'

@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import {
 	Fragment,
 	Suspense,
@@ -231,7 +232,7 @@ function DocCardView({
 				</span>
 				<span className="board-doc-text">
 					<span className="board-doc-title">{doc.titel}</span>
-					<span className="board-doc-kind">Kopiertext</span>
+					<span className="board-doc-kind">{t('Text to copy', 'Kopiertext')}</span>
 				</span>
 			</button>
 			<button
@@ -244,7 +245,13 @@ function DocCardView({
 				aria-label={`${doc.titel} kopieren`}
 			>
 				<CopyGlyph done={done === 'ok'} />
-				<span>{done === 'ok' ? 'Kopiert' : done === 'fehler' ? 'Nicht kopiert' : 'Kopieren'}</span>
+				<span>
+					{done === 'ok'
+						? t('Copied', 'Kopiert')
+						: done === 'fehler'
+							? t('Not copied', 'Nicht kopiert')
+							: t('Copy', 'Kopieren')}
+				</span>
 			</button>
 		</div>
 	)
@@ -290,7 +297,7 @@ function DateiCardView({
 			draggable={false}
 			style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
 			title={name}
-			aria-label={`${doc.titel} herunterladen (${zeile})`}
+			aria-label={t(`Download ${doc.titel} (${zeile})`, `${doc.titel} herunterladen (${zeile})`)}
 		>
 			<span className="board-doc-open">
 				<span className="board-doc-icon" aria-hidden="true">
@@ -309,7 +316,7 @@ function DateiCardView({
 			</span>
 			<span className="board-doc-copy board-doc-download" aria-hidden="true">
 				<DownloadGlyph />
-				<span>Herunterladen</span>
+				<span>{t('Download', 'Herunterladen')}</span>
 			</span>
 		</a>
 	)

@@ -13,6 +13,7 @@
  * oder gelöschter Nutzer verliert die Rechte sofort, nicht erst nach Ablauf des Tokens (30 Tage).
  */
 
+import { t } from '../language.js'
 import { Router, type NextFunction, type Request, type Response } from 'express'
 import type { Logger } from 'pino'
 import type { UserRole } from '../auth.js'
@@ -39,11 +40,11 @@ function requireStoredRole(...roles: UserRole[]) {
 	return (req: Request, res: Response, next: NextFunction): void => {
 		const user = req.user
 		if (!user) {
-			res.status(401).json({ error: 'Nicht authentifiziert' })
+			res.status(401).json({ error: t('Not signed in', 'Nicht authentifiziert') })
 			return
 		}
 		if (!roles.includes(user.role)) {
-			res.status(403).json({ error: 'Keine Berechtigung' })
+			res.status(403).json({ error: t('You do not have permission', 'Keine Berechtigung') })
 			return
 		}
 		next()
@@ -67,7 +68,9 @@ export function createBoardRoutes({
 		(req: Request, res: Response) => {
 			const inhalt = leitfaden.get(String(req.params.modul))
 			if (!inhalt) {
-				res.status(404).json({ error: 'Kein Leitfaden für dieses Modul' })
+				res.status(404).json({
+					error: t('There is no trainer guide for this course', 'Kein Leitfaden für dieses Modul'),
+				})
 				return
 			}
 			res.set('Cache-Control', 'private, no-cache').type('application/json').send(inhalt)
@@ -89,7 +92,7 @@ export function createBoardRoutes({
 				res.json({ success: errors.length === 0, results, errors })
 			} catch (err) {
 				log(req).error({ err }, 'Board-Reset aller Räume fehlgeschlagen')
-				res.status(500).json({ error: 'Reset fehlgeschlagen' })
+				res.status(500).json({ error: t('Reset failed', 'Reset fehlgeschlagen') })
 			}
 		},
 	)
@@ -101,19 +104,27 @@ export function createBoardRoutes({
 		async (req: Request, res: Response) => {
 			const courseId = String(req.params.courseId)
 			if (!isValidCourseId(courseId)) {
-				res.status(400).json({ error: 'Ungültige courseId' })
+				res.status(400).json({ error: t('Invalid courseId', 'Ungültige courseId') })
 				return
 			}
 			const registry = courses()
 			const modul = req.query.modul ?? registry.defaultCourse()
 			if (!registry.has(modul)) {
 				res.status(400).json({
-					error: `Ungültiges Modul (erlaubt: ${registry.courses.map((c) => c.id).join(', ')})`,
+					error: t(
+						`Unknown course (allowed: ${registry.courses.map((c) => c.id).join(', ')})`,
+						`Ungültiges Modul (erlaubt: ${registry.courses.map((c) => c.id).join(', ')})`,
+					),
 				})
 				return
 			}
 			if (istReservierterRaum(courseId)) {
-				res.status(409).json({ error: 'Vorlage und Kurs-Boards werden nicht zurückgesetzt' })
+				res.status(409).json({
+					error: t(
+						'The template and course boards cannot be reset',
+						'Vorlage und Kurs-Boards werden nicht zurückgesetzt',
+					),
+				})
 				return
 			}
 			try {
@@ -122,15 +133,21 @@ export function createBoardRoutes({
 					res.status(404).json({
 						error:
 							modul === registry.defaultCourse()
-								? `Raum "${courseId}" hat keine Board-Daten`
-								: `Raum "${courseId}" hat keine Board-Daten für ${modul}`,
+								? t(
+										`Room "${courseId}" has no board data`,
+										`Raum "${courseId}" hat keine Board-Daten`,
+									)
+								: t(
+										`Room "${courseId}" has no board data for ${modul}`,
+										`Raum "${courseId}" hat keine Board-Daten für ${modul}`,
+									),
 					})
 					return
 				}
 				res.json({ success: true, ...result })
 			} catch (err) {
 				log(req).error({ err, courseId, modul }, 'Board-Reset fehlgeschlagen')
-				res.status(500).json({ error: 'Reset fehlgeschlagen' })
+				res.status(500).json({ error: t('Reset failed', 'Reset fehlgeschlagen') })
 			}
 		},
 	)

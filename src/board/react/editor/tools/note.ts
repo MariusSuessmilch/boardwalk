@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n'
 import type { BoardEditor } from '../BoardEditor'
 import { DRAG_DISTANCE_PX } from '../constants'
 import { Translation } from '../translate'
@@ -29,7 +30,7 @@ class NoteTool implements Tool {
 		this.editor = editor
 		this.pad = pad
 		this.id = pad ? 'note-pad' : 'note'
-		this.label = pad ? 'Notizblock' : 'Notiz'
+		this.label = pad ? t('Note pad', 'Notizblock') : t('Note', 'Notiz')
 		this.shortcut = pad ? undefined : 'n'
 	}
 

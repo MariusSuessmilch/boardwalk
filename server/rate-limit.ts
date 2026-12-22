@@ -3,6 +3,7 @@
  * failed attempts with an API key (server/api-key-auth.ts). Moved out of auth-routes.ts without a change of behaviour.
  */
 
+import { t } from './language.js'
 import type { Request, RequestHandler } from 'express'
 
 /** Rate limit per IP: fixed window in memory. */
@@ -91,7 +92,9 @@ export function gruppenLimiter(optionen: GruppenLimit = {}): RequestHandler {
 		const warten = zaehler.hit(clientIp(req))
 		if (warten !== null) {
 			res.setHeader('Retry-After', String(warten))
-			res.status(429).json({ error: 'Zu viele Anfragen, bitte kurz warten' })
+			res.status(429).json({
+				error: t('Too many requests, please wait a moment', 'Zu viele Anfragen, bitte kurz warten'),
+			})
 			return
 		}
 		next()

@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { PAGE_UNIT } from '../../core'
 import { downloadDateiname, downloadUrl } from '../media/download'
 import { useDruckModus } from './druck-modus'
@@ -46,8 +47,11 @@ export function DownloadKnopf({ src, name, w, h, imFrameY = null }: Props) {
 			href={href}
 			download={dateiname}
 			draggable={false}
-			title="Herunterladen"
-			aria-label={`${dateiname ? `„${dateiname}“` : 'Datei'} herunterladen`}
+			title={t('Download', 'Herunterladen')}
+			aria-label={t(
+				`Download ${dateiname ? `“${dateiname}”` : 'file'}`,
+				`${dateiname ? `„${dateiname}“` : 'Datei'} herunterladen`,
+			)}
 			style={{ width: size, height: size, borderRadius: size / 4 }}
 		>
 			<DownloadGlyph />

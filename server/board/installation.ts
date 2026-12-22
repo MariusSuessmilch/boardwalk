@@ -3,7 +3,8 @@
  *
  * | Variable             | Default                                  | Meaning                                              |
  * | -------------------- | ---------------------------------------- | ---------------------------------------------------- |
- * | `BOARD_NAME_PATTERN` | `{date} {course} {trainer} Gruppe {group}` | name of a new course board (board-name.ts)           |
+ * | `BOARD_NAME_PATTERN` | `{date} {course} {trainer} Group {group}`  | name of a new course board (board-name.ts); German: `Gruppe` |
+ * | `BOARD_LANGUAGE`     | `en`                                     | `en` or `de`, default language of the interface       |
  * | `BOARD_TIMEZONE`     | empty = the time zone of the browser     | IANA zone for „today“ in the form for a course board  |
  * | `BOARD_UPLOADS`      | `on`                                     | `off` refuses every writing route of the course upload API (403) |
  *
@@ -11,19 +12,29 @@
  * list of course boards (`GET /board/kurs-boards`), so the client has no copy of them. Docker Compose passes them
  * through (docker-compose.yml); an installation sets them in its own settings file (docs/board-deploy.md).
  */
+import { currentLanguage, type Language } from '../language.js'
 import { logger } from '../logger.js'
-import { boardNamePatternError, DEFAULT_BOARD_NAME_PATTERN } from './board-name.js'
+import { boardNamePatternError, defaultBoardNamePattern } from './board-name.js'
 
 type Env = Readonly<Record<string, string | undefined>>
 
 /** Pattern for new course board names. */
 export function boardNamePattern(env: Env = process.env): string {
 	const value = env.BOARD_NAME_PATTERN
-	if (value === undefined || value === '') return DEFAULT_BOARD_NAME_PATTERN
+	const fallback = defaultBoardNamePattern(currentLanguage())
+	if (value === undefined || value === '') return fallback
 	const error = boardNamePatternError(value)
 	if (error === null) return value
 	logger.error({ value }, `BOARD_NAME_PATTERN ignored, ${error}; using the default`)
-	return DEFAULT_BOARD_NAME_PATTERN
+	return fallback
+}
+
+/** Default language of the installation (`BOARD_LANGUAGE`; anything but `en` and `de` is logged and means `en`). */
+export function boardLanguage(env: Env = process.env): Language {
+	const value = env.BOARD_LANGUAGE
+	if (value === 'de' || value === 'en') return value
+	if (value) logger.error({ value }, 'BOARD_LANGUAGE ignored, use "en" or "de"; using "en"')
+	return 'en'
 }
 
 /** IANA time zone for the date preset of the form, or '' (the browser's own zone). */
@@ -55,5 +66,7 @@ export interface InstallationSettings {
 }
 
 export function installationSettings(env: Env = process.env): InstallationSettings {
+	// only to log an invalid value; server/language.ts reads the variable itself
+	boardLanguage(env)
 	return { namensmuster: boardNamePattern(env), zeitzone: boardTimezone(env) }
 }

@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useBoard } from './editor/context'
 import { contentDenied } from './fragments'
@@ -12,8 +13,10 @@ import './tools.css'
 const NOTICE_MS = 6000
 
 /** Bleibt stehen, sobald eine Folie mit 401 abgewiesen wurde (fragments.ts, ContentDenied). */
-const DENIED_TEXT =
-	'Deine Anmeldung gilt nicht mehr, deshalb laden keine Folien mehr. Bitte den Link vom Trainer erneut öffnen.'
+const DENIED_TEXT = t(
+	'You are no longer signed in, so slides no longer load. Please open the link from your trainer again.',
+	'Deine Anmeldung gilt nicht mehr, deshalb laden keine Folien mehr. Bitte den Link vom Trainer erneut öffnen.',
+)
 
 /**
  * Werkzeug-Oberfläche über dem Board: Kontext-Leiste an der Auswahl, Text-Toolbar an der Bearbeitung, Emoji-Vorschau
@@ -64,7 +67,7 @@ export function BoardTools({ raum }: { raum?: string }) {
 								strokeLinejoin="round"
 							/>
 						</svg>
-						Datei hier ablegen
+						{t('Drop file here', 'Datei hier ablegen')}
 					</span>
 				</div>
 			)}

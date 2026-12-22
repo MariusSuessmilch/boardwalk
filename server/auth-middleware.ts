@@ -2,6 +2,7 @@
  * server/auth-middleware.ts — Express Middleware für Authentifizierung und Rollen-Autorisierung
  */
 
+import { t } from './language.js'
 import type { Request, Response, NextFunction } from 'express'
 import { kontoAusToken, UserRole, type Konto } from './auth.js'
 
@@ -61,7 +62,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
 	}
 
 	if (!token) {
-		res.status(401).json({ error: 'Nicht authentifiziert' })
+		res.status(401).json({ error: t('Not signed in', 'Nicht authentifiziert') })
 		return
 	}
 
@@ -69,7 +70,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
 	const konto = kontoAusToken(token)
 
 	if (!konto) {
-		res.status(401).json({ error: 'Nicht authentifiziert' })
+		res.status(401).json({ error: t('Not signed in', 'Nicht authentifiziert') })
 		return
 	}
 
@@ -84,7 +85,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
 export function requireRole(...roles: UserRole[]) {
 	return (req: Request, res: Response, next: NextFunction): void => {
 		if (!req.user || !roles.includes(req.user.role)) {
-			res.status(403).json({ error: 'Keine Berechtigung' })
+			res.status(403).json({ error: t('You do not have permission', 'Keine Berechtigung') })
 			return
 		}
 		next()

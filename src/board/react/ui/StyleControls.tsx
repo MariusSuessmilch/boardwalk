@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AnyShape, FillStyle } from '../../core'
 import { useDismiss } from '../chrome/useDismiss'
@@ -71,10 +72,10 @@ export function StyleControls({ shapes, keys, notes, variant }: Props) {
 	}
 	const toggle = (key: StyleKey) => setMenu((m) => (m === key ? null : key))
 	const inline = variant === 'inline'
-	const colorTitle = `Farbe: ${color === 'gemischt' ? 'gemischt' : colorLabel(color, notes)}`
+	const colorTitle = `${t('Color', 'Farbe')}: ${color === 'gemischt' ? t('mixed', 'gemischt') : colorLabel(color, notes)}`
 
 	const colors = (
-		<div className="board-style-colors" role="group" aria-label="Farbe">
+		<div className="board-style-colors" role="group" aria-label={t('Color', 'Farbe')}>
 			{PANEL_COLORS.map((c) => (
 				<button
 					key={c}
@@ -91,14 +92,14 @@ export function StyleControls({ shapes, keys, notes, variant }: Props) {
 		</div>
 	)
 	const sizes = (
-		<div className="board-style-row" role="group" aria-label="Größe">
+		<div className="board-style-row" role="group" aria-label={t('Size', 'Größe')}>
 			{SIZES.map((s) => (
 				<button
 					key={s}
 					type="button"
 					data-size={s}
 					aria-pressed={size === s}
-					aria-label={`Größe ${SIZE_LABELS[s]}`}
+					aria-label={t(`Size ${SIZE_LABELS[s]}`, `Größe ${SIZE_LABELS[s]}`)}
 					onClick={() => set('size', s)}
 				>
 					{SIZE_LABELS[s]}
@@ -107,7 +108,7 @@ export function StyleControls({ shapes, keys, notes, variant }: Props) {
 		</div>
 	)
 	const fills = (
-		<div className="board-style-row" role="group" aria-label="Füllung">
+		<div className="board-style-row" role="group" aria-label={t('Fill', 'Füllung')}>
 			{FILLS.map((f) => (
 				<button
 					key={f}
@@ -126,7 +127,7 @@ export function StyleControls({ shapes, keys, notes, variant }: Props) {
 
 	if (inline) {
 		return (
-			<div className="board-style board-style-inline" role="group" aria-label="Stil">
+			<div className="board-style board-style-inline" role="group" aria-label={t('Style', 'Stil')}>
 				{keys.has('color') && colors}
 				{keys.has('size') && sizes}
 				{keys.has('fill') && fills}
@@ -146,7 +147,7 @@ export function StyleControls({ shapes, keys, notes, variant }: Props) {
 			ref={ref}
 			className="board-style board-style-compact"
 			role="group"
-			aria-label="Stil"
+			aria-label={t('Style', 'Stil')}
 			onPointerDown={keepFocus}
 			onMouseDown={keepFocus}
 		>
@@ -167,7 +168,7 @@ export function StyleControls({ shapes, keys, notes, variant }: Props) {
 							style={{ background: color === 'gemischt' ? MIXED : swatch(color, notes) }}
 						/>
 					</button>
-					{popover('color', 'Farbe wählen', colors)}
+					{popover('color', t('Choose color', 'Farbe wählen'), colors)}
 				</span>
 			)}
 			{keys.has('size') && (
@@ -176,15 +177,15 @@ export function StyleControls({ shapes, keys, notes, variant }: Props) {
 						type="button"
 						className="ui-btn board-style-chip board-style-size"
 						data-style="size"
-						aria-label="Größe"
+						aria-label={t('Size', 'Größe')}
 						aria-haspopup="dialog"
 						aria-expanded={menu === 'size'}
-						title="Größe"
+						title={t('Size', 'Größe')}
 						onClick={() => toggle('size')}
 					>
 						{size === 'gemischt' ? '–' : SIZE_LABELS[size]}
 					</button>
-					{popover('size', 'Größe wählen', sizes)}
+					{popover('size', t('Choose size', 'Größe wählen'), sizes)}
 				</span>
 			)}
 			{keys.has('fill') && (
@@ -193,15 +194,15 @@ export function StyleControls({ shapes, keys, notes, variant }: Props) {
 						type="button"
 						className="ui-btn board-style-chip"
 						data-style="fill"
-						aria-label="Füllung"
+						aria-label={t('Fill', 'Füllung')}
 						aria-haspopup="dialog"
 						aria-expanded={menu === 'fill'}
-						title="Füllung"
+						title={t('Fill', 'Füllung')}
 						onClick={() => toggle('fill')}
 					>
 						<FillIcon fill={fill === 'gemischt' ? 'none' : fill} />
 					</button>
-					{popover('fill', 'Füllung wählen', fills)}
+					{popover('fill', t('Choose fill', 'Füllung wählen'), fills)}
 				</span>
 			)}
 		</div>

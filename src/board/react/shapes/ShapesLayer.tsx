@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import {
 	Component,
 	memo,
@@ -69,7 +70,7 @@ class ShapeErrorBoundary extends Component<
 			<div
 				className="board-shape board-shape-error"
 				data-shape-id={String(shape.id)}
-				title="Diese Shape lässt sich nicht darstellen."
+				title={t('This shape cannot be shown.', 'Diese Shape lässt sich nicht darstellen.')}
 				style={{
 					left: finite(shape.x),
 					top: finite(shape.y),
@@ -78,7 +79,7 @@ class ShapeErrorBoundary extends Component<
 					borderRadius: 4 * PAGE_UNIT,
 				}}
 			>
-				⚠ nicht darstellbar
+				⚠ {t('cannot be shown', 'nicht darstellbar')}
 			</div>
 		)
 	}

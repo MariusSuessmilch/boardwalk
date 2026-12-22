@@ -11,6 +11,7 @@
  * reads sessions. The other two are the only routes that have `requireScope` in front so far.
  */
 
+import { t } from './language.js'
 import { Router } from 'express'
 import { getUser } from './auth.js'
 import { authMiddleware, requireRole } from './auth-middleware.js'
@@ -86,7 +87,9 @@ export function createApiRouter(): Router {
 				res.status(409).json({ error: err.message })
 			} else {
 				req.log?.error({ err }, 'API key could not be created')
-				res.status(500).json({ error: 'Zugangsschlüssel nicht verfügbar' })
+				res
+					.status(500)
+					.json({ error: t('Access keys are not available', 'Zugangsschlüssel nicht verfügbar') })
 			}
 		}
 	})
@@ -94,7 +97,7 @@ export function createApiRouter(): Router {
 	router.delete('/keys/:id', authMiddleware, requireRole('trainer'), (req, res) => {
 		const id = String(req.params.id)
 		if (!/^[0-9a-f]{8}$/.test(id) || !apiKeys().revoke(id)) {
-			res.status(404).json({ error: 'Schlüssel nicht gefunden' })
+			res.status(404).json({ error: t('Key not found', 'Schlüssel nicht gefunden') })
 			return
 		}
 		req.log?.info({ keyId: id }, 'API key revoked')

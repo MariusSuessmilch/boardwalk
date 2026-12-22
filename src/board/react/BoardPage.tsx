@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import {
 	lazy,
 	Suspense,
@@ -153,21 +154,32 @@ export default function BoardPage() {
 
 	return (
 		<div className="board-root">
-			{auth.state === 'pruefen' && <Screen title="Authentifizierung wird geprüft …" />}
+			{auth.state === 'pruefen' && (
+				<Screen title={t('Checking your sign-in …', 'Authentifizierung wird geprüft …')} />
+			)}
 			{auth.state === 'abgelehnt' && (
-				<Screen title="Nicht angemeldet">Bitte den Einladungslink vom Trainer verwenden.</Screen>
+				<Screen title={t('Not signed in', 'Nicht angemeldet')}>
+					{t(
+						'Please use the invite link from your trainer.',
+						'Bitte den Einladungslink vom Trainer verwenden.',
+					)}
+				</Screen>
 			)}
 			{auth.state === 'nicht-erreichbar' && (
 				<Screen
-					title="Server nicht erreichbar"
+					title={t('Cannot reach the server', 'Server nicht erreichbar')}
 					action={
 						<button type="button" onClick={retry} disabled={auth.retrying}>
-							{auth.retrying ? 'Wird versucht …' : 'Erneut versuchen'}
+							{auth.retrying
+								? t('Trying …', 'Wird versucht …')
+								: t('Try again', 'Erneut versuchen')}
 						</button>
 					}
 				>
-					Das Board erreicht den Server gerade nicht (WLAN oder Server) und versucht es automatisch
-					weiter.
+					{t(
+						'The board cannot reach the server right now (Wi-Fi or server). It keeps trying automatically.',
+						'Das Board erreicht den Server gerade nicht (WLAN oder Server) und versucht es automatisch weiter.',
+					)}
 				</Screen>
 			)}
 			{auth.state === 'ok' && <ManifestLoader user={auth.user} />}
@@ -224,14 +236,15 @@ function ManifestLoader({ user }: { user: AuthUser | null }) {
 		setAttempt((n) => n + 1)
 	}, [])
 
-	if (error?.abgewiesen) return <Screen title="Nicht angemeldet">{error.text}</Screen>
+	if (error?.abgewiesen)
+		return <Screen title={t('Not signed in', 'Nicht angemeldet')}>{error.text}</Screen>
 	if (error) {
 		return (
 			<Screen
-				title="Board nicht ladbar"
+				title={t('Could not load the board', 'Board nicht ladbar')}
 				action={
 					<button type="button" onClick={reload}>
-						Erneut laden
+						{t('Reload', 'Erneut laden')}
 					</button>
 				}
 			>
@@ -239,7 +252,7 @@ function ManifestLoader({ user }: { user: AuthUser | null }) {
 			</Screen>
 		)
 	}
-	if (!geladen) return <Screen title="Lade Board …" />
+	if (!geladen) return <Screen title={t('Loading board …', 'Lade Board …')} />
 	return <BoardView manifest={geladen.manifest} user={user} ziel={geladen.ziel} />
 }
 
@@ -294,7 +307,7 @@ function useBoardConnection(
 
 	useEffect(() => {
 		if (!user) {
-			editor.setMe({ userId: 'lokal', name: 'Lokal', role: 'trainer' })
+			editor.setMe({ userId: 'lokal', name: t('Local', 'Lokal'), role: 'trainer' })
 			editor.setReadOnly(false)
 			return
 		}

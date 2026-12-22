@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import type { Editor as TipTapEditor } from '@tiptap/core'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { pageToScreen } from '../../core'
@@ -162,7 +163,7 @@ export function TextToolbar() {
 			ref={ref}
 			className="board-text-toolbar"
 			role="toolbar"
-			aria-label="Text formatieren"
+			aria-label={t('Format text', 'Text formatieren')}
 			data-testid="text-toolbar"
 			onPointerDown={keepFocus}
 			onMouseDown={keepFocus}
@@ -172,14 +173,14 @@ export function TextToolbar() {
 					<button
 						type="button"
 						className="board-swatch"
-						aria-label={`Farbe der Shape: ${colorLabel(shapeColor as ColorName, notes)}`}
-						title={`Farbe: ${colorLabel(shapeColor as ColorName, notes)}`}
+						aria-label={`${t('Shape color', 'Farbe der Shape')}: ${colorLabel(shapeColor as ColorName, notes)}`}
+						title={`${t('Color', 'Farbe')}: ${colorLabel(shapeColor as ColorName, notes)}`}
 						aria-expanded={menu === 'shape'}
 						style={{ background: swatch(shapeColor as ColorName, notes) }}
 						onClick={() => toggle('shape')}
 					/>
 					{menu === 'shape' && (
-						<Popover label="Farbe wählen">
+						<Popover label={t('Choose color', 'Farbe wählen')}>
 							{PANEL_COLORS.map((c) => (
 								<button
 									key={c}
@@ -200,8 +201,8 @@ export function TextToolbar() {
 			<span className="board-text-tool">
 				<button
 					type="button"
-					aria-label="Schriftfarbe"
-					title="Schriftfarbe"
+					aria-label={t('Text color', 'Schriftfarbe')}
+					title={t('Text color', 'Schriftfarbe')}
 					aria-expanded={menu === 'font'}
 					onClick={() => toggle('font')}
 				>
@@ -211,14 +212,14 @@ export function TextToolbar() {
 					</svg>
 				</button>
 				{menu === 'font' && (
-					<Popover label="Schriftfarbe wählen">
+					<Popover label={t('Choose text color', 'Schriftfarbe wählen')}>
 						{PANEL_COLORS.map((c) => (
 							<button
 								key={c}
 								type="button"
 								className="board-swatch"
 								data-text-color={c}
-								aria-label={`Schriftfarbe ${colorLabel(c, false)}`}
+								aria-label={`${t('Text color', 'Schriftfarbe')} ${colorLabel(c, false)}`}
 								title={colorLabel(c, false)}
 								style={{ background: paletteFor(c).solid }}
 								onClick={() => setMark('textColor', paletteFor(c).solid)}
@@ -229,7 +230,7 @@ export function TextToolbar() {
 							className="board-popover-clear"
 							onClick={() => setMark('textColor', null)}
 						>
-							Entfernen
+							{t('Remove', 'Entfernen')}
 						</button>
 					</Popover>
 				)}
@@ -237,8 +238,8 @@ export function TextToolbar() {
 			<span className="board-text-tool">
 				<button
 					type="button"
-					aria-label="Texthervorhebung"
-					title="Texthervorhebung"
+					aria-label={t('Highlight', 'Texthervorhebung')}
+					title={t('Highlight', 'Texthervorhebung')}
 					aria-expanded={menu === 'highlight'}
 					onClick={() => toggle('highlight')}
 				>
@@ -253,14 +254,14 @@ export function TextToolbar() {
 					</svg>
 				</button>
 				{menu === 'highlight' && (
-					<Popover label="Hervorhebung wählen">
+					<Popover label={t('Choose highlight', 'Hervorhebung wählen')}>
 						{PANEL_COLORS.map((c) => (
 							<button
 								key={c}
 								type="button"
 								className="board-swatch"
 								data-highlight={c}
-								aria-label={`Hervorhebung ${colorLabel(c, true)}`}
+								aria-label={`${t('Highlight', 'Hervorhebung')} ${colorLabel(c, true)}`}
 								title={colorLabel(c, true)}
 								style={{ background: paletteFor(c).noteFill }}
 								onClick={() => setMark('backgroundColor', paletteFor(c).noteFill)}
@@ -271,7 +272,7 @@ export function TextToolbar() {
 							className="board-popover-clear"
 							onClick={() => setMark('backgroundColor', null)}
 						>
-							Entfernen
+							{t('Remove', 'Entfernen')}
 						</button>
 					</Popover>
 				)}
@@ -280,15 +281,15 @@ export function TextToolbar() {
 				<button
 					type="button"
 					className="board-text-size"
-					aria-label="Schriftgröße"
-					title="Schriftgröße (Cmd/Strg + / −)"
+					aria-label={t('Text size', 'Schriftgröße')}
+					title={t('Text size (Cmd/Ctrl + / −)', 'Schriftgröße (Cmd/Strg + / −)')}
 					aria-expanded={menu === 'size'}
 					onClick={() => toggle('size')}
 				>
 					{active ? SIZE_LABELS[active] : '–'}
 				</button>
 				{menu === 'size' && (
-					<Popover label="Schriftgröße wählen">
+					<Popover label={t('Choose text size', 'Schriftgröße wählen')}>
 						{SIZES.map((k) => (
 							<button
 								key={k}
@@ -309,7 +310,7 @@ export function TextToolbar() {
 									setMenu(null)
 								}}
 							>
-								Entfernen
+								{t('Remove', 'Entfernen')}
 							</button>
 						)}
 					</Popover>
@@ -318,8 +319,8 @@ export function TextToolbar() {
 			<span className="board-text-sep" />
 			<button
 				type="button"
-				aria-label="Fett"
-				title="Fett (Cmd/Strg+B)"
+				aria-label={t('Bold', 'Fett')}
+				title={t('Bold (Cmd/Ctrl+B)', 'Fett (Cmd/Strg+B)')}
 				aria-pressed={mark('bold')}
 				onClick={() => te.chain().focus().toggleBold().run()}
 			>
@@ -327,8 +328,8 @@ export function TextToolbar() {
 			</button>
 			<button
 				type="button"
-				aria-label="Kursiv"
-				title="Kursiv (Cmd/Strg+I)"
+				aria-label={t('Italic', 'Kursiv')}
+				title={t('Italic (Cmd/Ctrl+I)', 'Kursiv (Cmd/Strg+I)')}
 				aria-pressed={mark('italic')}
 				onClick={() => te.chain().focus().toggleItalic().run()}
 			>
@@ -336,8 +337,8 @@ export function TextToolbar() {
 			</button>
 			<button
 				type="button"
-				aria-label="Aufzählung"
-				title="Aufzählung"
+				aria-label={t('Bulleted list', 'Aufzählung')}
+				title={t('Bulleted list', 'Aufzählung')}
 				aria-pressed={mark('bulletList')}
 				onClick={() => te.chain().focus().toggleBulletList().run()}
 			>

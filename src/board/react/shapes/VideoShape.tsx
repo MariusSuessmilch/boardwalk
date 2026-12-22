@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { memo, useEffect, useRef, useState } from 'react'
 import { PAGE_UNIT } from '../../core'
 import { groesseText } from '../layout'
@@ -76,7 +77,7 @@ export const VideoShape = memo(function VideoShape({
 					▶ {anzeige}
 				</span>
 				<span className="board-videoshape-art">
-					{art?.bezeichnung ?? 'Video'}
+					{art ? t(art.bezeichnungEn, art.bezeichnung) : 'Video'}
 					{bytes > 0 ? ` · ${groesseText(bytes)}` : ''}
 				</span>
 				{href && (
@@ -89,13 +90,15 @@ export const VideoShape = memo(function VideoShape({
 						style={{ padding: `${5 * unit}px ${10 * unit}px`, borderRadius: 6 * unit }}
 					>
 						<DownloadGlyph />
-						Herunterladen
+						{t('Download', 'Herunterladen')}
 					</a>
 				)}
 			</div>
 			<div className="board-videoshape-stage" style={{ fontSize: 14 * unit }}>
 				{!src ? (
-					<span className="board-media-error">Video nicht ladbar</span>
+					<span className="board-media-error">
+						{t('Could not load the video', 'Video nicht ladbar')}
+					</span>
 				) : laeuft ? (
 					<Player src={src} onFehler={() => setFehler(true)} />
 				) : small ? null : (
@@ -103,7 +106,7 @@ export const VideoShape = memo(function VideoShape({
 						type="button"
 						className="board-videoshape-start"
 						data-testid="video-start"
-						aria-label={`Video abspielen: ${anzeige}`}
+						aria-label={t(`Play video: ${anzeige}`, `Video abspielen: ${anzeige}`)}
 						onClick={() => {
 							setFehler(false)
 							setLaeuft(true)
@@ -118,7 +121,10 @@ export const VideoShape = memo(function VideoShape({
 				)}
 				{fehler && (
 					<span className="board-videoshape-fehler">
-						Das Video lässt sich hier nicht abspielen. Herunterladen geht.
+						{t(
+							'This video cannot be played here. You can download it.',
+							'Das Video lässt sich hier nicht abspielen. Herunterladen geht.',
+						)}
 					</span>
 				)}
 			</div>

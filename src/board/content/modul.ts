@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { installationGruppenNamen, mitInstallationsNamen } from './gruppen-namen'
 import type { BoardContentManifest } from './types'
 
@@ -259,7 +260,12 @@ function kursBoardZiel(eintrag: {
 }): ZielErgebnis {
 	const manifest = standManifestUrl(eintrag.stand)
 	if (!BOARD_ID_MUSTER.test(eintrag.id) || !manifest) {
-		return { fehler: 'Die Angaben zum Kurs-Board sind ungültig.' }
+		return {
+			fehler: t(
+				'The details of this course board are not valid.',
+				'Die Angaben zum Kurs-Board sind ungültig.',
+			),
+		}
 	}
 	return {
 		ziel: {
@@ -310,10 +316,20 @@ export function bestimmeZiel(
 		const boardId = params.get('board')
 		if (boardId !== null) {
 			if (!BOARD_ID_MUSTER.test(boardId))
-				return { fehler: 'Die Board-ID in der Adresse ist ungültig.' }
+				return {
+					fehler: t(
+						'The board ID in the address is not valid.',
+						'Die Board-ID in der Adresse ist ungültig.',
+					),
+				}
 			const eintrag = kursBoards?.find((b) => b.id === boardId)
 			if (!eintrag)
-				return { fehler: `Das Kurs-Board „${boardId}“ gibt es nicht (oder es ist nicht abrufbar).` }
+				return {
+					fehler: t(
+						`The course board “${boardId}” does not exist (or you cannot open it).`,
+						`Das Kurs-Board „${boardId}“ gibt es nicht (oder es ist nicht abrufbar).`,
+					),
+				}
 			return kursBoardZiel(eintrag)
 		}
 		const boards = user.boards ?? []
@@ -326,7 +342,12 @@ export function bestimmeZiel(
 		}
 		if (vorlage !== null) {
 			if (!MODUL_NAME.test(vorlage) || !hatVorlage(vorlage)) {
-				return { fehler: `Für das Modul „${vorlage}“ gibt es keine Vorlage.` }
+				return {
+					fehler: t(
+						`There is no template for the course “${vorlage}”.`,
+						`Für das Modul „${vorlage}“ gibt es keine Vorlage.`,
+					),
+				}
 			}
 			return {
 				ziel: {
@@ -357,19 +378,34 @@ export async function ladeKursBoards(fetchFn: typeof fetch = fetch): Promise<Kur
 	try {
 		res = await fetchFn('/board/kurs-boards', { credentials: 'same-origin' })
 	} catch {
-		throw new Error('Die Liste der Kurs-Boards lässt sich nicht laden (keine Verbindung).')
+		throw new Error(
+			t(
+				'Could not load the list of course boards (no connection).',
+				'Die Liste der Kurs-Boards lässt sich nicht laden (keine Verbindung).',
+			),
+		)
 	}
 	if (!res.ok) {
-		throw new Error(`Die Liste der Kurs-Boards lässt sich nicht laden (HTTP ${res.status}).`)
+		throw new Error(
+			t(
+				`Could not load the list of course boards (HTTP ${res.status}).`,
+				`Die Liste der Kurs-Boards lässt sich nicht laden (HTTP ${res.status}).`,
+			),
+		)
 	}
 	let daten: unknown
 	try {
 		daten = await res.json()
 	} catch {
-		throw new Error('Die Liste der Kurs-Boards ist unlesbar.')
+		throw new Error(
+			t('The list of course boards cannot be read.', 'Die Liste der Kurs-Boards ist unlesbar.'),
+		)
 	}
 	const boards = (daten as { boards?: unknown } | null)?.boards
-	if (!Array.isArray(boards)) throw new Error('Die Liste der Kurs-Boards ist unlesbar.')
+	if (!Array.isArray(boards))
+		throw new Error(
+			t('The list of course boards cannot be read.', 'Die Liste der Kurs-Boards ist unlesbar.'),
+		)
 	return boards.flatMap((b: Record<string, unknown>) =>
 		b &&
 		typeof b.id === 'string' &&
@@ -391,7 +427,12 @@ export async function ladeKursBoards(fetchFn: typeof fetch = fetch): Promise<Kur
  */
 export class InhaltAbgewiesen extends Error {
 	constructor() {
-		super('Deine Anmeldung gilt nicht mehr. Bitte den Link vom Trainer erneut öffnen.')
+		super(
+			t(
+				'You are no longer signed in. Please open the link from your trainer again.',
+				'Deine Anmeldung gilt nicht mehr. Bitte den Link vom Trainer erneut öffnen.',
+			),
+		)
 		this.name = 'InhaltAbgewiesen'
 	}
 }
@@ -403,13 +444,21 @@ async function ladeManifestVon(
 ): Promise<BoardContentManifest> {
 	const nichtDa = () =>
 		new Error(
-			`Für ${bezeichnung} liegt noch kein Board-Inhalt vor (${url} fehlt). Bitte den Trainer informieren.`,
+			t(
+				`There is no board content for ${bezeichnung} yet (${url} is missing). Please tell your trainer.`,
+				`Für ${bezeichnung} liegt noch kein Board-Inhalt vor (${url} fehlt). Bitte den Trainer informieren.`,
+			),
 		)
 	let res: Response
 	try {
 		res = await fetchFn(url)
 	} catch {
-		throw new Error(`Das Board für ${bezeichnung} lässt sich nicht laden (keine Verbindung).`)
+		throw new Error(
+			t(
+				`Could not load the board for ${bezeichnung} (no connection).`,
+				`Das Board für ${bezeichnung} lässt sich nicht laden (keine Verbindung).`,
+			),
+		)
 	}
 	if (res.status === 401) throw new InhaltAbgewiesen()
 	if (!res.ok) throw nichtDa()
@@ -427,7 +476,11 @@ export function ladeManifest(
 	modul: string,
 	fetchFn: typeof fetch = fetch,
 ): Promise<BoardContentManifest> {
-	return ladeManifestVon(manifestUrl(modul), `den Kurs „${modul}“`, fetchFn)
+	return ladeManifestVon(
+		manifestUrl(modul),
+		t(`the course “${modul}”`, `den Kurs „${modul}“`),
+		fetchFn,
+	)
 }
 
 /** Manifest von einer Adresse, die `manifestUrlVomServer` oder `standManifestUrl` geliefert hat (Druckansicht). */
@@ -437,7 +490,9 @@ export function ladeManifestUnterAdresse(
 	fetchFn: typeof fetch = fetch,
 ): Promise<BoardContentManifest> {
 	if (!bekannteManifestUrl(url))
-		return Promise.reject(new Error('Die Manifest-Adresse ist ungültig.'))
+		return Promise.reject(
+			new Error(t('The manifest address is not valid.', 'Die Manifest-Adresse ist ungültig.')),
+		)
 	return ladeManifestVon(url, bezeichnung, fetchFn)
 }
 
@@ -448,8 +503,11 @@ export function ladeZielManifest(
 ): Promise<BoardContentManifest> {
 	const bezeichnung =
 		ziel.art === 'raum' || ziel.art === 'vorlage'
-			? `den Kurs „${ziel.modul}“`
-			: `das Kurs-Board „${ziel.name ?? ziel.raum}“`
+			? t(`the course “${ziel.modul}”`, `den Kurs „${ziel.modul}“`)
+			: t(
+					`the course board “${ziel.name ?? ziel.raum}”`,
+					`das Kurs-Board „${ziel.name ?? ziel.raum}“`,
+				)
 	return ladeManifestVon(ziel.manifestUrl, bezeichnung, fetchFn)
 }
 
@@ -459,6 +517,18 @@ export function ladeStandManifest(
 	fetchFn: typeof fetch = fetch,
 ): Promise<BoardContentManifest> {
 	const url = standManifestUrl(stand)
-	if (!url) return Promise.reject(new Error('Der Folienstand in der Adresse ist ungültig.'))
-	return ladeManifestVon(url, `den Folienstand „${stand}“`, fetchFn)
+	if (!url)
+		return Promise.reject(
+			new Error(
+				t(
+					'The slide version in the address is not valid.',
+					'Der Folienstand in der Adresse ist ungültig.',
+				),
+			),
+		)
+	return ladeManifestVon(
+		url,
+		t(`the slide version “${stand}”`, `den Folienstand „${stand}“`),
+		fetchFn,
+	)
 }

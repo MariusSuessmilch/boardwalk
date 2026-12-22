@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FONT_SIZES, LINE_HEIGHT } from '../../core'
 import type { Vec } from '../../core'
@@ -9,27 +10,27 @@ import { EMOJI_SIZE, textMinWidth } from '../shapes/text'
 
 const EMOJI_GROUPS: { label: string; emojis: string[] }[] = [
 	{
-		label: 'Reaktion',
+		label: t('Reactions', 'Reaktion'),
 		emojis: ['👍', '👎', '👏', '🙌', '🙏', '💪', '🤝', '👀', '🫶', '✋', '🤚', '👋'],
 	},
 	{
-		label: 'Gefühl',
+		label: t('Feelings', 'Gefühl'),
 		emojis: ['😀', '😂', '😍', '🤩', '😎', '🤔', '🤯', '😅', '😢', '😡', '😴', '🥳'],
 	},
 	{
-		label: 'Symbol',
+		label: t('Symbols', 'Symbol'),
 		emojis: ['✅', '❌', '⭐', '❗', '❓', '💡', '🔥', '⚡', '🚀', '🎯', '📌', '⏰'],
 	},
 	{
-		label: 'Herz',
+		label: t('Hearts', 'Herz'),
 		emojis: ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '💔', '💖', '💯', '✨'],
 	},
 	{
-		label: 'Lernen',
+		label: t('Learning', 'Lernen'),
 		emojis: ['📚', '✏️', '📝', '🧠', '💭', '🎓', '🔍', '📊', '📈', '🛠️', '⚙️', '🤖'],
 	},
 	{
-		label: 'Natur',
+		label: t('Nature', 'Natur'),
 		emojis: ['🌱', '🌳', '🌸', '🌈', '☀️', '⛅', '🌙', '🌟', '🌍', '🌊', '🍀', '🌻'],
 	},
 ]
@@ -153,30 +154,40 @@ export function EmojiPicker() {
 			<button
 				type="button"
 				className="ui-btn board-emoji-fab"
-				aria-label="Emoji einfügen"
+				aria-label={t('Insert emoji', 'Emoji einfügen')}
 				aria-expanded={open}
 				aria-pressed={open || placing}
-				title={placing ? 'Platzieren abbrechen (Esc)' : 'Emoji einfügen'}
+				title={
+					placing
+						? t('Cancel placing (Esc)', 'Platzieren abbrechen (Esc)')
+						: t('Insert emoji', 'Emoji einfügen')
+				}
 				onClick={() => (placing ? editor.setTool('select') : setOpen((o) => !o))}
 			>
 				<SmileIcon />
 			</button>
 			{open && (
-				<div className="board-emoji-panel ui-panel" role="dialog" aria-label="Emoji einfügen">
+				<div
+					className="board-emoji-panel ui-panel"
+					role="dialog"
+					aria-label={t('Insert emoji', 'Emoji einfügen')}
+				>
 					<header>
-						<span>Emoji einfügen</span>
+						<span>{t('Insert emoji', 'Emoji einfügen')}</span>
 						<button
 							type="button"
 							className="ui-btn"
-							aria-label="Schließen"
+							aria-label={t('Close', 'Schließen')}
 							onClick={() => setOpen(false)}
 						>
 							<CloseIcon />
 						</button>
 					</header>
 					<p>
-						Emoji wählen, dann aufs Board klicken: Es landet am Zeiger. Beim Bearbeiten eines Textes
-						kommt es an den Cursor.
+						{t(
+							'Pick an emoji, then click the board: it lands at the pointer. While you edit a text, it goes to the cursor.',
+							'Emoji wählen, dann aufs Board klicken: Es landet am Zeiger. Beim Bearbeiten eines Textes kommt es an den Cursor.',
+						)}
 					</p>
 					<div className="board-emoji-groups">
 						{EMOJI_GROUPS.map((group) => (

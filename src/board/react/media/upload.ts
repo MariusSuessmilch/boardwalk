@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { ALLE_GRUPPEN, safeAssetSrc } from './embeds'
 import { meldungFuerFehler } from './dateien'
 
@@ -45,7 +46,7 @@ export interface Hochgeladen {
  * keinen Upload-Fortschritt kennt. Die Antwort-URL wird geprüft; Fehler werden zu `UploadError` mit deutscher Meldung.
  */
 export function ladeHoch(blob: Blob, opts: LadeOptionen): Promise<Hochgeladen> {
-	const name = opts.name ?? 'Datei'
+	const name = opts.name ?? t('File', 'Datei')
 	const fehler = (grund?: string, extra: Parameters<typeof meldungFuerFehler>[2] = {}) =>
 		new UploadError(
 			meldungFuerFehler(grund, name, { endung: opts.endung, groesse: blob.size, ...extra }),
@@ -53,7 +54,12 @@ export function ladeHoch(blob: Blob, opts: LadeOptionen): Promise<Hochgeladen> {
 		)
 	return new Promise<Hochgeladen>((resolve, reject) => {
 		if (opts.signal?.aborted) {
-			return reject(new UploadError('Das Hochladen wurde abgebrochen.', 'abgebrochen'))
+			return reject(
+				new UploadError(
+					t('The upload was cancelled.', 'Das Hochladen wurde abgebrochen.'),
+					'abgebrochen',
+				),
+			)
 		}
 		const xhr = opts.xhr?.() ?? new XMLHttpRequest()
 		const abbrechen = () => xhr.abort()
@@ -63,7 +69,13 @@ export function ladeHoch(blob: Blob, opts: LadeOptionen): Promise<Hochgeladen> {
 			if (e.lengthComputable && e.total > 0) opts.onProgress?.(Math.min(1, e.loaded / e.total))
 		}
 		xhr.onerror = xhr.ontimeout = () => reject(fehler())
-		xhr.onabort = () => reject(new UploadError('Das Hochladen wurde abgebrochen.', 'abgebrochen'))
+		xhr.onabort = () =>
+			reject(
+				new UploadError(
+					t('The upload was cancelled.', 'Das Hochladen wurde abgebrochen.'),
+					'abgebrochen',
+				),
+			)
 		xhr.onload = () => {
 			opts.signal?.removeEventListener('abort', abbrechen)
 			if (xhr.status >= 200 && xhr.status < 300) {

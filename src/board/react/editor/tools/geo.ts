@@ -1,3 +1,4 @@
+import { t } from '../../../../i18n'
 import { getParentOrigin } from '../../../core'
 import type { GeoKind } from '../../../core'
 import { GEO_DEFAULT_SIZE, newGeoProps } from '../../shapes/geo'
@@ -6,7 +7,7 @@ import { DRAG_DISTANCE_PX } from '../constants'
 import type { BoardPointerEvent, Tool, ToolFactory } from '../types'
 
 const META: Record<GeoKind, { label: string; shortcut: string }> = {
-	rectangle: { label: 'Rechteck', shortcut: 'r' },
+	rectangle: { label: t('Rectangle', 'Rechteck'), shortcut: 'r' },
 	ellipse: { label: 'Ellipse', shortcut: 'o' },
 }
 

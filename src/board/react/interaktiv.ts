@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { chooseFonts, fontFaceCss, fontMediaType } from '../content/schriften'
 import type {
 	ContentFrame,
@@ -313,8 +314,8 @@ export function installInteraktiv(root: ShadowRoot, options: InteraktivOptionen)
 		const knopf = document.createElement('button')
 		knopf.type = 'button'
 		knopf.className = 'ia-fertig'
-		knopf.title = bereich.eintrag.escImSpiel ? 'Fertig' : 'Fertig (Esc)'
-		knopf.innerHTML = `${ICON_FERTIG}<span>Fertig</span>`
+		knopf.title = bereich.eintrag.escImSpiel ? t('Done', 'Fertig') : t('Done (Esc)', 'Fertig (Esc)')
+		knopf.innerHTML = `${ICON_FERTIG}<span>${t('Done', 'Fertig')}</span>`
 		const position = getComputedStyle(bereich.el).position
 		const positioniert = !position || position === 'static'
 		if (positioniert) bereich.el.style.position = 'relative'

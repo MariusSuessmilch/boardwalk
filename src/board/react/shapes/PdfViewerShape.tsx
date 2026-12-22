@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { memo } from 'react'
 import { PAGE_UNIT } from '../../core'
 import { useBoard } from '../editor/context'
@@ -40,10 +41,17 @@ export const PdfViewerShape = memo(function PdfViewerShape({
 		>
 			<div className="board-pdf-page" style={{ fontSize: 14 * unit }}>
 				{pdf.url ? (
-					<img src={pdf.url} alt={`PDF-Seite ${pdf.page}`} data-page={pdf.page} draggable={false} />
+					<img
+						src={pdf.url}
+						alt={t(`PDF page ${pdf.page}`, `PDF-Seite ${pdf.page}`)}
+						data-page={pdf.page}
+						draggable={false}
+					/>
 				) : (
 					<span className="board-media-error">
-						{!src || pdf.error ? 'PDF nicht ladbar' : 'PDF wird geladen …'}
+						{!src || pdf.error
+							? t('Could not load the PDF', 'PDF nicht ladbar')
+							: t('Loading PDF …', 'PDF wird geladen …')}
 					</span>
 				)}
 			</div>
@@ -61,7 +69,7 @@ export const PdfViewerShape = memo(function PdfViewerShape({
 				</span>
 				<button
 					type="button"
-					aria-label="Vorherige Seite"
+					aria-label={t('Previous page', 'Vorherige Seite')}
 					disabled={current <= 1}
 					onClick={() => goTo(current - 1)}
 					style={{ width: 28 * unit, height: 28 * unit, borderRadius: 6 * unit }}
@@ -73,7 +81,7 @@ export const PdfViewerShape = memo(function PdfViewerShape({
 				</span>
 				<button
 					type="button"
-					aria-label="Nächste Seite"
+					aria-label={t('Next page', 'Nächste Seite')}
 					disabled={current >= pages}
 					onClick={() => goTo(current + 1)}
 					style={{ width: 28 * unit, height: 28 * unit, borderRadius: 6 * unit }}
@@ -89,7 +97,7 @@ export const PdfViewerShape = memo(function PdfViewerShape({
 						draggable={false}
 						style={{ padding: `${5 * unit}px ${10 * unit}px`, borderRadius: 6 * unit }}
 					>
-						↓ Herunterladen
+						↓ {t('Download', 'Herunterladen')}
 					</a>
 				)}
 			</div>

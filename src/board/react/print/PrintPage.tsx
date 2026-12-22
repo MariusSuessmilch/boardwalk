@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchWsToken, initAuth } from '../../../auth'
 import {
@@ -62,7 +63,10 @@ export default function PrintPage() {
 	)
 	// Eingefrorener Folienstand (Kurs-Board): Manifest unter /board/inhalt/<stand>/; ohne Angabe der aktuelle Stand
 	const stand = useMemo(() => new URLSearchParams(location.search).get('stand'), [])
-	const [status, setStatus] = useState<PrintStatus>({ state: 'loading', text: 'Lade …' })
+	const [status, setStatus] = useState<PrintStatus>({
+		state: 'loading',
+		text: t('Loading …', 'Lade …'),
+	})
 	const [manifest, setManifest] = useState<BoardContentManifest | null>(null)
 	const [editor, setEditor] = useState<BoardEditor | null>(null)
 	// Folientexte (nur lesen): die bearbeiteten Texte stehen auch im Druck
@@ -81,7 +85,10 @@ export default function PrintPage() {
 			if (stand !== null) return ladeStandManifest(stand)
 			const user = auth.status === 'angemeldet' ? auth.user : null
 			if (user?.kursBoard?.stand) return ladeStandManifest(user.kursBoard.stand)
-			return ladeManifestUnterAdresse(manifestUrlVomServer(user, modul), `den Kurs „${modul}“`)
+			return ladeManifestUnterAdresse(
+				manifestUrlVomServer(user, modul),
+				t(`the course “${modul}”`, `den Kurs „${modul}“`),
+			)
 		})
 		laden.then(
 			(data) => alive && setManifest(data),
@@ -106,9 +113,12 @@ export default function PrintPage() {
 
 	// Fehler, die schon vor jeder Verbindung feststehen (ohne gültiges session-Cookie: „Board-Zugriff abgewiesen“)
 	const setupError = !target
-		? 'Ungültiger Pfad, erwartet /neu/druck/<roomId>/<gruppe>'
+		? t(
+				'Invalid path, expected /neu/druck/<roomId>/<gruppe>',
+				'Ungültiger Pfad, erwartet /neu/druck/<roomId>/<gruppe>',
+			)
 		: manifest && pages.length === 0
-			? `Keine Folien in der Gruppe ${target.gruppe}`
+			? t(`No slides in the group ${target.gruppe}`, `Keine Folien in der Gruppe ${target.gruppe}`)
 			: null
 	const shown: PrintStatus = setupError ? { state: 'error', text: setupError } : status
 
@@ -134,14 +144,17 @@ export default function PrintPage() {
 			if (!alive) return
 			alive = false
 			fail(
-				`Keine Verbindung zum Board nach ${PRINT_CONNECT_TIMEOUT_MS / 1000} s (Status: ${connection.status.get()})`,
+				t(
+					`No connection to the board after ${PRINT_CONNECT_TIMEOUT_MS / 1000} s (status: ${connection.status.get()})`,
+					`Keine Verbindung zum Board nach ${PRINT_CONNECT_TIMEOUT_MS / 1000} s (Status: ${connection.status.get()})`,
+				),
 			)
 		}, PRINT_CONNECT_TIMEOUT_MS)
 		const onStatus = (next: BoardStatus) => {
 			if (!alive) return
 			if (next === 'denied') {
 				window.clearTimeout(timeout)
-				fail('Board-Zugriff abgewiesen')
+				fail(t('Access to the board refused', 'Board-Zugriff abgewiesen'))
 			} else if (next === 'synced') {
 				window.clearTimeout(timeout)
 				setTexts(controller)
@@ -170,11 +183,13 @@ export default function PrintPage() {
 		if (!editor || !root) return
 		const abort = new AbortController()
 		waitForPrintAssets(root, pages.length, { signal: abort.signal }).then(
-			() =>
+			() => {
+				const seiten = root.querySelectorAll('.druck-seite').length
 				setStatus({
 					state: 'ready',
-					text: `${root.querySelectorAll('.druck-seite').length} Seiten`,
-				}),
+					text: t(`${seiten} ${seiten === 1 ? 'page' : 'pages'}`, `${seiten} Seiten`),
+				})
+			},
 			(e: unknown) => {
 				if (!abort.signal.aborted) fail(e instanceof Error ? e.message : String(e))
 			},
@@ -293,7 +308,10 @@ function FreePage({
 }) {
 	const { view, scale, width, height, pageName } = page
 	const ids = new Set(page.ids)
-	const nummer = page.anzahl > 1 ? ` ${page.nummer} von ${page.anzahl}` : ''
+	const nummer =
+		page.anzahl > 1
+			? t(` ${page.nummer} of ${page.anzahl}`, ` ${page.nummer} von ${page.anzahl}`)
+			: ''
 	return (
 		<section
 			className="druck-seite druck-frei"
@@ -305,9 +323,15 @@ function FreePage({
 				style={{ left: FREE_PAGE_PADDING, right: FREE_PAGE_PADDING, height: FREE_PAGE_HEADER }}
 			>
 				<h2 className="druck-frei-titel">
-					{gruppenName(page.gruppe, gruppenNamen)} · Freie Fläche{nummer}
+					{gruppenName(page.gruppe, gruppenNamen)} · {t('Free area', 'Freie Fläche')}
+					{nummer}
 				</h2>
-				<p className="druck-frei-ort">außerhalb der Folien, nächste Folie: „{page.frame.titel}“</p>
+				<p className="druck-frei-ort">
+					{t(
+						`outside the slides, next slide: “${page.frame.titel}”`,
+						`außerhalb der Folien, nächste Folie: „${page.frame.titel}“`,
+					)}
+				</p>
 			</header>
 			<div
 				className="druck-frei-flaeche"
