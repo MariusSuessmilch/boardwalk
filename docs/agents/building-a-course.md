@@ -310,7 +310,7 @@ A fork in the course: two alternative sequences of slides of the same length, dr
 ]
 ```
 
-The values are the slide ids: `frame` if you set it, else the folder with hyphens. `vor` and `nach` are optional. The import summary counts the paths (`Folgen von Paarfolien (Weichen): 1`). A path that names an unknown slide is dropped with a `Hinweis:`. The drawing of the lanes on the board was not checked in this guide, so look at it in the preview. Set `x` and `y` for all slides to place the paired slides one above the other.
+The values are the slide ids: `frame` if you set it, else the folder with hyphens. `vor` and `nach` are optional. The import summary counts the paths (`Folgen von Paarfolien (Weichen): 1`). A path that names an unknown slide is dropped with a `Hinweis:`. Set `x` and `y` for all slides to place the paired slides one above the other, and look at the result in the preview.
 
 ## Import
 
