@@ -156,7 +156,10 @@ export function normalisiereFarbe(roh: string | undefined | null): string | unde
 	return '#' + teile.map((t) => t!.toString(16).padStart(2, '0')).join('')
 }
 
-/** Zeichenfolge, in der Leerraum, Reihenfolge der Attribute und der Stil-Angaben egal sind. */
+/**
+ * Zeichenfolge, in der Leerraum, Reihenfolge der Attribute und der Stil-Angaben egal sind. `border-left` zählt nicht:
+ * Standbilder aus der Zeit bis Dezember 2026 haben links einen Streifen in der Akzentfarbe und bleiben gültig.
+ */
 function kanon(knoten: Node): string {
 	if (knoten.nodeType === 3) {
 		const text = (knoten.textContent ?? '').replace(/\s+/g, ' ').trim()
@@ -171,7 +174,7 @@ function kanon(knoten: Node): string {
 				const angaben = a.value
 					.split(';')
 					.map((d) => d.replace(/\s+/g, ' ').trim())
-					.filter(Boolean)
+					.filter((d) => d && !d.startsWith('border-left:'))
 					.map((d) => {
 						const i = d.indexOf(':')
 						return `${d.slice(0, i).trim().toLowerCase()}:${d.slice(i + 1).trim()}`

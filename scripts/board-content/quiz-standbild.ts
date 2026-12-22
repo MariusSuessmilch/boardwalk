@@ -58,7 +58,6 @@ export function baueStandbild(
 		`height: ${mass.h}px`,
 		`padding: ${px(36)} ${px(44)} ${px(32)} ${px(52)}`,
 		`border: ${px(1)} solid #e2e0dc`,
-		`border-left: ${px(5)} solid ${AKZENT}`,
 		`border-radius: ${px(16)}`,
 		'background: #fff',
 		'overflow: hidden',

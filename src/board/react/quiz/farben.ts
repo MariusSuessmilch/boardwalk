@@ -4,7 +4,7 @@
  */
 
 export interface QuizFarben {
-	/** Streifen, Punkte, Rand. */
+	/** Punkte und Balken. */
 	akzent: string
 	/** Akzent als Schriftfarbe auf Weiß. */
 	text: string

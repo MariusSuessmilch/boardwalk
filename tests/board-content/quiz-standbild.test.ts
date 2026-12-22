@@ -92,6 +92,15 @@ describe('pruefeStandbilder (Import, Festlegung 4)', () => {
 		expect(() => pruefe(folie1920(umgebaut))).not.toThrow()
 	})
 
+	it('ein älteres Standbild mit Streifen an der linken Kante bleibt gültig', () => {
+		const alt = baueStandbild(quizJson(), 1920).replace(
+			'border-radius: 19.2px',
+			'border-left: 6px solid var(--module-accent, #4a4742); border-radius: 19.2px',
+		)
+		expect(alt).toContain('border-left')
+		expect(() => pruefe(folie1920(alt))).not.toThrow()
+	})
+
 	it('ein geänderter Titel in der Fragedatei fällt auf', () => {
 		const block = baueStandbild({ ...quizJson(), titel: 'Alter Titel' }, 1920)
 		expect(() => pruefe(folie1920(block))).toThrow(

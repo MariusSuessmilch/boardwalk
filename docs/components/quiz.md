@@ -99,7 +99,7 @@ The fidelity check of the slide (at most 0.5 % deviation) applies as usual. Afte
 - Long texts are shown in a smaller size, in steps, so that the card with its buttons stays inside its area.
 - On other slides, while a quiz is running, a notice "Quiz running: question n of m" with "Go to slide" appears.
 
-The colours of the card come from the slide: stripes, dots and bars in the accent colour, text in the dark variant if it is easily readable on white (contrast at least 3), otherwise in dark grey. "Correct" is always green with a check mark, "wrong" always red with a cross, so nobody has to tell them apart by colour alone.
+The colours of the card come from the slide: dots and bars in the accent colour, text in the dark variant if it is easily readable on white (contrast at least 3), otherwise in dark grey. "Correct" is always green with a check mark, "wrong" always red with a cross, so nobody has to tell them apart by colour alone.
 
 ## Text block for the trainer guide
 
