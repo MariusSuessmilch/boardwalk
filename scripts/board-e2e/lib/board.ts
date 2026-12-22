@@ -53,6 +53,8 @@ export interface StackOptions {
 	syncPort: number
 	/** Content root for both servers; default `TEST_CONTENT_DIR`. `null`: the repository's own content. */
 	contentDir?: string | null
+	/** Makes the dev server reachable under the address of this computer in the network (default: only this computer) */
+	network?: boolean
 	/** Extra environment for the Vite dev server, for example `{ VITE_BOARD_PRAESENTIEREN: '1' }`. */
 	viteEnv?: Record<string, string>
 }
@@ -169,7 +171,13 @@ export async function startStack(options: StackOptions): Promise<Stack> {
 		await waitReachable(`${syncUrl}/auth/status`, sync.proc, sync.log)
 		const vite = spawnLogged(
 			join(ROOT, 'node_modules/.bin/vite'),
-			['--port', String(port), '--strictPort', '--bypass-lock'],
+			[
+				'--port',
+				String(port),
+				'--strictPort',
+				'--bypass-lock',
+				...(options.network ? ['--host'] : []),
+			],
 			{ ...env, ...viteEnv, SYNC_PORT: String(syncPort) },
 			ROOT,
 		)

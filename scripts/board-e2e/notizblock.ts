@@ -232,7 +232,7 @@ async function pdfText(buf: Buffer): Promise<string> {
 		const content = await (await doc.getPage(i)).getTextContent()
 		text += content.items.map((it) => ('str' in it ? it.str : '')).join(' ') + '\n'
 	}
-	await doc.destroy()
+	await doc.loadingTask.destroy()
 	return text
 }
 

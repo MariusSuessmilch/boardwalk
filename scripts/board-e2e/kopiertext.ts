@@ -166,7 +166,7 @@ async function main() {
 
 	try {
 		// --- Server, Trainer, Kurs-Board, Gäste ----------------------------------------------
-		stack = await startStack({ port: args.port, syncPort: args.syncPort })
+		stack = await startStack({ port: args.port, syncPort: args.syncPort, network: true })
 		const base = stack.base
 		const trainer = await createStaff(stack, 'trainer', 'Tina')
 		const board = await createCourseBoard(stack, trainer, { course: 'sample' })
@@ -424,7 +424,7 @@ async function main() {
 			x: kursfolie.x,
 			y: kursfolie.y,
 			w: kursfolie.w,
-			h: kursfolie.h + 200 + 240,
+			h: kursfolie.h + 600,
 		})
 		await benPage.locator(`[data-frame-id="${kursfolie.id}"] .board-doc`).first().click()
 		await benPage.locator('.board-panel-copy:not([disabled])').click()
