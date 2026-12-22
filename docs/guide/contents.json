@@ -1,0 +1,113 @@
+{
+	"title": "Boardwalk guide",
+	"rows": [
+		{
+			"name": "Start",
+			"pages": [
+				{
+					"file": "start",
+					"card": "Get Boardwalk running on your computer with one prompt."
+				},
+				{
+					"file": "build",
+					"card": "Describe your workshop and get a finished board."
+				},
+				{
+					"file": "invite",
+					"card": "One link for the whole group. Nobody needs an account."
+				},
+				{
+					"file": "anywhere",
+					"card": "Let people join from outside, or keep the board online all the time."
+				}
+			]
+		},
+		{
+			"name": "On a slide",
+			"pages": [
+				{
+					"file": "quiz",
+					"card": "Everyone answers on their own device. You see the result."
+				},
+				{
+					"file": "video",
+					"card": "A film that plays on the slide."
+				},
+				{
+					"file": "sticky-notes",
+					"card": "An area where the group collects ideas."
+				},
+				{
+					"file": "copy-text",
+					"card": "A text that everyone can copy with one click."
+				},
+				{
+					"file": "download",
+					"card": "A handout that everyone can take along."
+				},
+				{
+					"file": "exercise",
+					"card": "Something to try out, for each person on their own screen."
+				},
+				{
+					"file": "drawing",
+					"card": "A diagram or a photo that explains the point."
+				},
+				{
+					"file": "your-look",
+					"card": "Your colours, your font and your logo on every slide."
+				},
+				{
+					"file": "trainer-notes",
+					"card": "What to say and what to ask, next to each slide."
+				}
+			]
+		},
+		{
+			"name": "In the workshop",
+			"pages": [
+				{
+					"file": "tools",
+					"card": "Notes, text, shapes, arrows and a pen, for everyone at the same time."
+				},
+				{
+					"file": "files",
+					"card": "Drag a picture, a PDF or a film onto the board."
+				},
+				{
+					"file": "timer",
+					"card": "A countdown that everyone sees."
+				},
+				{
+					"file": "hide-slides",
+					"card": "Keep a slide covered until its moment comes."
+				}
+			]
+		},
+		{
+			"name": "Afterwards",
+			"pages": [
+				{
+					"file": "change-slides",
+					"card": "Correct a slide while the group keeps its board."
+				},
+				{
+					"file": "next-group",
+					"card": "A fresh board for the next group, with the same slides."
+				},
+				{
+					"file": "pdf",
+					"card": "Save the slides with all notes as a PDF."
+				},
+				{
+					"file": "language",
+					"card": "Menus and slides in the language of your group."
+				},
+				{
+					"file": "help",
+					"card": "What to say when something does not work."
+				}
+			]
+		}
+	]
+}
