@@ -309,17 +309,18 @@ describe('check-pack on a tampered copy of a real pack', () => {
 
 describe('the demo pack: the engine script of an interactive area and the public trainer guide', () => {
 	const demo = join(repo, 'public/board-content/demo')
-	const ENGINE = 'interaktiv/tour-09-doom-1'
+	/** The demo has an interactive area without large files; the tests name an engine script for it, as Doom has one. */
+	const ENGINE = 'interaktiv/tour-08-interactive-1'
 	const GUIDE = 'leitfaden-oeffentlich.json'
-	const JS = Buffer.from('var erzeugeDoom = () => 1\n')
+	const JS = Buffer.from('var createEngine = () => 1\n')
 
-	/**
-	 * A copy of the demo pack without the engine files (they are not in Git, CI does not have them; the tests add what
-	 * they need), tampered with by `edit`; returns the findings as `rule file`.
-	 */
+	/** A copy of the demo pack, tampered with by `edit`; returns the findings as `rule file`. */
 	function demoCopy(edit: (folder: string) => void = () => {}): string[] {
 		const folder = join(work, `demo-${n++}`)
-		cpSync(demo, folder, { recursive: true, filter: (src) => !src.includes(`${ENGINE}/`) })
+		cpSync(demo, folder, { recursive: true })
+		const m = manifestOf(folder)
+		areaOf(m).dateien = [{ name: 'engine.js', url: `/board-content/demo/${ENGINE}/engine.js` }]
+		writeManifest(folder, m)
 		edit(folder)
 		return checkPackFolder('demo', folder, null).map((f) => `${f.rule} ${f.file}`)
 	}
@@ -327,31 +328,30 @@ describe('the demo pack: the engine script of an interactive area and the public
 		mkdirSync(join(folder, path, '..'), { recursive: true })
 		writeFileSync(join(folder, path), content)
 	}
-	const doomArea = (m: any) =>
-		m.frames.find((f: any) => f.id === 'frame:demo-09-doom').interaktiv[0]
+	const areaOf = (m: any) =>
+		m.frames.find((f: any) => f.id === 'frame:demo-08-interactive').interaktiv[0]
 	const guideOf = (folder: string) => JSON.parse(readFileSync(join(folder, GUIDE), 'utf8'))
 
-	it('is clean without the engine files, and the manifest still names doom.js among the large files', () => {
+	it('is clean, also when an engine file that the manifest names is not there', () => {
+		expect(checkPackFolder('demo', demo, null)).toEqual([])
 		expect(demoCopy()).toEqual([])
-		const named = doomArea(JSON.parse(readFileSync(join(demo, 'manifest.json'), 'utf8'))).dateien
-		expect(named.map((d: any) => d.name)).toContain('doom.js')
 	})
 
-	it('allows doom.js in the folder of its area because the manifest names it there', () => {
-		expect(demoCopy((f) => put(f, `${ENGINE}/doom.js`, JS))).toEqual([])
+	it('allows a .js file in the folder of its area because the manifest names it there', () => {
+		expect(demoCopy((f) => put(f, `${ENGINE}/engine.js`, JS))).toEqual([])
 	})
 
 	it('refuses a .js file in an area folder that the manifest does not name', () => {
-		expect(demoCopy((f) => put(f, `${ENGINE}/zusatz.js`, JS))).toEqual([
-			`file-not-allowed ${ENGINE}/zusatz.js`,
+		expect(demoCopy((f) => put(f, `${ENGINE}/extra.js`, JS))).toEqual([
+			`file-not-allowed ${ENGINE}/extra.js`,
 		])
 	})
 
 	it("refuses a .js file named by one area but lying in another area's folder", () => {
-		const other = 'interaktiv/tour-08-interactive-1/doom.js'
+		const other = 'interaktiv/tour-09-other-1/engine.js'
 		const findings = demoCopy((f) => {
 			const m = manifestOf(f)
-			doomArea(m).dateien.push({ name: 'doom.js', url: `/board-content/demo/${other}` })
+			areaOf(m).dateien.push({ name: 'engine.js', url: `/board-content/demo/${other}` })
 			writeManifest(f, m)
 			put(f, other, JS)
 		})
@@ -359,21 +359,21 @@ describe('the demo pack: the engine script of an interactive area and the public
 	})
 
 	it('refuses a .js file at the level of the pages, and a named one that is not text', () => {
-		expect(demoCopy((f) => put(f, 'interaktiv/doom.js', JS))).toEqual([
-			'file-not-allowed interaktiv/doom.js',
+		expect(demoCopy((f) => put(f, 'interaktiv/engine.js', JS))).toEqual([
+			'file-not-allowed interaktiv/engine.js',
 		])
 		expect(
-			demoCopy((f) => put(f, `${ENGINE}/doom.js`, Buffer.from([0x76, 0x61, 0x00, 0x72]))),
-		).toEqual([`file-encoding ${ENGINE}/doom.js`])
+			demoCopy((f) => put(f, `${ENGINE}/engine.js`, Buffer.from([0x76, 0x61, 0x00, 0x72]))),
+		).toEqual([`file-encoding ${ENGINE}/engine.js`])
 	})
 
 	it('keeps the size limit of the large files for a named .js file', () => {
-		const allow = { interactiveScripts: new Set([`${ENGINE}/doom.js`]), publicGuide: false }
-		const huge = { path: `${ENGINE}/doom.js`, size: 50 * 1024 * 1024 + 1, read: () => JS }
+		const allow = { interactiveScripts: new Set([`${ENGINE}/engine.js`]), publicGuide: false }
+		const huge = { path: `${ENGINE}/engine.js`, size: 50 * 1024 * 1024 + 1, read: () => JS }
 		expect(checkPackFile(huge, 'demo', allow).findings.map((f) => f.rule)).toEqual([
 			'file-too-large',
 		])
-		const named = { path: `${ENGINE}/doom.js`, size: JS.length, read: () => JS }
+		const named = { path: `${ENGINE}/engine.js`, size: JS.length, read: () => JS }
 		expect(checkPackFile(named, 'demo', allow).findings).toEqual([])
 		expect(checkPackFile(named, 'demo').findings.map((f) => f.rule)).toEqual(['file-not-allowed'])
 	})
