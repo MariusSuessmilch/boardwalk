@@ -544,11 +544,9 @@
 }
 .demo-label {
 	color: var(--module-accent-dark);
-	font-size: var(--slide-text-label);
+	font-size: var(--slide-text-body);
 	font-weight: 700;
-	letter-spacing: var(--tracking-label);
 	line-height: 1.2;
-	text-transform: uppercase;
 }
 
 /* ---------- Try-it area: an empty, clearly framed place to work in ---------- */
@@ -642,10 +640,7 @@
 }
 .demo-table thead th {
 	color: var(--color-text-muted);
-	font-size: var(--slide-text-label);
 	font-weight: 700;
-	letter-spacing: var(--tracking-label);
-	text-transform: uppercase;
 }
 .demo-table tbody th {
 	white-space: nowrap;
@@ -725,25 +720,22 @@
 	background: var(--module-accent-dark);
 }
 
-/* ---------- Something a person says to their agent: a quote with a bar, in the accent colour ---------- */
+/* ---------- Something a person says to their agent: a quote on a tinted ground ---------- */
 .demo-say {
-	position: relative;
 	margin: 0;
-	padding: 4px 0 4px 24px;
+	padding: 14px 20px 16px;
+	border-radius: var(--radius-lg);
+	background: var(--module-accent-soft);
 	color: var(--slide-text);
 	font-size: var(--slide-text-body);
-	font-style: italic;
-	line-height: 1.35;
+	line-height: 1.3;
+	text-wrap: pretty;
 }
 .demo-say::before {
-	content: '';
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	left: 0;
-	width: 6px;
-	border-radius: var(--radius-full);
-	background: var(--module-accent);
+	content: '“';
+}
+.demo-say::after {
+	content: '”';
 }
 .about {
 				flex: 1;

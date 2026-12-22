@@ -303,9 +303,9 @@ ${own
 </div>
 ${worksheet(pages)}
 </div>
-<section class="band" aria-label="A quiz on the board and on a phone">
-<figure><a href="quiz.html">${image('pictures/quiz.webp', 'A quiz question on the board with the answers of the group')}</a><figcaption>You lead the quiz on the board.</figcaption></figure>
-<figure class="band__phone"><a href="quiz.html">${image('pictures/quiz-phone.webp', 'The same question on a phone')}</a><figcaption>The group answers on their own devices.</figcaption></figure>
+<section class="band" aria-label="A slide on the board and on a phone">
+<figure><a href="build.html">${image('pictures/start.webp', 'The first slide of a baking course on the board: a photo of a loaf, the title and the plan for two hours')}</a><figcaption>The first slide of a workshop on the board.</figcaption></figure>
+<figure class="band__phone"><a href="invite.html">${image('pictures/start-phone.webp', 'The same slide on a phone')}</a><figcaption>The same slide on a phone.</figcaption></figure>
 </section>
 <section class="contents" id="contents">
 <h2>Contents</h2>

@@ -16,6 +16,12 @@ With your own photo:
 Put the photo [crumb.jpg from my Downloads folder] on the slide [“What a good loaf looks like”], large on the right. On the left, point out three things to look for.
 ```
 
+Without a photo of your own:
+
+```text
+The slide [“Your first loaf”] needs a photo of [a round loaf with a dark crust, on a wooden board]. Show me three that we may use, with their licence, and wait for my choice.
+```
+
 ## What happens
 
 - The agent draws the picture for this slide, in the colours of your course.
@@ -23,8 +29,10 @@ Put the photo [crumb.jpg from my Downloads folder] on the slide [“What a good 
 
 ## Good to know
 
-- Drawings with boxes, lines, arrows and simple shapes work well. For a realistic picture, use a photo.
+- Drawings with boxes, lines and arrows work well. For a real thing such as bread, a machine or a person, use a photo.
+- Send photos in full size, not as a copy from a messenger. For half a slide, a photo should be about 1600 pixels wide. Boardwalk tells the agent when a picture is too small or stretched.
 - Use only pictures that you are allowed to use.
+- Some agents can also create a picture. Look closely at hands, tools and everything that has to be correct.
 
 ## You can also say
 

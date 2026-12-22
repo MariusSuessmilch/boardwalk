@@ -222,6 +222,8 @@ try {
 	const point = await place(ben, '01-welcome', 0.4, 0.7)
 	await ben.mouse.move(point.x, point.y)
 	await shot('start', trainer)
+	await go(phone, '01-welcome')
+	await shot('start-phone', phone, 780)
 	if (wanted('build'))
 		await compose(
 			'build',
@@ -249,6 +251,22 @@ try {
 			820,
 			'body { position: relative } img { position: absolute; width: 1000px; box-shadow: 0 2px 18px #11214a40 } img:first-of-type { left: 48px; top: 48px } img:last-of-type { right: 48px; bottom: 48px }',
 			slidePicture(join(stage.temp, 'course'), slide) + slidePicture(folder, slide),
+		)
+	}
+	if (wanted('check-slides')) {
+		const folder = join(stage.temp, 'first-draft')
+		await buildCourse(folder, (course) =>
+			copyFileSync(
+				join(EXAMPLE, 'first-draft/folie.html'),
+				join(course, 'workshop/03-starter/folie.html'),
+			),
+		)
+		const slide = 'workshop-03-starter'
+		await compose(
+			'check-slides',
+			1010,
+			'body { position: relative } img { position: absolute; width: 1060px; box-shadow: 0 2px 18px #11214a40 } img:first-of-type { left: 40px; top: 40px } img:last-of-type { right: 40px; bottom: 40px } p { position: absolute; font-size: 40px; font-weight: 700 } p:first-of-type { left: 1130px; top: 36px } p:last-of-type { right: 1130px; bottom: 36px }',
+			`${slidePicture(folder, slide)}${slidePicture(join(stage.temp, 'course'), slide)}<p>Before</p><p>After</p>`,
 		)
 	}
 	if (wanted('anywhere')) await compose('anywhere', 620, WAYS_CSS, WAYS.map(way).join(''))

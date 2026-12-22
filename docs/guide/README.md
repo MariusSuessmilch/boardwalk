@@ -10,9 +10,10 @@ Each page shows one thing you can do with a Boardwalk board, with a picture and 
 <tr>
 <td width="33%" valign="top"><a href="start.md"><img src="../../public/guide/pictures/start.webp" alt="A board on the screen of the trainer, with the first slide in the middle and the tools on the left"></a><br><a href="start.md"><b>Start Boardwalk</b></a><br>Get Boardwalk running on your computer with one prompt.</td>
 <td width="33%" valign="top"><a href="build.md"><img src="../../public/guide/pictures/build.webp" alt="All slides of a finished course next to each other on the board"></a><br><a href="build.md"><b>Build a board with one prompt</b></a><br>Describe your workshop and get a finished board.</td>
-<td width="33%" valign="top"><a href="invite.md"><img src="../../public/guide/pictures/invite.webp" alt="The page a participant sees after opening the group link, with a field for the name"></a><br><a href="invite.md"><b>Invite your group</b></a><br>One link for the whole group. Nobody needs an account.</td>
+<td width="33%" valign="top"><a href="check-slides.md"><img src="../../public/guide/pictures/check-slides.webp" alt="The same slide before and after the check"></a><br><a href="check-slides.md"><b>Check your slides</b></a><br>Clear texts, sharp pictures and slides that everyone can read.</td>
 </tr>
 <tr>
+<td width="33%" valign="top"><a href="invite.md"><img src="../../public/guide/pictures/invite.webp" alt="The page a participant sees after opening the group link, with a field for the name"></a><br><a href="invite.md"><b>Invite your group</b></a><br>One link for the whole group. Nobody needs an account.</td>
 <td width="33%" valign="top"><a href="anywhere.md"><img src="../../public/guide/pictures/anywhere.webp" alt="Three ways to run a board: in the same network, through a temporary link, on a server"></a><br><a href="anywhere.md"><b>Let people join from anywhere</b></a><br>Let people join from outside, or keep the board online all the time.</td>
 </tr>
 </table>

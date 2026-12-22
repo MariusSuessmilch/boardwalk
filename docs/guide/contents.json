@@ -13,6 +13,10 @@
 					"card": "Describe your workshop and get a finished board."
 				},
 				{
+					"file": "check-slides",
+					"card": "Clear texts, sharp pictures and slides that everyone can read."
+				},
+				{
 					"file": "invite",
 					"card": "One link for the whole group. Nobody needs an account."
 				},
