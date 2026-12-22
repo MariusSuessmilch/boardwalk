@@ -637,6 +637,48 @@ async function main() {
 			)
 			await gPage.locator('[data-leitfaden]').click()
 
+			// The panels on a phone, upright and held sideways: nothing lies on top of anything else
+			for (const viewport of [
+				{ width: 390, height: 844 },
+				{ width: 844, height: 390 },
+			]) {
+				await tPage.setViewportSize(viewport)
+				await sleep(600)
+				const over = await tPage.evaluate(() => {
+					const panels = [
+						...document.querySelectorAll(
+							'.board-header, .board-topright, .board-tools, .board-nav, .board-zoom',
+						),
+					].map((e) => ({ name: e.className.split(' ')[0], box: e.getBoundingClientRect() }))
+					return panels.flatMap((a, i) => [
+						...(a.box.left < 0 ||
+						a.box.top < 0 ||
+						a.box.right > innerWidth ||
+						a.box.bottom > innerHeight
+							? [`${a.name} leaves the window`]
+							: []),
+						...panels
+							.slice(i + 1)
+							.filter(
+								(b) =>
+									a.box.left < b.box.right &&
+									b.box.left < a.box.right &&
+									a.box.top < b.box.bottom &&
+									b.box.top < a.box.bottom,
+							)
+							.map((b) => `${a.name} and ${b.name}`),
+					])
+				})
+				check.expect(
+					`Phone, ${viewport.width} × ${viewport.height}: the panels stand next to each other`,
+					over.length === 0,
+					over.join(', ') || 'free',
+				)
+				await shot(tPage, `8-phone-${viewport.width}`)
+			}
+			await tPage.setViewportSize({ width: 1440, height: 900 })
+			await sleep(400)
+
 			// Whole board, zoomed out
 			await tPage.evaluate(() => (window as unknown as DevWindow).__board!.showAll(false))
 			await sleep(1500)

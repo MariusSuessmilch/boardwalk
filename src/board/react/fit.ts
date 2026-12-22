@@ -9,12 +9,16 @@ export const FIT_INSETS: Insets = { top: 104, right: 96, bottom: 84, left: 96 }
 /** Touch: Panels 52 statt 44 px hoch (chrome.css, `pointer: coarse`). */
 export const FIT_INSETS_TOUCH: Insets = { top: 112, right: 96, bottom: 92, left: 96 }
 
-/** Bis zu dieser Breite (Smartphone hochkant) hält das Einpassen seitlich nur die Werkzeugleiste links frei. */
+/** Bis zu dieser Breite (Smartphone hochkant) liegen die Werkzeuge als Reihe über der Navigation (chrome.css). */
 export const FIT_NARROW_MAX = 600
-/** Rand und Abstand der Panels (chrome.css `--ui-gap`) und Breite der Werkzeugleiste (Maus, Touch). */
+/** Bis zu dieser Höhe (Smartphone quer) rückt die Folie dicht an die Panels, die Werkzeuge stehen in zwei Spalten. */
+export const FIT_LOW_MAX = 480
+/** Rand und Abstand der Panels (chrome.css `--ui-gap`) und Höhe der Werkzeug-Reihe (`--ui-bar`; Maus, Touch). */
 const UI_GAP = 16
-const TOOLBAR_WIDTH = 44
-const TOOLBAR_WIDTH_TOUCH = 52
+const TOOL_ROW = 44
+const TOOL_ROW_TOUCH = 52
+/** Rand, zwei Spalten Werkzeuge und Luft */
+const LOW_SIDE = UI_GAP + 100 + 8
 
 /** Leitfaden-Panel rechts (leitfaden.css): Breite, schmaler bis 1320 px Fensterbreite. */
 export const LEITFADEN_WIDTH = 360
@@ -37,8 +41,12 @@ export interface FitOptions {
 export function fitInsets(viewport: Size, { coarse, leitfaden }: FitOptions): Insets {
 	const base = coarse ? FIT_INSETS_TOUCH : FIT_INSETS
 	if (viewport.w <= FIT_NARROW_MAX) {
-		const toolbar = coarse ? TOOLBAR_WIDTH_TOUCH : TOOLBAR_WIDTH
-		return { ...base, left: UI_GAP + toolbar + 8, right: UI_GAP }
+		const bottom = base.bottom + (coarse ? TOOL_ROW_TOUCH : TOOL_ROW) + 8
+		return { ...base, left: UI_GAP, right: UI_GAP, bottom }
+	}
+	if (viewport.h <= FIT_LOW_MAX) {
+		const bar = UI_GAP + (coarse ? TOOL_ROW_TOUCH : TOOL_ROW) + 8
+		return { top: bar, bottom: bar, left: LOW_SIDE, right: LOW_SIDE }
 	}
 	if (!leitfaden) return base
 	const width = viewport.w <= LEITFADEN_NARROW_MAX ? LEITFADEN_WIDTH_NARROW : LEITFADEN_WIDTH

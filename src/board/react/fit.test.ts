@@ -51,10 +51,20 @@ describe('fitInsets', () => {
 		)
 	})
 
-	it('Smartphone hochkant: links nur die Werkzeugleiste frei, rechts der Panel-Rand', () => {
+	it('Smartphone hochkant: die ganze Breite für die Folie, unten auch die Reihe der Werkzeuge frei', () => {
 		expect(fitInsets({ w: 390, h: 844 }, { coarse: true, leitfaden: false })).toMatchObject({
-			left: 16 + 52 + 8,
+			left: 16,
 			right: 16,
+			bottom: 92 + 52 + 8,
+		})
+	})
+
+	it('Smartphone quer: die Folie nutzt die Höhe zwischen Kopf und Navigation', () => {
+		expect(fitInsets({ w: 844, h: 390 }, { coarse: true, leitfaden: false })).toEqual({
+			top: 76,
+			bottom: 76,
+			left: 124,
+			right: 124,
 		})
 	})
 
