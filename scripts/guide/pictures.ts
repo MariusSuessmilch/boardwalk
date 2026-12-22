@@ -39,7 +39,6 @@ import {
 	pause,
 	PICTURES,
 	replaceIn,
-	ROOT,
 	type Color,
 	type DevWindow,
 } from './stage'

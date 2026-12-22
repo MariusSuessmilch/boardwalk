@@ -176,7 +176,10 @@ async function addressIsKnown(url: string): Promise<void> {
 	const names = await resolveNs(hostname.split('.').slice(-2).join('.')).catch(() => [])
 	const servers = (await Promise.all(names.map((name) => resolve4(name).catch(() => [])))).flat()
 	// Without an answer from outside there is nothing to ask: the usual time has to do
-	if (servers.length === 0) return wait(10_000)
+	if (servers.length === 0) {
+		await wait(10_000)
+		return
+	}
 	const resolver = new Resolver({ timeout: 2000, tries: 1 })
 	resolver.setServers(servers)
 	while (Date.now() < end) {
