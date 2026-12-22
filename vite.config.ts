@@ -99,7 +99,12 @@ function testContentRoot(): Plugin {
 export default defineConfig({
 	plugins: [react(), themeDefaults(), testContentRoot()],
 	server: {
-		host: true, // Auf 0.0.0.0 binden → im Netzwerk erreichbar
+		// Only this computer. The dev server hands out every file of the project folder, so it must never be reachable
+		// from the network; a group joins the board of `npm start` (scripts/start.ts). `--host` overrides this.
+		host: 'localhost',
+		// Second line for whoever opens it with --host: never the accounts, invite links and board data. The other
+		// patterns are Vite's own defaults, which a list of one's own replaces.
+		fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/server/data/**'] },
 		proxy: {
 			'/auth': sync(),
 			// Machine API (API keys, /api/v1/*)

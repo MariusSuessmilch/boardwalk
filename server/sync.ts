@@ -28,6 +28,7 @@ import { languageMiddleware } from './language.js'
 import { logger } from './logger.js'
 import { isForeignOrigin, rejectForeignOriginWrites } from './origin.js'
 import { requestIdMiddleware } from './request-id.js'
+import { createWebRouter, ownClientIp } from './web.js'
 import { rejectKeyInUrl } from './api-key-auth.js'
 import { createApiRouter } from './api-key-routes.js'
 import { createInhalteRouter } from './board/inhalte.js'
@@ -60,6 +61,9 @@ const board = createBoardServer({ dataDir: BOARD_DATA_DIR, logger })
 
 // --- Express App ---
 const app = express()
+// One process for everything (`npm start`): this server also serves the built app and the slides (web.ts)
+const WEB_DIR = process.env.BOARD_WEB_DIR
+if (WEB_DIR) app.use(ownClientIp)
 // JSON bodies are parsed, except the raw files of a course draft (they may be JSON and are streamed to disk)
 app.use(jsonBodyExceptDraftFiles)
 
@@ -94,6 +98,11 @@ app.use(createInhalteRouter({ logger }))
 app.use(createBoardRoutes({ board, logger }))
 // GET/POST /board/kurs-boards, POST /board/kurs-boards/:id/link
 app.use(createKursBoardRoutes({ board, dataDir: BOARD_DATA_DIR, logger }))
+
+// The app and the slides, only for `npm start`; `GET /` is the app then and the health check is `/healthz`
+if (WEB_DIR) {
+	app.use(createWebRouter({ webDir: WEB_DIR, publicDir: path.join(process.cwd(), 'public') }))
+}
 
 // Health check
 // (the header X-Courses is 0 without a usable course index, see board/health.ts)
