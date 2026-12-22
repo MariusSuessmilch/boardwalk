@@ -209,7 +209,7 @@ const START = '[data-interaktiv-start]'
 const CSS = `
 ${START} { pointer-events: auto; cursor: pointer; transition: transform 0.15s ease; }
 ${START}:hover { transform: scale(1.04); }
-${START}:focus-visible { outline: 3px solid #87cdcb; outline-offset: 3px; }
+${START}:focus-visible { outline: 3px solid var(--ui-focus, #1d56c9); outline-offset: 3px; }
 .ia-rahmen.ia-rahmen {
 	position: absolute; inset: 0; z-index: 3; display: block; width: 100%; height: 100%;
 	margin: 0; padding: 0; border: 0; background: transparent; pointer-events: auto;
@@ -217,13 +217,13 @@ ${START}:focus-visible { outline: 3px solid #87cdcb; outline-offset: 3px; }
 .ia-fertig.ia-fertig {
 	position: absolute; top: 12px; right: 12px; z-index: 4; box-sizing: border-box;
 	display: inline-flex; align-items: center; gap: 8px; height: 40px; margin: 0; padding: 0 16px 0 12px;
-	border: 1px solid rgba(33, 33, 33, 0.18); border-radius: 999px; background: rgba(255, 255, 255, 0.96);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); color: #212121; font-family: var(--board-font); font-size: 15px;
+	border: 1px solid rgb(29 28 26 / 0.18); border-radius: 10px; background: rgba(255, 255, 255, 0.96);
+	box-shadow: 0 2px 8px rgb(29 28 26 / 0.16); color: #1d1c1a; font-family: var(--board-font); font-size: 15px;
 	font-style: normal; font-weight: 700; letter-spacing: normal; line-height: 1; text-transform: none; white-space: nowrap;
 	cursor: pointer; pointer-events: auto; user-select: none; -webkit-user-select: none; touch-action: manipulation;
 }
-.ia-fertig.ia-fertig:hover { border-color: #87cdcb; box-shadow: 0 0 0 2px #87cdcb; }
-.ia-fertig.ia-fertig:focus-visible { outline: 2px solid #212121; outline-offset: 2px; }
+.ia-fertig.ia-fertig:hover { border-color: var(--board-teal, #3d7beb); box-shadow: 0 0 0 2px var(--board-teal, #3d7beb); }
+.ia-fertig.ia-fertig:focus-visible { outline: 2px solid var(--ui-focus, #1d56c9); outline-offset: 2px; }
 .ia-fertig.ia-fertig svg { display: block; width: 16px; height: 16px; }
 @media (pointer: coarse) { .ia-fertig.ia-fertig { height: 48px; padding: 0 20px 0 16px; font-size: 17px; } }
 `

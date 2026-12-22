@@ -82,8 +82,8 @@
 	justify-self: start;
 	min-height: 32px;
 	padding: 0 10px;
-	border: 1px solid var(--ui-line);
-	border-radius: var(--ui-radius-s);
+	border: 1px solid var(--ui-line-strong);
+	border-radius: var(--ui-radius);
 	background: transparent;
 	color: var(--ui-accent-text);
 	font: 500 13px var(--board-font);

@@ -27,11 +27,14 @@
 	padding: 0 14px;
 	border: none;
 	border-radius: 999px;
-	background: var(--board-dark);
-	color: #fff;
+	background: var(--ui-brand);
+	color: var(--ui-on-brand);
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
+}
+.quiz-hinweis button:hover {
+	background: var(--ui-brand-hover);
 }
 .quiz-hinweis button:focus-visible {
 	outline: 3px solid var(--ui-focus);

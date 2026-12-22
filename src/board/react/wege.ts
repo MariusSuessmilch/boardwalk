@@ -78,8 +78,8 @@ export interface FolgenBild {
 
 /** Ersatzfarben, wenn die Spur keine Wegmarke hat. */
 export const ERSATZ = {
-	oben: { farbe: '#87cdcb', schrift: '#212121' },
-	unten: { farbe: '#212121', schrift: '#ffffff' },
+	oben: { farbe: '#1d56c9', schrift: '#ffffff' },
+	unten: { farbe: '#1d1c1a', schrift: '#ffffff' },
 } as const
 
 /** Strichstärke auf dem Bildschirm (px) und Grenzen in Board-Einheiten. */

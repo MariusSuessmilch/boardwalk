@@ -17,7 +17,7 @@ import {
 } from './styles'
 
 /** Darstellung gemischter Farben in der Auswahl. */
-const MIXED = 'repeating-linear-gradient(45deg, #ddd 0 4px, #fff 4px 8px)'
+const MIXED = 'repeating-linear-gradient(45deg, #cfccc6 0 4px, #fff 4px 8px)'
 
 const keepFocus = (e: { preventDefault(): void }) => e.preventDefault()
 
@@ -30,7 +30,7 @@ export function FillIcon({ fill }: { fill: FillStyle }) {
 				width="13"
 				height="13"
 				rx="2"
-				fill={fill === 'solid' ? 'currentColor' : fill === 'semi' ? 'rgba(33,33,33,0.25)' : 'none'}
+				fill={fill === 'solid' ? 'currentColor' : fill === 'semi' ? 'rgba(29,28,26,0.25)' : 'none'}
 				stroke="currentColor"
 				strokeWidth="1.6"
 			/>

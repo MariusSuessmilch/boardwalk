@@ -1,8 +1,8 @@
 /*
  * Bühne (buehne.ts): Solange ich präsentiere, tritt in meinem Fenster die Oberfläche zurück und die Folie steht
  * allein. Kopf, Werkzeugleiste, Panel oben rechts und Zoom blenden aus (der Leitfaden über `data-verborgen`,
- * leitfaden.css), außerhalb der Folie liegt der Schleier. Unten bleibt die Bühnenleiste. Pink
- * bleibt die Live-Pille.
+ * leitfaden.css), außerhalb der Folie liegt der Schleier. Unten bleibt die Bühnenleiste. In der
+ * Live-Farbe bleibt nur die Live-Pille.
  */
 .board-view {
 	display: contents;

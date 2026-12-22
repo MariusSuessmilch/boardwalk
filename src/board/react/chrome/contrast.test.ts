@@ -7,7 +7,7 @@ describe('contrastRatio', () => {
 		expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5)
 		expect(contrastRatio('#87cdcb', '#87cdcb')).toBe(1)
 		expect(contrastRatio('#fff', '#ffffff')).toBe(1)
-		// CI-Pink auf Weiß: knapp 3:1
+		// knapp 3:1
 		expect(contrastRatio('#db73a6', '#fff')).toBeCloseTo(2.99, 2)
 	})
 
@@ -18,9 +18,9 @@ describe('contrastRatio', () => {
 
 describe('readableOn', () => {
 	it('dunkle Schrift auf hellen Farben, weiße auf dunklen', () => {
-		expect(readableOn('#87cdcb')).toBe('#212121')
-		expect(readableOn('#fce19c')).toBe('#212121')
-		expect(readableOn('#212121')).toBe('#ffffff')
+		expect(readableOn('#87cdcb')).toBe('#1d1c1a')
+		expect(readableOn('#fce19c')).toBe('#1d1c1a')
+		expect(readableOn('#1d1c1a')).toBe('#ffffff')
 	})
 
 	it('jede Präsenzfarbe trägt ihre Initialen mit mindestens 4,5:1', () => {

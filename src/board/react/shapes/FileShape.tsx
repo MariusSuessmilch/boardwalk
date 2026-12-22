@@ -50,7 +50,7 @@ interface KopfProps {
 
 /**
  * Kopf der Karte im Grundmaß: Kürzel-Feld der Art, Name einzeilig mit Auslassung in der Mitte (die Endung bleibt
- * sichtbar), darunter Art und Größe, rechts der dunkle Knopf „Herunterladen“. Gleiche Proportionen wie die
+ * sichtbar), darunter Art und Größe, rechts der Knopf „Herunterladen“ in der Markenfarbe. Gleiche Proportionen wie die
  * Kopiertext-Karten unter den Folien.
  */
 export function DateiKopf({ src, name, bytes, gruppe, link, zeile = true }: KopfProps) {

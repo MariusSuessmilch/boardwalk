@@ -33,7 +33,7 @@
 	box-sizing: border-box;
 	height: 48px;
 	padding: 0 12px;
-	border: 1px solid var(--ui-muted);
+	border: 1px solid var(--ui-line-strong);
 	border-radius: var(--ui-radius);
 	background: var(--ui-panel);
 	color: var(--ui-text);
@@ -60,16 +60,20 @@
 	padding: 0 24px;
 	border: 0;
 	border-radius: var(--ui-radius);
-	background: var(--ui-text);
-	color: var(--ui-panel);
+	background: var(--ui-brand);
+	color: var(--ui-on-brand);
 	font: inherit;
 	font-size: 16px;
 	font-weight: 500;
 	text-decoration: none;
 	cursor: pointer;
 }
+.gruppe-knopf:hover:not(:disabled) {
+	background: var(--ui-brand-hover);
+}
 .gruppe-knopf:disabled {
-	background: var(--ui-disabled);
+	background: var(--ui-line);
+	color: var(--ui-disabled);
 	cursor: default;
 }
 .gruppe-sprache {

@@ -393,12 +393,12 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 							gap: 8,
 							marginBottom: 10,
 							fontSize: 12,
-							color: '#666',
+							color: 'var(--ui-muted)',
 						}}
 					>
 						<span>
-							Board <strong style={{ color: '#212121' }}>{board.name}</strong> · {t('Room', 'Raum')}{' '}
-							{board.courseId}
+							Board <strong style={{ color: 'var(--ui-text)' }}>{board.name}</strong> ·{' '}
+							{t('Room', 'Raum')} {board.courseId}
 						</span>
 						{board.art && board.art !== 'raum' ? (
 							<span data-board-reset-hinweis="" style={{ textAlign: 'right' }}>
@@ -453,7 +453,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 							}}
 							style={{
 								...tabStyle,
-								borderRadius: '8px 0 0 8px',
+								borderRadius: '10px 0 0 10px',
 								...(mode === 'single' ? tabActiveStyle : {}),
 							}}
 						>
@@ -466,7 +466,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 							}}
 							style={{
 								...tabStyle,
-								borderRadius: '0 8px 8px 0',
+								borderRadius: '0 10px 10px 0',
 								...(mode === 'batch' ? tabActiveStyle : {}),
 							}}
 						>
@@ -540,7 +540,14 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 
 						{inviteLink && (
 							<div style={inviteBoxStyle}>
-								<div style={{ fontSize: 11, fontWeight: 700, color: '#87cdcb', marginBottom: 4 }}>
+								<div
+									style={{
+										fontSize: 11,
+										fontWeight: 700,
+										color: 'var(--ui-accent-text)',
+										marginBottom: 4,
+									}}
+								>
 									{t('Invite link created:', 'Einladungslink erstellt:')}
 								</div>
 								<div style={{ display: 'flex', gap: 4 }}>
@@ -554,7 +561,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 										onClick={() => copyLink(inviteLink, 'single')}
 										style={{
 											...copyBtnStyle,
-											background: copiedId === 'single' ? '#d4edda' : '#f0f0f0',
+											background: copiedId === 'single' ? '#e8f2ec' : 'var(--ui-hover)',
 											transition: 'background 0.2s',
 										}}
 										title={t('Copy', 'Kopieren')}
@@ -562,7 +569,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 										{copiedId === 'single' ? '✅' : '📋'}
 									</button>
 								</div>
-								<div style={{ fontSize: 10, color: '#999', marginTop: 4 }}>
+								<div style={{ fontSize: 10, color: 'var(--ui-muted)', marginTop: 4 }}>
 									{t(
 										'Send the link to this person. One click signs them in.',
 										'Link an den Nutzer senden — einmaliger Klick loggt ein.',
@@ -649,7 +656,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 										marginBottom: 6,
 									}}
 								>
-									<div style={{ fontSize: 11, fontWeight: 700, color: '#87cdcb' }}>
+									<div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ui-accent-text)' }}>
 										{t(
 											`${batchResults.filter((r) => r.link).length}/${batchResults.length} created`,
 											`${batchResults.filter((r) => r.link).length}/${batchResults.length} erstellt`,
@@ -659,7 +666,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 										onClick={() => copyAllLinks(batchResults, 'batch-all')}
 										style={{
 											...copyBtnStyle,
-											background: copiedId === 'batch-all' ? '#d4edda' : '#f0f0f0',
+											background: copiedId === 'batch-all' ? '#e8f2ec' : 'var(--ui-hover)',
 											transition: 'background 0.2s',
 										}}
 										title={t('Copy all links', 'Alle Links kopieren')}
@@ -672,11 +679,15 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 								{batchResults.map((r, i) => (
 									<div
 										key={i}
-										style={{ fontSize: 11, padding: '4px 0', borderBottom: '1px solid #e0f0ef' }}
+										style={{
+											fontSize: 11,
+											padding: '4px 0',
+											borderBottom: '1px solid var(--ui-line)',
+										}}
 									>
 										<span style={{ fontWeight: 600 }}>{r.name}</span>
 										{r.error ? (
-											<span style={{ color: '#c95a8a', marginLeft: 6 }}>{r.error}</span>
+											<span style={{ color: 'var(--ui-danger)', marginLeft: 6 }}>{r.error}</span>
 										) : (
 											<div style={{ display: 'flex', gap: 4, marginTop: 2 }}>
 												<input
@@ -691,7 +702,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 														...copyBtnStyle,
 														padding: '3px 6px',
 														fontSize: 12,
-														background: copiedId === `batch-${i}` ? '#d4edda' : '#f0f0f0',
+														background: copiedId === `batch-${i}` ? '#e8f2ec' : 'var(--ui-hover)',
 														transition: 'background 0.2s',
 													}}
 												>
@@ -714,7 +725,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 						style={{
 							fontSize: 12,
 							fontWeight: 700,
-							color: '#212121',
+							color: 'var(--ui-text)',
 							marginTop: 12,
 							marginBottom: 6,
 						}}
@@ -744,9 +755,9 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 										minWidth: 220,
 										maxWidth: 260,
 										flex: '0 0 auto',
-										background: '#fafafa',
+										background: 'var(--board-light)',
 										borderRadius: 10,
-										border: '1px solid #e0f0ef',
+										border: '1px solid var(--ui-line)',
 										display: 'flex',
 										flexDirection: 'column',
 										overflow: 'hidden',
@@ -757,15 +768,15 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 											...courseGroupHeaderStyle,
 											position: 'sticky',
 											top: 0,
-											background: '#f0fafa',
+											background: 'var(--ui-selected-bg)',
 											padding: '8px 10px',
 											margin: 0,
-											borderBottom: '1px solid #e0f0ef',
+											borderBottom: '1px solid var(--ui-line)',
 											borderRadius: '10px 10px 0 0',
 										}}
 									>
 										{t('Group', 'Gruppe')} {courseId}
-										<span style={{ fontWeight: 400, color: '#999', marginLeft: 6 }}>
+										<span style={{ fontWeight: 400, color: 'var(--ui-muted)', marginLeft: 6 }}>
 											({courseUsers.length})
 										</span>
 									</div>
@@ -786,7 +797,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 													padding: '6px 8px',
 													background: '#fff',
 													borderRadius: 6,
-													border: '1px solid #eee',
+													border: '1px solid var(--ui-line)',
 												}}
 											>
 												<div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -795,7 +806,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 															style={{
 																fontSize: 12,
 																fontWeight: 600,
-																color: '#212121',
+																color: 'var(--ui-text)',
 																overflow: 'hidden',
 																textOverflow: 'ellipsis',
 																whiteSpace: 'nowrap',
@@ -806,7 +817,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 														<div
 															style={{
 																fontSize: 10,
-																color: '#999',
+																color: 'var(--ui-muted)',
 																overflow: 'hidden',
 																textOverflow: 'ellipsis',
 																whiteSpace: 'nowrap',
@@ -815,7 +826,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 															{u.email}
 														</div>
 														<div
-															style={{ fontSize: 10, color: '#666' }}
+															style={{ fontSize: 10, color: 'var(--ui-muted)' }}
 															title={t(
 																'Course: decides which board of the room this person sees',
 																'Kurs: bestimmt, welches Board des Raums der Nutzer sieht',
@@ -872,7 +883,9 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 															<option value="trainer">{t('Trainer', 'TR')}</option>
 														</select>
 													) : (
-														<span style={{ fontSize: 10, color: '#999', padding: '4px 6px' }}>
+														<span
+															style={{ fontSize: 10, color: 'var(--ui-muted)', padding: '4px 6px' }}
+														>
 															{u.role === 'trainer'
 																? t('Trainer', 'TR')
 																: u.role === 'freelancer'
@@ -902,13 +915,13 @@ const fabStyle: React.CSSProperties = {
 	width: 44,
 	height: 44,
 	borderRadius: '50%',
-	background: '#212121',
-	color: '#fff',
+	background: 'var(--ui-brand)',
+	color: 'var(--ui-on-brand)',
 	border: 'none',
 	fontSize: 20,
 	cursor: 'pointer',
 	zIndex: 1000,
-	boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+	boxShadow: 'var(--ui-shadow)',
 	display: 'flex',
 	alignItems: 'center',
 	justifyContent: 'center',
@@ -923,8 +936,8 @@ const panelStyle: React.CSSProperties = {
 	minWidth: 420,
 	maxWidth: 'calc(100vw - 32px)',
 	background: '#fff',
-	borderRadius: 14,
-	boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+	borderRadius: 'var(--ui-radius-l)',
+	boxShadow: 'var(--ui-shadow-high)',
 	zIndex: 1000,
 	display: 'flex',
 	flexDirection: 'column',
@@ -933,18 +946,19 @@ const panelStyle: React.CSSProperties = {
 }
 
 const headerStyle: React.CSSProperties = {
-	background: '#212121',
+	background: 'var(--ui-panel)',
+	boxShadow: 'inset 0 -1px 0 var(--ui-line)',
 	padding: '12px 16px',
 	display: 'flex',
 	alignItems: 'center',
 	justifyContent: 'space-between',
-	color: '#87cdcb',
+	color: 'var(--ui-text)',
 }
 
 const closeBtnStyle: React.CSSProperties = {
 	background: 'none',
 	border: 'none',
-	color: '#87cdcb',
+	color: 'var(--ui-text)',
 	fontSize: 22,
 	cursor: 'pointer',
 	lineHeight: 1,
@@ -961,24 +975,24 @@ const formStyle: React.CSSProperties = {
 	flexDirection: 'column',
 	gap: 6,
 	paddingBottom: 12,
-	borderBottom: '1px solid #eee',
+	borderBottom: '1px solid var(--ui-line)',
 }
 
 const inputStyle: React.CSSProperties = {
 	padding: '8px 10px',
-	border: '1px solid #ddd',
-	borderRadius: 8,
+	border: '1px solid var(--ui-line-strong)',
+	borderRadius: 10,
 	fontSize: 13,
 	fontFamily: 'var(--board-font)',
 	outline: 'none',
 }
 
 const addBtnStyle: React.CSSProperties = {
-	background: 'linear-gradient(135deg, #87cdcb, #5db8b5)',
-	color: '#212121',
+	background: 'var(--ui-brand)',
+	color: 'var(--ui-on-brand)',
 	border: 'none',
 	padding: '8px 14px',
-	borderRadius: 8,
+	borderRadius: 10,
 	fontSize: 12,
 	fontWeight: 700,
 	cursor: 'pointer',
@@ -987,16 +1001,16 @@ const addBtnStyle: React.CSSProperties = {
 }
 
 const inviteBoxStyle: React.CSSProperties = {
-	background: '#f0fafa',
-	border: '1px solid #87cdcb',
-	borderRadius: 8,
+	background: 'var(--ui-selected-bg)',
+	border: '1px solid var(--board-teal)',
+	borderRadius: 10,
 	padding: 10,
 	marginTop: 8,
 }
 
 const copyBtnStyle: React.CSSProperties = {
-	background: '#f0f0f0',
-	border: '1px solid #ddd',
+	background: 'var(--ui-hover)',
+	border: '1px solid var(--ui-line-strong)',
 	borderRadius: 6,
 	padding: '6px 8px',
 	cursor: 'pointer',
@@ -1004,17 +1018,17 @@ const copyBtnStyle: React.CSSProperties = {
 }
 
 const errorStyle: React.CSSProperties = {
-	background: '#fef0f4',
-	color: '#c95a8a',
+	background: '#f9eaea',
+	color: 'var(--ui-danger)',
 	padding: '8px 10px',
-	borderRadius: 8,
+	borderRadius: 10,
 	fontSize: 12,
 	marginTop: 8,
 }
 
 const roleSelectStyle: React.CSSProperties = {
 	padding: '4px 6px',
-	border: '1px solid #ddd',
+	border: '1px solid var(--ui-line-strong)',
 	borderRadius: 6,
 	fontSize: 11,
 	fontFamily: 'var(--board-font)',
@@ -1024,9 +1038,9 @@ const roleSelectStyle: React.CSSProperties = {
 const tabStyle: React.CSSProperties = {
 	flex: 1,
 	padding: '7px 0',
-	border: '1px solid #ddd',
-	background: '#fafafa',
-	color: '#999',
+	border: '1px solid var(--ui-line-strong)',
+	background: 'var(--ui-panel)',
+	color: 'var(--ui-muted)',
 	fontSize: 12,
 	fontWeight: 600,
 	cursor: 'pointer',
@@ -1035,25 +1049,25 @@ const tabStyle: React.CSSProperties = {
 }
 
 const tabActiveStyle: React.CSSProperties = {
-	background: '#db73a6',
-	color: '#fff',
-	borderColor: '#db73a6',
+	background: 'var(--ui-selected-bg)',
+	color: 'var(--ui-selected-fg)',
+	border: '1px solid var(--ui-selected-fg)',
 }
 
 const courseGroupHeaderStyle: React.CSSProperties = {
 	fontSize: 11,
 	fontWeight: 700,
-	color: '#87cdcb',
+	color: 'var(--ui-accent-text)',
 	textTransform: 'uppercase',
 	letterSpacing: 1,
 	padding: '8px 0 4px',
-	borderBottom: '1px solid #e0f0ef',
+	borderBottom: '1px solid var(--ui-line)',
 	marginBottom: 4,
 }
 
 const courseSelectStyle: React.CSSProperties = {
 	padding: '4px 6px',
-	border: '1px solid #ddd',
+	border: '1px solid var(--ui-line-strong)',
 	borderRadius: 6,
 	fontSize: 11,
 	fontWeight: 700,
@@ -1066,7 +1080,7 @@ const courseSelectStyle: React.CSSProperties = {
 const deleteBtnStyle: React.CSSProperties = {
 	background: 'none',
 	border: 'none',
-	color: '#c95a8a',
+	color: 'var(--ui-danger)',
 	fontSize: 18,
 	cursor: 'pointer',
 	lineHeight: 1,

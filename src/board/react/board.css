@@ -1,10 +1,12 @@
 /* Eigenes Board – Darstellung. Die Schrift kommt aus fonts.css (--board-font), global, damit sie auch in den Shadow Roots der Folien gilt. */
 .board-root {
-	--board-dark: #212121;
-	--board-teal: #87cdcb;
-	--board-pink: #db73a6;
-	--board-light: #fafafa;
-	--board-canvas: #f4f4f4;
+	--board-dark: #1d1c1a;
+	/* Akzent: Auswahl, Griffe, Hover-Rahmen, Ablegen (3,5:1 auf --board-canvas, 4,0:1 auf Weiß, nicht für Text) */
+	--board-teal: #3d7beb;
+	/* zweiter, dunkler Akzent: Fokusrahmen auf Karten und Medien (6,5:1 auf Weiß) */
+	--board-pink: #1d56c9;
+	--board-light: #f7f6f4;
+	--board-canvas: #efeeeb;
 	position: fixed;
 	inset: 0;
 	overflow: hidden;
@@ -30,7 +32,7 @@
 .board-screen span {
 	max-width: 32em;
 	font-size: 15px;
-	color: #666;
+	color: var(--ui-muted, #625f58);
 }
 /* Erneut versuchen / Erneut laden */
 .board-screen button {
@@ -38,13 +40,16 @@
 	margin-top: 4px;
 	padding: 0 20px;
 	border: none;
-	border-radius: 999px;
-	background: var(--board-dark);
-	color: #fff;
+	border-radius: var(--ui-radius, 10px);
+	background: var(--ui-brand, #1d56c9);
+	color: var(--ui-on-brand, #fff);
 	font: inherit;
 	font-size: 15px;
 	font-weight: 500;
 	cursor: pointer;
+}
+.board-screen button:hover:not(:disabled) {
+	background: var(--ui-brand-hover, #1949ab);
 }
 .board-screen button:disabled {
 	opacity: 0.6;
@@ -80,7 +85,7 @@
 .board-frame {
 	position: absolute;
 	background: #fff;
-	outline: 1px solid rgba(33, 33, 33, 0.1);
+	outline: 1px solid rgb(29 28 26 / 0.1);
 }
 .board-thumb {
 	position: absolute;
@@ -138,7 +143,7 @@
 	max-width: 100%;
 	padding: 0 1.1em;
 	border-radius: 999px;
-	background: rgba(33, 33, 33, 0.9);
+	background: rgb(29 28 26 / 0.9);
 	color: #fff;
 	font-weight: 500;
 	text-decoration: none;
@@ -187,8 +192,8 @@
 	border-radius: 20px;
 	background: #fff;
 	box-shadow:
-		0 0 0 2px rgba(33, 33, 33, 0.12),
-		0 8px 24px rgba(33, 33, 33, 0.08);
+		0 0 0 2px rgb(29 28 26 / 0.12),
+		0 8px 24px rgb(29 28 26 / 0.08);
 	color: var(--board-dark);
 	pointer-events: auto;
 }
@@ -196,10 +201,10 @@
 	box-shadow: 0 0 0 6px var(--board-teal);
 }
 .board-doc[data-copied='ok'] {
-	box-shadow: 0 0 0 6px #2e9e5b;
+	box-shadow: 0 0 0 6px var(--ui-success, #147a43);
 }
 .board-doc[data-copied='fehler'] {
-	box-shadow: 0 0 0 6px #c0392b;
+	box-shadow: 0 0 0 6px var(--ui-danger, #bf2f2a);
 }
 .board-doc-open {
 	display: flex;
@@ -226,9 +231,9 @@
 	width: 200px;
 	height: 104px;
 	border: none;
-	border-radius: 52px;
-	background: var(--board-dark);
-	color: #fff;
+	border-radius: 24px;
+	background: var(--ui-brand, #1d56c9);
+	color: var(--ui-on-brand, #fff);
 	font-family: inherit;
 	font-size: 34px;
 	font-weight: 600;
@@ -236,7 +241,7 @@
 	transition: background-color 0.15s;
 }
 .board-doc-copy:hover {
-	background: #3a3a3a;
+	background: var(--ui-brand-hover, #1949ab);
 }
 .board-doc-copy svg {
 	flex: none;
@@ -244,10 +249,12 @@
 	height: 42px;
 }
 .board-doc[data-copied='ok'] .board-doc-copy {
-	background: #2e9e5b;
+	background: var(--ui-success, #147a43);
+	color: #fff;
 }
 .board-doc[data-copied='fehler'] .board-doc-copy {
-	background: #c0392b;
+	background: var(--ui-danger, #bf2f2a);
+	color: #fff;
 }
 .board-doc button:focus-visible {
 	outline: 6px solid var(--board-pink);
@@ -260,8 +267,8 @@
 	width: 88px;
 	height: 88px;
 	border-radius: 20px;
-	background: #e1f2f1;
-	color: var(--ui-accent-text, #0f6a67);
+	background: var(--ui-selected-bg, #e8eefa);
+	color: var(--ui-accent-text, #1d56c9);
 }
 .board-doc-icon svg {
 	width: 56px;
@@ -276,7 +283,7 @@
 .board-doc-kind {
 	font-size: 26px;
 	font-weight: 500;
-	color: var(--ui-accent-text, #0f6a67);
+	color: var(--ui-accent-text, #1d56c9);
 }
 .board-doc-title {
 	overflow-wrap: anywhere;
@@ -302,7 +309,7 @@ a.board-doc-datei {
 	font-size: 30px;
 }
 .board-doc-datei:hover .board-doc-download {
-	background: #3a3a3a;
+	background: var(--ui-brand-hover, #1949ab);
 }
 .board-doc-datei:focus-visible {
 	outline: 6px solid var(--board-pink);
@@ -355,7 +362,7 @@ a.board-doc-datei {
 	font-size: 13px;
 	font-weight: 500;
 	line-height: 1.2;
-	color: var(--ui-muted, #6f6f6f);
+	color: var(--ui-muted, #625f58);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -382,17 +389,17 @@ a.board-doc-datei {
 	gap: 12px;
 	max-width: min(560px, 100%);
 	padding: 12px 20px 12px 14px;
-	border-radius: 14px;
-	background: #1f7a45;
+	border-radius: 16px;
+	background: var(--ui-success, #147a43);
 	color: #fff;
 	font-size: 15px;
 	font-weight: 500;
 	line-height: 1.35;
-	box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+	box-shadow: var(--ui-shadow-high);
 	animation: board-copy-notice-in 0.18s ease-out;
 }
 .board-copy-notice[data-status='fehler'] {
-	background: #a93226;
+	background: var(--ui-danger, #bf2f2a);
 }
 .board-copy-notice-icon {
 	display: grid;
@@ -435,7 +442,7 @@ a.board-doc-datei {
 	flex-direction: column;
 	border-radius: var(--ui-radius-l);
 	background: var(--board-light);
-	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+	box-shadow: var(--ui-shadow-high);
 	overflow: hidden;
 }
 .board-panel header {
@@ -443,7 +450,7 @@ a.board-doc-datei {
 	align-items: flex-start;
 	gap: 12px;
 	padding: 20px 20px 12px;
-	border-bottom: 1px solid rgba(33, 33, 33, 0.1);
+	border-bottom: 1px solid var(--ui-line);
 }
 .board-panel h2 {
 	flex: 1;
@@ -473,7 +480,7 @@ a.board-doc-datei {
 	height: 36px;
 	padding: 0 16px;
 	border: none;
-	border-radius: 999px;
+	border-radius: var(--ui-radius);
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
@@ -490,19 +497,22 @@ a.board-doc-datei {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	background: var(--board-teal);
-	color: var(--board-dark);
+	background: var(--ui-brand);
+	color: var(--ui-on-brand);
+}
+.board-panel-copy:hover:not(:disabled, [data-status]) {
+	background: var(--ui-brand-hover);
 }
 .board-panel-copy svg {
 	width: 18px;
 	height: 18px;
 }
 .board-panel-copy[data-status='ok'] {
-	background: #1f7a45;
+	background: var(--ui-success);
 	color: #fff;
 }
 .board-panel-copy[data-status='fehler'] {
-	background: #a93226;
+	background: var(--ui-danger);
 	color: #fff;
 }
 .board-panel-copy:disabled {
@@ -534,8 +544,8 @@ a.board-doc-datei {
 	transform-origin: 0 0;
 	border-radius: 2px;
 	box-shadow:
-		0 1px 2px rgba(33, 33, 33, 0.12),
-		0 6px 14px rgba(33, 33, 33, 0.08);
+		0 1px 2px rgb(29 28 26 / 0.12),
+		0 6px 14px rgb(29 28 26 / 0.08);
 	overflow: hidden;
 	line-height: 1.3;
 	text-align: center;
@@ -630,7 +640,7 @@ a.board-doc-datei {
 	outline-width: calc(1px * var(--inv-z, 1));
 }
 .board-frame-selected {
-	/* Folie ausgewählt (Staff): Linie 2 px Bildschirmbreite, leichte Tönung; kein Pink (reserviert für „live“) */
+	/* Folie ausgewählt (Staff): Linie 2 px Bildschirmbreite, leichte Tönung; kein Rot (reserviert für „live“) */
 	outline: calc(2px * var(--inv-z, 1)) solid var(--ui-selected-fg);
 	background: color-mix(in srgb, var(--ui-selected-bg) 20%, transparent);
 }
@@ -643,8 +653,8 @@ a.board-doc-datei {
 	background: #fff;
 }
 .board-brush {
-	border: calc(1px * var(--inv-z, 1)) solid rgba(135, 205, 203, 0.9);
-	background: rgba(135, 205, 203, 0.12);
+	border: calc(1px * var(--inv-z, 1)) solid var(--board-teal);
+	background: color-mix(in srgb, var(--board-teal) 12%, transparent);
 }
 .board-snap-lines {
 	position: absolute;
@@ -653,8 +663,8 @@ a.board-doc-datei {
 	overflow: visible;
 }
 .board-snap-lines line {
-	/* Bearbeitungshilfe, nicht „live“: dunkles Teal wie die Auswahl (Pink bleibt Präsentieren, Laser, Alarm) */
-	stroke: var(--ui-selected-fg, #0f6a67);
+	/* Bearbeitungshilfe, nicht „live“: dasselbe Blau wie die Auswahl (Rot bleibt Präsentieren, Laser, Alarm) */
+	stroke: var(--ui-selected-fg, #1d56c9);
 	stroke-width: 1;
 }
 /* Bedienhinweis unter einem Notizblock (Bildschirmgröße konstant, mittig unter den Blättern); blendet sich aus,
@@ -691,7 +701,7 @@ a.board-doc-datei {
 	font-weight: 500;
 	line-height: 1.4;
 	white-space: nowrap;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+	box-shadow: 0 1px 3px rgb(29 28 26 / 0.18);
 }
 
 /* Zeiger der anderen: Bildschirm-Overlay, konstante Größe */
@@ -710,7 +720,7 @@ a.board-doc-datei {
 .board-cursor svg {
 	display: block;
 	margin: -2px 0 0 -2px;
-	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+	filter: drop-shadow(0 1px 2px rgb(29 28 26 / 0.25));
 }
 .board-cursor-name {
 	position: absolute;
@@ -722,5 +732,5 @@ a.board-doc-datei {
 	font-weight: 500;
 	line-height: 1.4;
 	white-space: nowrap;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+	box-shadow: 0 1px 3px rgb(29 28 26 / 0.18);
 }

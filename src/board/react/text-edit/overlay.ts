@@ -20,7 +20,7 @@ export const TE_EDITING = 'data-te-editing'
 /** Highest slide px per screen px (the controls shrink on screen when the slide is zoomed out far, like copy buttons). */
 export const TE_MAX_SCALE = 1.6
 
-const ACCENT = 'var(--module-accent, #87cdcb)'
+const ACCENT = 'var(--module-accent, #3d7beb)'
 
 const CSS = `
 [${TE_BLOCK}] {
@@ -35,10 +35,10 @@ const CSS = `
 	box-shadow: calc(-5px * var(--te-s, 1)) 0 0 0 ${ACCENT};
 }
 [${TE_EDITING}] {
-	/* teal with a halo: visible on dark and on light slide areas alike */
-	outline: calc(3px * var(--te-s, 1)) solid #87cdcb !important;
+	/* blue with a light halo: visible on dark and on light slide areas alike */
+	outline: calc(3px * var(--te-s, 1)) solid var(--board-teal, #3d7beb) !important;
 	outline-offset: calc(2px * var(--te-s, 1));
-	box-shadow: 0 0 0 calc(7px * var(--te-s, 1)) rgba(135, 205, 203, 0.3) !important;
+	box-shadow: 0 0 0 calc(7px * var(--te-s, 1)) rgb(255 255 255 / 0.6) !important;
 	cursor: text;
 	-webkit-user-select: text;
 	user-select: text;
@@ -68,11 +68,11 @@ const CSS = `
 	gap: calc(6px * var(--te-s, 1));
 	min-height: calc(32px * var(--te-s, 1));
 	padding: 0 calc(10px * var(--te-s, 1));
-	border: calc(1px * var(--te-s, 1)) solid rgba(33, 33, 33, 0.2);
-	border-radius: calc(8px * var(--te-s, 1));
+	border: calc(1px * var(--te-s, 1)) solid rgb(29 28 26 / 0.2);
+	border-radius: calc(10px * var(--te-s, 1));
 	background: #fff;
-	box-shadow: 0 calc(1px * var(--te-s, 1)) calc(4px * var(--te-s, 1)) rgba(0, 0, 0, 0.2);
-	color: #212121;
+	box-shadow: 0 calc(1px * var(--te-s, 1)) calc(4px * var(--te-s, 1)) rgb(29 28 26 / 0.2);
+	color: #1d1c1a;
 	font-size: calc(14px * var(--te-s, 1));
 	pointer-events: auto;
 }
@@ -82,11 +82,11 @@ const CSS = `
 	touch-action: manipulation;
 }
 [${TE_LAYER}] button[data-te-ui]:hover {
-	border-color: #87cdcb;
-	box-shadow: 0 0 0 calc(2px * var(--te-s, 1)) #87cdcb;
+	border-color: var(--board-teal, #3d7beb);
+	box-shadow: 0 0 0 calc(2px * var(--te-s, 1)) var(--board-teal, #3d7beb);
 }
 [${TE_LAYER}] button[data-te-ui]:focus-visible {
-	outline: calc(2px * var(--te-s, 1)) solid #212121;
+	outline: calc(2px * var(--te-s, 1)) solid var(--ui-focus, #1d56c9);
 	outline-offset: calc(2px * var(--te-s, 1));
 }
 [${TE_LAYER}] [data-te-ui] svg {
@@ -95,17 +95,17 @@ const CSS = `
 	flex: none;
 }
 [${TE_LAYER}] [data-te-warning] {
-	border-color: #c0392b;
-	background: #fdecea;
-	color: #8e2a1f;
+	border-color: var(--ui-danger, #bf2f2a);
+	background: #f9eaea;
+	color: var(--ui-danger, #bf2f2a);
 	pointer-events: none;
 }
 [${TE_LAYER}] [data-te-marker] {
 	left: calc(8px * var(--te-s, 1));
 	top: calc(8px * var(--te-s, 1));
-	border-color: #c0392b;
-	background: #fdecea;
-	color: #8e2a1f;
+	border-color: var(--ui-danger, #bf2f2a);
+	background: #f9eaea;
+	color: var(--ui-danger, #bf2f2a);
 	pointer-events: none;
 }
 @media (pointer: coarse) {

@@ -30,7 +30,7 @@
 
 /* Link-Feld: mehrere Links aus einem Miro-Textfeld in einer Pille */
 .board-pill-feld:hover {
-	background: rgba(33, 33, 33, 0.9);
+	background: rgb(29 28 26 / 0.9);
 	box-shadow: none;
 }
 .board-pill-link {
@@ -39,7 +39,8 @@
 	pointer-events: auto;
 }
 .board-pill-link:hover {
-	color: var(--board-teal);
+	/* Akzent aufgehellt: 7,8:1 auf der dunklen Pille */
+	color: color-mix(in srgb, var(--board-teal) 60%, #fff);
 	text-decoration: underline;
 }
 .board-pill-sep {
@@ -54,8 +55,8 @@
 	border-radius: 28px;
 	background: #fff;
 	box-shadow:
-		0 0 0 2px rgba(33, 33, 33, 0.12),
-		0 8px 24px rgba(33, 33, 33, 0.08);
+		0 0 0 2px rgb(29 28 26 / 0.12),
+		0 8px 24px rgb(29 28 26 / 0.08);
 }
 .board-video-kopf {
 	position: absolute;
@@ -71,7 +72,7 @@
 	font-size: 76px;
 	font-weight: 700;
 	line-height: 1.1;
-	color: #212121;
+	color: #1d1c1a;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -80,7 +81,7 @@
 	font-size: 44px;
 	font-weight: 500;
 	line-height: 1.2;
-	color: var(--ui-muted, #6f6f6f);
+	color: var(--ui-muted, #625f58);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -89,7 +90,7 @@
 	position: absolute;
 	overflow: hidden;
 	border-radius: 18px;
-	background: #212121;
+	background: #1d1c1a;
 }
 .board-video-start {
 	position: absolute;
@@ -117,9 +118,9 @@
 	width: 300px;
 	height: 300px;
 	border-radius: 50%;
-	background: rgba(33, 33, 33, 0.78);
+	background: rgb(29 28 26 / 0.78);
 	color: #fff;
-	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+	box-shadow: 0 12px 40px rgb(29 28 26 / 0.25);
 	transform: translate(-50%, -50%);
 	transition:
 		background 0.15s ease,
@@ -131,12 +132,12 @@
 	margin-left: 18px;
 }
 .board-video-start:hover .board-video-play {
-	background: var(--board-teal, #87cdcb);
-	color: #212121;
+	background: var(--ui-brand, #1d56c9);
+	color: var(--ui-on-brand, #fff);
 	transform: translate(-50%, -50%) scale(1.06);
 }
 .board-video-start:focus-visible {
-	outline: 12px solid var(--board-teal, #87cdcb);
+	outline: 12px solid var(--board-teal, #3d7beb);
 	outline-offset: -12px;
 }
 .board-video-player {
@@ -153,7 +154,7 @@
 	padding: 20px 40px;
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.95);
-	color: #212121;
+	color: #1d1c1a;
 	font-size: 48px;
 	font-weight: 500;
 	white-space: nowrap;
@@ -189,7 +190,7 @@
 	font-size: 13px;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: #555;
+	color: #625f58;
 }
 .board-panel-md p {
 	margin: 0.7em 0;
@@ -203,7 +204,7 @@
 	margin: 0.3em 0;
 }
 .board-panel-md li::marker {
-	color: var(--ui-accent-text, #0f6a67);
+	color: var(--ui-accent-text, #1d56c9);
 	font-weight: 700;
 }
 .board-panel-md blockquote {
@@ -212,13 +213,13 @@
 	border: 1px solid var(--ui-line);
 	border-radius: var(--ui-radius);
 	background: #fff;
-	color: #3d3d3d;
+	color: #4a4742;
 }
 .board-panel-md strong {
 	font-weight: 700;
 }
 .board-panel-md a {
-	color: #2a7f7c;
+	color: var(--ui-accent-text, #1d56c9);
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }

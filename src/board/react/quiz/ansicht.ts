@@ -318,7 +318,7 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 			hauptAktion: kannSteuern ? 'starten' : null,
 			fuss: kannSteuern
 				? null
-				: (nurLesen ?? t('Your trainer will start the quiz.', 'Die Kursleitung startet das Quiz.')),
+				: (nurLesen ?? t('The trainer starts the quiz.', 'Die Kursleitung startet das Quiz.')),
 			hinweis,
 		}
 	}

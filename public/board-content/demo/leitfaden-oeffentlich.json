@@ -3,9 +3,9 @@
 	"modul": "demo",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "94d87cd685c84b3977d4d697c59c66e7356cc557",
+		"commit": "db4fd7799b9e5bd7c3759ee14c38b4ca96b9fe24",
 		"handbuch": "content-quellen/demo",
-		"importiertAm": "2026-12-22T10:30:49.901Z",
+		"importiertAm": "2026-12-22T11:03:24.422Z",
 		"dateien": {
 			"tour/01-cover/leitfaden.md": "c6ae37330d8c438b0299ac7738b63697e3eb312f3b387b008f5c32511cda6d69",
 			"tour/02-slide-and-canvas/leitfaden.md": "79c27060667495a0b21fe623fac1715eac5de45ec5c0813a96a9f6c116dde7f9",

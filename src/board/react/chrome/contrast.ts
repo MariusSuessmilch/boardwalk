@@ -1,6 +1,6 @@
 /** Kontrast nach WCAG 2.x für Hex-Farben (#rgb oder #rrggbb). */
 
-const DARK = '#212121'
+const DARK = '#1d1c1a'
 const LIGHT = '#ffffff'
 
 function channels(hex: string): [number, number, number] | null {
@@ -27,7 +27,7 @@ export function contrastRatio(a: string, b: string): number {
 	return (hi + 0.05) / (lo + 0.05)
 }
 
-/** Schriftfarbe für Text auf `background`: CI-Dunkel oder Weiß, je nachdem, was den höheren Kontrast hat. */
+/** Schriftfarbe für Text auf `background`: Dunkel (`--board-dark`) oder Weiß, je nachdem, was den höheren Kontrast hat. */
 export function readableOn(background: string): string {
 	return contrastRatio(LIGHT, background) > contrastRatio(DARK, background) ? LIGHT : DARK
 }

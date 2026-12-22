@@ -11,11 +11,11 @@ describe('kontrast (WCAG)', () => {
 describe('quizFarben', () => {
 	it('ohne Angabe: neutrales Dunkelgrau, Text dunkel, Tönung 12 % auf Weiß', () => {
 		expect(quizFarben(undefined, undefined)).toEqual({
-			akzent: '#4a4a4a',
-			text: '#4a4a4a',
+			akzent: '#4a4742',
+			text: '#4a4742',
 			aufAkzent: '#ffffff',
-			tint: '#e9e9e9',
-			balken: '#808080',
+			tint: '#e9e9e8',
+			balken: '#807e7b',
 		})
 	})
 
@@ -24,7 +24,7 @@ describe('quizFarben', () => {
 		expect(kontrast('#b3705f', '#ffffff')).toBeGreaterThanOrEqual(3)
 		expect(f.akzent).toBe('#cc8a7a')
 		expect(f.text).toBe('#b3705f')
-		expect(f.aufAkzent).toBe('#212121')
+		expect(f.aufAkzent).toBe('#1d1c1a')
 		expect(f.tint).toBe('#f9f1ef')
 	})
 
@@ -33,15 +33,15 @@ describe('quizFarben', () => {
 		expect(kontrast('#2457a8', '#ffffff')).toBeGreaterThanOrEqual(3)
 		expect(f.akzent).toBe('#659df2')
 		expect(f.text).toBe('#2457a8')
-		expect(f.aufAkzent).toBe('#212121')
+		expect(f.aufAkzent).toBe('#1d1c1a')
 		expect(f.tint).toBe('#edf3fd')
 	})
 
-	it('helles Gelb, dunkle Variante zu hell für Text (Kontrast unter 3), also #212121', () => {
+	it('helles Gelb, dunkle Variante zu hell für Text (Kontrast unter 3), also #1d1c1a', () => {
 		const f = quizFarben('#fcd600', '#b89a00')
 		expect(kontrast('#b89a00', '#ffffff')).toBeLessThan(3)
-		expect(f.text).toBe('#212121')
-		expect(f.aufAkzent).toBe('#212121')
+		expect(f.text).toBe('#1d1c1a')
+		expect(f.aufAkzent).toBe('#1d1c1a')
 		expect(f.tint).toBe('#fffae0')
 	})
 

@@ -6,7 +6,7 @@
 	overflow: hidden;
 	pointer-events: none;
 	font-family: var(--board-font);
-	color: var(--board-dark, #212121);
+	color: var(--board-dark, #1d1c1a);
 }
 .board-tools-layer > * {
 	pointer-events: auto;
@@ -21,14 +21,14 @@
 	width: 22px;
 	height: 22px;
 	padding: 0;
-	border: 1px solid rgba(33, 33, 33, 0.18);
+	border: 1px solid rgb(29 28 26 / 0.18);
 	border-radius: 50%;
 	cursor: pointer;
 }
 .board-swatch[aria-pressed='true'] {
 	box-shadow:
 		0 0 0 2px #fff,
-		0 0 0 4px var(--ui-selected-fg, #0f6a67);
+		0 0 0 4px var(--ui-selected-fg, #1d56c9);
 }
 
 /* Kontext-Leiste über der Auswahl (schwebend, folgt der Kamera) */
@@ -41,11 +41,9 @@
 	align-items: center;
 	gap: 2px;
 	padding: 4px;
-	border-radius: var(--ui-radius, 8px);
+	border-radius: var(--ui-radius, 10px);
 	background: #fff;
-	box-shadow:
-		0 1px 2px rgba(0, 0, 0, 0.08),
-		0 4px 14px rgba(0, 0, 0, 0.12);
+	box-shadow: var(--ui-shadow);
 	white-space: nowrap;
 	will-change: transform;
 }
@@ -103,7 +101,7 @@
 	padding: 0;
 	border: none;
 	border-radius: var(--ui-radius-s, 6px);
-	background: #f2f2f2;
+	background: #efeeeb;
 	/* Knöpfe erben die Schrift sonst nicht (im Flyout am Werkzeug stand S/M/L/XL in der Systemschrift) */
 	font-family: inherit;
 	font-size: 13px;
@@ -111,12 +109,12 @@
 	cursor: pointer;
 }
 .board-style-row button:hover {
-	background: var(--ui-hover, #e9e9e9);
+	background: var(--ui-hover, #efeeeb);
 }
 .board-style-row button[aria-pressed='true'],
 .board-style-row button[aria-pressed='true']:hover {
-	background: var(--ui-selected-bg, #bfe4e2);
-	color: var(--ui-selected-fg, #0f6a67);
+	background: var(--ui-selected-bg, #e8eefa);
+	color: var(--ui-selected-fg, #1d56c9);
 }
 
 /* Text-Toolbar */
@@ -135,12 +133,12 @@
 }
 .board-text-toolbar > button:hover,
 .board-text-tool > button:not(.board-swatch):hover {
-	background: var(--ui-hover, #e9e9e9);
+	background: var(--ui-hover, #efeeeb);
 }
 .board-text-toolbar button[aria-pressed='true']:not(.board-swatch),
 .board-text-tool > button[aria-expanded='true']:not(.board-swatch) {
-	background: var(--ui-selected-bg, #bfe4e2);
-	color: var(--ui-selected-fg, #0f6a67);
+	background: var(--ui-selected-bg, #e8eefa);
+	color: var(--ui-selected-fg, #1d56c9);
 }
 .board-text-toolbar .board-swatch {
 	width: 20px;
@@ -160,7 +158,7 @@
 	width: 1px;
 	height: 20px;
 	margin: 0 4px;
-	background: rgba(33, 33, 33, 0.12);
+	background: var(--ui-line);
 }
 .board-text-popover {
 	position: absolute;
@@ -170,11 +168,9 @@
 	grid-template-columns: repeat(4, 28px);
 	gap: 6px;
 	padding: 8px;
-	border-radius: var(--ui-radius, 8px);
+	border-radius: var(--ui-radius, 10px);
 	background: #fff;
-	box-shadow:
-		0 2px 6px rgba(0, 0, 0, 0.1),
-		0 12px 36px rgba(0, 0, 0, 0.18);
+	box-shadow: var(--ui-shadow-high);
 	z-index: 1;
 }
 .board-text-popover .board-swatch {
@@ -183,7 +179,7 @@
 .board-text-popover button[data-size] {
 	height: 28px;
 	padding: 0;
-	border: 1px solid rgba(33, 33, 33, 0.15);
+	border: 1px solid var(--ui-line-strong);
 	border-radius: var(--ui-radius-s, 6px);
 	background: #fff;
 	font-size: 12px;
@@ -192,13 +188,13 @@
 }
 .board-text-popover button[data-size][aria-pressed='true'] {
 	border-color: transparent;
-	background: var(--ui-selected-bg, #bfe4e2);
-	color: var(--ui-selected-fg, #0f6a67);
+	background: var(--ui-selected-bg, #e8eefa);
+	color: var(--ui-selected-fg, #1d56c9);
 }
 .board-popover-clear {
 	grid-column: 1 / -1;
 	height: 24px;
-	border: 1px solid rgba(33, 33, 33, 0.15);
+	border: 1px solid var(--ui-line-strong);
 	border-radius: var(--ui-radius-s, 6px);
 	background: #fff;
 	font-size: 12px !important;
@@ -225,7 +221,7 @@
 	align-items: center;
 	justify-content: space-between;
 	padding: 6px 6px 6px 14px;
-	border-bottom: 1px solid rgba(33, 33, 33, 0.1);
+	border-bottom: 1px solid var(--ui-line);
 	font-size: 14px;
 	font-weight: 700;
 }
@@ -236,10 +232,10 @@
 .board-emoji-panel p {
 	margin: 0;
 	padding: 8px 14px;
-	border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+	border-bottom: 1px solid var(--ui-line);
 	font-size: 11px;
 	line-height: 1.35;
-	color: #666;
+	color: #625f58;
 }
 .board-emoji-groups {
 	padding: 8px 12px 12px;
@@ -250,7 +246,7 @@
 	font-size: 11px;
 	letter-spacing: 0.4px;
 	text-transform: uppercase;
-	color: #888;
+	color: #625f58;
 }
 .board-emoji-row {
 	display: grid;
@@ -268,7 +264,7 @@
 	cursor: pointer;
 }
 .board-emoji-row button:hover {
-	background: var(--ui-hover, #e9e9e9);
+	background: var(--ui-hover, #efeeeb);
 }
 
 /* Emoji-Platzier-Modus: Vorschau am Zeiger. Position und Zoom setzt EmojiPreview per Transform; Größe wie das
@@ -297,12 +293,12 @@
 	max-width: min(560px, calc(100% - 32px));
 	padding: 10px 18px;
 	border-radius: 16px;
-	background: var(--board-dark, #212121);
+	background: var(--board-dark, #1d1c1a);
 	color: #fff;
 	font-size: 14px;
 	line-height: 1.45;
 	text-align: center;
-	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+	box-shadow: var(--ui-shadow-high);
 }
 
 /* Ablege-Rahmen: gestrichelt um den Ausschnitt, solange eine Datei darüber gezogen wird; fängt keine Zeiger ab */
@@ -311,9 +307,9 @@
 	inset: 12px;
 	display: grid;
 	place-items: center;
-	border: 3px dashed var(--board-teal, #87cdcb);
+	border: 3px dashed var(--board-teal, #3d7beb);
 	border-radius: 16px;
-	background: rgba(135, 205, 203, 0.08);
+	background: color-mix(in srgb, var(--board-teal, #3d7beb) 8%, transparent);
 	pointer-events: none;
 }
 .board-ablage-pille {
@@ -322,11 +318,11 @@
 	gap: 10px;
 	padding: 14px 26px;
 	border-radius: 999px;
-	background: var(--board-dark, #212121);
+	background: var(--board-dark, #1d1c1a);
 	color: #fff;
 	font-size: 20px;
 	font-weight: 600;
-	box-shadow: 0 8px 28px rgba(33, 33, 33, 0.22);
+	box-shadow: var(--ui-shadow-high);
 }
 .board-ablage-pille svg {
 	width: 24px;

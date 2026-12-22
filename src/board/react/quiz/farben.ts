@@ -1,6 +1,6 @@
 /**
  * Farben der Quiz-Karte aus dem Akzent der Folie (`ContentQuiz.akzent`, `akzentDunkel`). Kontrast nach WCAG 2.x.
- * Teal (richtig) und Pink (falsch) bleiben in jedem Modul fest (quiz.css).
+ * Grün (richtig) und Rot (falsch) bleiben in jedem Modul fest (quiz.css).
  */
 
 export interface QuizFarben {
@@ -16,8 +16,8 @@ export interface QuizFarben {
 	balken: string
 }
 
-export const NEUTRAL = '#4a4a4a'
-const DUNKEL = '#212121'
+export const NEUTRAL = '#4a4742'
+const DUNKEL = '#1d1c1a'
 const WEISS = '#ffffff'
 /**
  * Mindestkontrast des Akzent-Texts zu Weiß: 3 (WCAG für große und fette Schrift). Die Kopfzeile ist fett und gesperrt,

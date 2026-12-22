@@ -21,7 +21,7 @@
 	cursor: default;
 }
 .kurs-dim {
-	background: rgba(33, 33, 33, 0.55);
+	background: rgb(29 28 26 / 0.55);
 	pointer-events: none;
 }
 .kurs-cover-hint {
@@ -31,7 +31,7 @@
 	font-weight: 500;
 	line-height: 1.2;
 	white-space: nowrap;
-	color: rgba(33, 33, 33, 0.4);
+	color: var(--ui-muted);
 }
 .kurs-cover-hint svg {
 	flex: none;
@@ -48,7 +48,7 @@
 	border-radius: 999px;
 	background: var(--ui-live);
 	color: var(--ui-on-live);
-	box-shadow: 0 0.1em 0.4em rgba(0, 0, 0, 0.18);
+	box-shadow: 0 0.1em 0.4em rgb(29 28 26 / 0.18);
 }
 .kurs-dim .kurs-cover-hint svg {
 	width: 1.15em;
@@ -160,8 +160,8 @@ button.kurs-timer-big:hover {
 .kurs-timer-presets button {
 	height: 32px;
 	padding: 0;
-	border: 1px solid var(--ui-line);
-	border-radius: 999px;
+	border: 1px solid var(--ui-line-strong);
+	border-radius: var(--ui-radius);
 	background: transparent;
 	color: var(--ui-text);
 	font: inherit;
@@ -190,15 +190,15 @@ button.kurs-timer-big:hover {
 	height: 40px;
 	border: none;
 	border-radius: var(--ui-radius);
-	background: var(--board-teal);
-	color: var(--board-dark);
+	background: var(--ui-brand);
+	color: var(--ui-on-brand);
 	font: inherit;
 	font-size: 15px;
 	font-weight: 500;
 	cursor: pointer;
 }
 .kurs-timer-toggle:hover {
-	background: #74c2bf;
+	background: var(--ui-brand-hover);
 }
 .kurs-timer-actions .ui-btn {
 	width: 40px;
@@ -238,15 +238,14 @@ button.kurs-timer-big:hover {
 	padding: 0 14px;
 	border: none;
 	border-radius: 999px;
-	background: var(--board-dark);
-	color: #fff;
+	background: var(--ui-brand);
+	color: var(--ui-on-brand);
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
 }
-.kurs-follow button[data-kurs-rejoin] {
-	background: var(--board-teal);
-	color: var(--board-dark);
+.kurs-follow button:hover {
+	background: var(--ui-brand-hover);
 }
 .kurs-follow-outline {
 	position: absolute;
@@ -347,8 +346,8 @@ button.kurs-timer-big:hover {
 .kurs-people-list button {
 	height: 26px;
 	padding: 0 10px;
-	border: 1px solid rgba(33, 33, 33, 0.2);
-	border-radius: 999px;
+	border: 1px solid var(--ui-line-strong);
+	border-radius: var(--ui-radius);
 	background: transparent;
 	color: var(--board-dark);
 	font: inherit;

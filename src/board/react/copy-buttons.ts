@@ -63,11 +63,11 @@ const CSS = `
 	height: calc(var(--kt-g) * var(--kt-s, 1));
 	margin: 0;
 	padding: 0 calc(7px * var(--kt-s, 1));
-	border: calc(1px * var(--kt-s, 1)) solid rgba(33, 33, 33, 0.18);
-	border-radius: calc(8px * var(--kt-s, 1));
+	border: calc(1px * var(--kt-s, 1)) solid rgb(29 28 26 / 0.18);
+	border-radius: calc(10px * var(--kt-s, 1));
 	background: rgba(255, 255, 255, 0.95);
-	box-shadow: 0 calc(1px * var(--kt-s, 1)) calc(4px * var(--kt-s, 1)) rgba(0, 0, 0, 0.2);
-	color: #212121;
+	box-shadow: 0 calc(1px * var(--kt-s, 1)) calc(4px * var(--kt-s, 1)) rgb(29 28 26 / 0.2);
+	color: #1d1c1a;
 	font-family: var(--board-font);
 	font-size: calc(13px * var(--kt-s, 1));
 	font-style: normal;
@@ -86,11 +86,11 @@ const CSS = `
 	touch-action: manipulation;
 }
 .${KNOPF}.${KNOPF}:hover {
-	border-color: #87cdcb;
-	box-shadow: 0 0 0 calc(2px * var(--kt-s, 1)) #87cdcb;
+	border-color: var(--board-teal, #3d7beb);
+	box-shadow: 0 0 0 calc(2px * var(--kt-s, 1)) var(--board-teal, #3d7beb);
 }
 .${KNOPF}.${KNOPF}:focus-visible {
-	outline: calc(2px * var(--kt-s, 1)) solid #212121;
+	outline: calc(2px * var(--kt-s, 1)) solid var(--ui-focus, #1d56c9);
 	outline-offset: calc(2px * var(--kt-s, 1));
 }
 .${KNOPF}.${KNOPF} .kt-icon {
@@ -113,17 +113,17 @@ const CSS = `
 	font: inherit;
 }
 .${KNOPF}.${KNOPF}[data-state='ok'] {
-	border-color: #87cdcb;
-	background: #87cdcb;
-	color: #212121;
+	border-color: var(--ui-success, #147a43);
+	background: var(--ui-success, #147a43);
+	color: #fff;
 }
 .${KNOPF}.${KNOPF}[data-state='ok'] .kt-ok,
 .${KNOPF}.${KNOPF}[data-state='fehler'] .kt-fehler {
 	display: block;
 }
 .${KNOPF}.${KNOPF}[data-state='fehler'] {
-	border-color: #c0392b;
-	background: #c0392b;
+	border-color: var(--ui-danger, #bf2f2a);
+	background: var(--ui-danger, #bf2f2a);
 	color: #fff;
 }
 @media (pointer: coarse) {

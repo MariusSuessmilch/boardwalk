@@ -1,15 +1,14 @@
 {
-	"erzeugtAm": "2026-11-22T17:35:09.587Z",
+	"erzeugtAm": "2026-12-22T11:03:12.507Z",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "13dbaf4003c3585450e3a0aefde3573d7d124ffd",
+		"commit": "db4fd7799b9e5bd7c3759ee14c38b4ca96b9fe24",
 		"sauber": true
 	},
 	"frames": 3,
 	"assets": 2,
 	"docs": {
 		"quelle": 0,
-		"miro": 0,
 		"dateien": 0
 	},
 	"verbinder": 0,
@@ -56,12 +55,10 @@
 		]
 	},
 	"lokal": {
-		"erzeugtAm": "2026-11-22T17:35:09.587Z",
+		"erzeugtAm": "2026-12-22T11:03:12.507Z",
 		"ordner": "content-lokal/sample-wide",
 		"folien": []
 	},
-	"hinweise": [
-		"Kein Miro-Abzug unter <repo>/scripts/board-content/miro-elemente.sample-wide.json: nur Inhalte der Quelle"
-	],
-	"bytes": 92501
+	"hinweise": [],
+	"bytes": 92499
 }

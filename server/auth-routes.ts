@@ -122,13 +122,16 @@ function kontoWechselSeite(angemeldet: Konto, ziel: string): string {
 <meta name="referrer" content="no-referrer">
 <title>${t('Different account', 'Anderes Konto')}</title>
 <style>
-body { margin: 0; font-family: system-ui, sans-serif; background: #fafafa; color: #212121; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #efeeeb; color: #1d1c1a; }
 main { max-width: 32rem; margin: 15vh auto 0; padding: 0 1rem; }
 h1 { font-size: 1.4rem; }
 .wege { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
-a, button { font: inherit; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #87cdcb; cursor: pointer; }
-a { background: #87cdcb; color: #212121; text-decoration: none; }
-button { background: #fff; color: #212121; }
+a, button { font: inherit; padding: 0.6rem 1rem; border-radius: 10px; border: 1px solid #86827a; font-weight: 600; cursor: pointer; }
+a { background: #1d56c9; border-color: transparent; color: #fff; text-decoration: none; }
+a:hover { background: #1949ab; }
+button { background: #fff; color: #1d1c1a; }
+button:hover { background: #efeeeb; }
+:focus-visible { outline: 3px solid #1d56c9; outline-offset: 2px; }
 form { margin: 0; }
 </style>
 </head>
