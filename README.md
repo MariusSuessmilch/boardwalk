@@ -153,11 +153,11 @@ Boardwalk is free software under the **GNU Affero General Public License, versio
 
 What is under which licence:
 
-| Part                                                                        | Licence                                                                                                  |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| The code of the board: client, server, import tools, tests                  | AGPL-3.0-only                                                                                            |
-| The demo course (`content-quellen/demo/`, `public/board-content/demo/`)     | AGPL-3.0-only, except what is listed below                                                               |
-| The font Atkinson Hyperlegible Next (`public/fonts-ofl/`)                   | SIL Open Font License 1.1, see `OFL.txt` there                                                           |
-| The Doom slide of the demo: engine and game data are not in this repository | GPL-2 (engine) and the Freedoom licence (game data), see `content-quellen/demo/tour/09-doom/LICENSES.md` |
+| Part                                                                                    | Licence                                                                                                  |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| The code of the board: client, server, import tools, tests                              | AGPL-3.0-only                                                                                            |
+| The demo course (`content-quellen/demo/`, `public/board-content/demo/`)                 | AGPL-3.0-only, except what is listed below                                                               |
+| The fonts Atkinson Hyperlegible Next, Work Sans and National Park (`public/fonts-ofl/`) | SIL Open Font License 1.1, see `OFL.txt` next to each                                                    |
+| The Doom slide of the demo: engine and game data are not in this repository             | GPL-2 (engine) and the Freedoom licence (game data), see `content-quellen/demo/tour/09-doom/LICENSES.md` |
 
 Planned, not there yet: the small tools for agents under the MIT licence, that is an MCP server and the upload command as a tool of its own. Today the upload command is part of this repository.

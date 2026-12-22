@@ -23,6 +23,6 @@ Use our look on all slides of the course [Sourdough at home]. Colours: [dark gre
 
 ## You can also say
 
-- “Use the colours from our website: [www.my-company.com].”
+- “Use the colours of our website. Ask me for the address.”
 - “Give the menus of the board our colours and our font, too.”
 - “Give each day of the course its own colour.”

@@ -10,44 +10,63 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">On a slide</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>Put a quiz on a slide</h1>
 <p>Each person answers on their own laptop or phone. You start the quiz, show the right answer when everyone is ready and go on to the next question.</p>
-<figure><img src="pictures/quiz.webp" alt="A quiz question on the slide after the trainer has shown the answer, with the number of votes for each answer" loading="eager"><figcaption>A quiz question on the slide after the trainer has shown the answer, with the number of votes for each answer.</figcaption></figure>
-<h2>Say this to your agent</h2>
+</div>
+<figure><img src="pictures/quiz.webp" alt="A quiz question on the slide after the trainer has shown the answer, with the number of votes for each answer" width="1600" height="1000" loading="eager"><figcaption>A quiz question on the slide after the trainer has shown the answer, with the number of votes for each answer.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <div class="prompt">
 <div class="prompt__text">Add a quiz with <span class="blank">5</span> questions about <span class="blank">looking after a sourdough starter</span> after the slide <span class="blank">“Feeding the starter”</span>. Each question has four answers and one of them is right. Explain the right answer in one sentence. Then list the questions for me so that I can check them.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
-<h2>What happens</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="what-happens">What happens</h2>
+<div>
 <ul>
 <li><strong>You</strong> click <strong>Start quiz</strong>. While the group answers, you see how many have answered. <strong>Show answer</strong> ends the question, <strong>Next question</strong> goes on.</li>
 <li><strong>Your group</strong> picks an answer and can change it until you show the right one. Then everyone sees how the group has answered, without names. At the end each person gets their own result.</li>
 <li><strong>On a phone</strong> the question opens by itself in a readable size.</li>
 </ul>
-<figure><img src="pictures/quiz-phone.webp" alt="The same question on a phone" loading="lazy"><figcaption>The same question on a phone.</figcaption></figure>
-<h2>Good to know</h2>
+<figure><img src="pictures/quiz-phone.webp" alt="The same question on a phone" width="780" height="1560" loading="lazy" class="phone"><figcaption>The same question on a phone.</figcaption></figure>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>Only you can see who gave which answer. Click <strong>Show names</strong> for that, and leave it off while you share your screen.</li>
 <li>A quiz has up to 20 questions, always with four answers.</li>
 <li>You lead the quiz, so you cannot click an answer yourself. To try it alone, open the link of your group in a private window and answer there, or open the template of your course in the menu ☰. Answers in the template are not kept for your groups.</li>
 <li>With <strong>Reset</strong> you can play the quiz again with the same group.</li>
 </ul>
-<h2>You can also say</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="you-can-also-say">You can also say</h2>
+<div>
 <ul class="say">
 <li><button type="button" data-say>Question 2 is too easy. Make the wrong answers more plausible.</button></li>
 <li><button type="button" data-say>Add a question about water temperature.</button></li>
 <li><button type="button" data-say>Make a second quiz for the end of the day.</button></li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<a href="anywhere.html" data-key="left" aria-label="Back: Let people join from anywhere" title="Let people join from anywhere">‹</a>
-<a class="steps__all" href="index.html">5 / 22<span> · Put a quiz on a slide</span></a>
-<a href="video.html" data-key="right" aria-label="Next: Put a video on a slide" title="Put a video on a slide">›</a>
+<a href="anywhere.html" data-key="left"><span>Back</span><b>4. Let people join from anywhere</b></a>
+<a href="video.html" data-key="right"><span>Next</span><b>6. Put a video on a slide</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>

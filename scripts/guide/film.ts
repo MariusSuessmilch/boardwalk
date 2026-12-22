@@ -257,7 +257,9 @@ try {
 			await note(page, at, text, color, 55)
 			await pause(250)
 		}
-		const away = await place(page, slide, notes.at(-1)![0] + 0.07, notes.at(-1)![1] + 0.13)
+		// Beside the last note, so that no pointer covers the line of text at the bottom of the slide
+		const [x, y] = notes.at(-1)!
+		const away = await place(page, slide, x + 0.07, y > 0.6 ? y + 0.03 : y + 0.13)
 		await page.mouse.move(away.x, away.y, { steps: 12 })
 	}
 	scenes.push({

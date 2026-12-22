@@ -10,15 +10,21 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">On a slide</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>Put a video on a slide</h1>
 <p>The film sits on the slide and plays there after a click. You can use a file from your computer or a film from YouTube or Google Drive.</p>
-<figure><img src="pictures/video.webp" alt="A slide with a film and a play button" loading="eager"><figcaption>A slide with a film and a play button.</figcaption></figure>
-<h2>Say this to your agent</h2>
+</div>
+<figure><img src="pictures/video.webp" alt="A slide with a film and a play button" width="1600" height="1000" loading="eager"><figcaption>A slide with a film and a play button.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <div class="prompt">
 <div class="prompt__text">Put the video <span class="blank">folding.mp4 from my Downloads folder</span> on a slide of its own after the slide <span class="blank">“Feeding the starter”</span>. Give the slide the title <span class="blank">“Watch: stretch and fold”</span> and write one sentence that says what to look out for.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
@@ -28,28 +34,41 @@
 <div class="prompt__text">Put this YouTube video on a slide of its own at the end: <span class="blank">https://www.youtube.com/watch?v=…</span></div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
-<h2>What happens</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="what-happens">What happens</h2>
+<div>
 <ul>
 <li>The agent builds the slide with the film on it.</li>
 <li>Each person starts the film alone and can stop it at any time. The others do not notice.</li>
 </ul>
-<h2>Good to know</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>A file must be an MP4 of at most 50 MB. If yours is larger or has another format, ask the agent to convert it.</li>
 <li>Films from YouTube and Google Drive need an internet connection. A film on Google Drive must be shared so that everyone with the link can watch it.</li>
 <li>When a person starts a YouTube film, YouTube receives data about that person, as it does on any website.</li>
 <li>Do you want everyone to watch at the same time? Share your screen, or say “Start the film now”.</li>
 </ul>
-<h2>You can also say</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="you-can-also-say">You can also say</h2>
+<div>
 <ul class="say">
 <li><button type="button" data-say>My video is 200 MB. Make it small enough for the slide.</button></li>
 <li><button type="button" data-say>Add English subtitles to the video.</button></li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<a href="quiz.html" data-key="left" aria-label="Back: Put a quiz on a slide" title="Put a quiz on a slide">‹</a>
-<a class="steps__all" href="index.html">6 / 22<span> · Put a video on a slide</span></a>
-<a href="sticky-notes.html" data-key="right" aria-label="Next: Collect ideas on sticky notes" title="Collect ideas on sticky notes">›</a>
+<a href="quiz.html" data-key="left"><span>Back</span><b>5. Put a quiz on a slide</b></a>
+<a href="sticky-notes.html" data-key="right"><span>Next</span><b>7. Collect ideas on sticky notes</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>

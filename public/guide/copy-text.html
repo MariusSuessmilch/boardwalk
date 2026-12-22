@@ -10,41 +10,60 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">On a slide</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>Give the group a text to copy</h1>
 <p>Some texts are meant to be used: a prompt, a checklist, a message. Such a text gets a copy button on the slide, and everyone can paste it wherever they need it.</p>
-<figure><img src="pictures/copy-text.webp" alt="A slide with a text in a box and the copy button in its top right corner" loading="eager"><figcaption>A slide with a text in a box and the copy button in its top right corner.</figcaption></figure>
-<h2>Say this to your agent</h2>
+</div>
+<figure><img src="pictures/copy-text.webp" alt="A slide with a text in a box and the copy button in its top right corner" width="1600" height="1000" loading="eager"><figcaption>A slide with a text in a box and the copy button in its top right corner.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <div class="prompt">
 <div class="prompt__text">Add a slide with the title <span class="blank">“Your baking plan”</span> and this text in a box with a copy button, so that everyone can paste it into their own notes:
 
 <span class="blank">Friday 8 pm: feed the starter. Saturday 9 am: mix the dough. Saturday 3 pm: shape the loaf. Sunday 9 am: bake.</span></div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
-<h2>What happens</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="what-happens">What happens</h2>
+<div>
 <ul>
 <li>A click on the button copies exactly this text to the clipboard of the person who clicked.</li>
 <li>Nothing changes on the board, so the whole group can copy at the same time.</li>
 </ul>
-<h2>Good to know</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>The box shows the text as it is. Keep it short enough to read on the slide.</li>
 <li>For a long text or a table, <a href="download.html">a file to download</a> works better.</li>
 </ul>
-<h2>You can also say</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="you-can-also-say">You can also say</h2>
+<div>
 <ul class="say">
 <li><button type="button" data-say>Add the prompt for our exercise to slide 5, with a copy button.</button></li>
 <li><button type="button" data-say>Change the text in the box: the loaf bakes at 230 degrees.</button></li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<a href="sticky-notes.html" data-key="left" aria-label="Back: Collect ideas on sticky notes" title="Collect ideas on sticky notes">‹</a>
-<a class="steps__all" href="index.html">8 / 22<span> · Give the group a text to copy</span></a>
-<a href="download.html" data-key="right" aria-label="Next: Put a file on a slide to download" title="Put a file on a slide to download">›</a>
+<a href="sticky-notes.html" data-key="left"><span>Back</span><b>7. Collect ideas on sticky notes</b></a>
+<a href="download.html" data-key="right"><span>Next</span><b>9. Put a file on a slide to download</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>

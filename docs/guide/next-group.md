@@ -25,4 +25,4 @@ You can also do it yourself: menu ☰, **Course boards …**, **New course board
 ## You can also say
 
 - “Make a shorter version of the course for one hour, as a course of its own.”
-- “Collect what the last group wrote on sticky notes. I will paste it here: [your notes]. What should I change in the course?”
+- “I am going to paste what the last group wrote on sticky notes. Tell me what I should change in the course.”

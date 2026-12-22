@@ -10,41 +10,60 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">On a slide</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>Use your own colours and your logo</h1>
 <p>Your course can look like your organisation. You name the colours, the font and the logo once, and every slide follows.</p>
-<figure><img src="pictures/your-look.webp" alt="The same slide in two different looks" loading="eager"><figcaption>The same slide in two different looks.</figcaption></figure>
-<h2>Say this to your agent</h2>
+</div>
+<figure><img src="pictures/your-look.webp" alt="The same slide in two different looks" width="1600" height="820" loading="eager"><figcaption>The same slide in two different looks.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <div class="prompt">
 <div class="prompt__text">Use our look on all slides of the course <span class="blank">Sourdough at home</span>. Colours: <span class="blank">dark green #1F5C3A and sand #EFE6D5</span>. Logo: <span class="blank">logo.svg from my Downloads folder</span>, small at the bottom right. Font: <span class="blank">the one you use now</span>. Change one slide first, show it to me and wait for my answer. Then change the others.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
-<h2>What happens</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="what-happens">What happens</h2>
+<div>
 <ul>
 <li>The agent changes one slide and shows it to you. After your answer it changes the rest.</li>
 <li>Quiz and buttons on the slides take the main colour as well.</li>
 </ul>
-<h2>Good to know</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>Do you have a style guide as a PDF or a website? Name it, and the agent reads the colours there.</li>
 <li>If you want to use your own font, you need its files and the permission to use it.</li>
 <li>The agent makes sure that text stays readable on your colours. If a colour is too light for text, it suggests a darker one.</li>
 </ul>
-<h2>You can also say</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="you-can-also-say">You can also say</h2>
+<div>
 <ul class="say">
-<li><button type="button" data-say>Use the colours from our website: [www.my-company.com].</button></li>
+<li><button type="button" data-say>Use the colours of our website. Ask me for the address.</button></li>
 <li><button type="button" data-say>Give the menus of the board our colours and our font, too.</button></li>
 <li><button type="button" data-say>Give each day of the course its own colour.</button></li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<a href="drawing.html" data-key="left" aria-label="Back: Show a drawing or a photo" title="Show a drawing or a photo">‹</a>
-<a class="steps__all" href="index.html">12 / 22<span> · Use your own colours and your logo</span></a>
-<a href="trainer-notes.html" data-key="right" aria-label="Next: Get notes for yourself" title="Get notes for yourself">›</a>
+<a href="drawing.html" data-key="left"><span>Back</span><b>11. Show a drawing or a photo</b></a>
+<a href="trainer-notes.html" data-key="right"><span>Next</span><b>13. Get notes for yourself</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>

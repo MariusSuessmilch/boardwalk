@@ -10,15 +10,21 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">In the workshop</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>Write and draw together</h1>
 <p>The tools are on the left of the board, on a phone at the bottom. Everyone can use them at the same time, and nobody can move or delete a slide by accident.</p>
-<figure><img src="pictures/tools.webp" alt="The tools on the left and work of several people on the board, with their names at the pointers" loading="eager"><figcaption>The tools on the left and work of several people on the board, with their names at the pointers.</figcaption></figure>
-<h2>This is how it works</h2>
+</div>
+<figure><img src="pictures/tools.webp" alt="The tools on the left and work of several people on the board, with their names at the pointers" width="1600" height="1000" loading="eager"><figcaption>The tools on the left and work of several people on the board, with their names at the pointers.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="this-is-how-it-works">This is how it works</h2>
+<div>
 <div class="table"><table>
 <thead><tr><th>You want to</th><th>Do this</th></tr></thead>
 <tbody>
@@ -35,23 +41,32 @@
 </tbody>
 </table></div>
 <p>Trainers also have a laser pointer (<strong>K</strong>). Its trace disappears after a moment.</p>
-<h2>Say this to your agent</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <p>You do not need the agent to use the tools. It can prepare a slide that explains them:</p>
 <div class="prompt">
 <div class="prompt__text">Add a slide at the beginning where the group can try out the tools: everyone puts up a sticky note with <span class="blank">their name and what they last baked</span>, and draws an arrow to <span class="blank">the place on the map where they live</span>. Leave enough room for <span class="blank">12</span> people.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
-<h2>Good to know</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>There is room between and below the slides, too. The board has no edge.</li>
 <li>Pasted text becomes a text on the board. A pasted link to a YouTube film becomes a player.</li>
 <li>The button with the question mark at the bottom right shows all keys.</li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<a href="trainer-notes.html" data-key="left" aria-label="Back: Get notes for yourself" title="Get notes for yourself">‹</a>
-<a class="steps__all" href="index.html">14 / 22<span> · Write and draw together</span></a>
-<a href="files.html" data-key="right" aria-label="Next: Hand out files during the workshop" title="Hand out files during the workshop">›</a>
+<a href="trainer-notes.html" data-key="left"><span>Back</span><b>13. Get notes for yourself</b></a>
+<a href="files.html" data-key="right"><span>Next</span><b>15. Hand out files during the workshop</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>

@@ -10,44 +10,63 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">Start</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>Start Boardwalk</h1>
 <p>Boardwalk is a whiteboard for workshops and courses. You do not operate a complicated program to fill it. You tell a coding agent such as Claude Code or Codex what you want, and the agent builds the slides and starts the board for you.</p>
-<figure><img src="pictures/start.webp" alt="A board on the screen of the trainer, with the first slide in the middle and the tools on the left" loading="eager"><figcaption>A board on the screen of the trainer, with the first slide in the middle and the tools on the left.</figcaption></figure>
-<h2>Say this to your agent</h2>
+</div>
+<figure><img src="pictures/start.webp" alt="A board on the screen of the trainer, with the first slide in the middle and the tools on the left" width="1600" height="1000" loading="eager"><figcaption>A board on the screen of the trainer, with the first slide in the middle and the tools on the left.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <p>Create an empty folder, open your agent in it and paste this.</p>
 <div class="prompt">
 <div class="prompt__text">Get Boardwalk from https://github.com/MariusSuessmilch/boardwalk into this folder, install it and start it with the demo course. My name is <span class="blank">Anna</span>. If something is missing on my computer, tell me what it is and install it with me. At the end give me my own link and the link for my group.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
-<h2>What happens</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="what-happens">What happens</h2>
+<div>
 <ul>
 <li>The agent downloads Boardwalk and starts it. The first start takes a few minutes.</li>
 <li>You get two links. The first one is for you and opens the board as its trainer. The second one is for your group.</li>
 <li>You see the demo course. It shows on 17 slides what the board can do.</li>
 </ul>
-<h2>Good to know</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>You need a coding agent. This guide was tested with <a href="https://code.claude.com/docs/en/quickstart" target="_blank" rel="noopener noreferrer">Claude Code</a>.</li>
 <li>The board runs on your computer. It is available as long as the computer is on and does not sleep. After a restart, ask your agent to start it again.</li>
 <li>Everything you and your group put on the board is saved on your computer.</li>
 <li>Keep your own link to yourself, because it opens the board with the rights of the trainer.</li>
 </ul>
-<h2>You can also say</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="you-can-also-say">You can also say</h2>
+<div>
 <ul class="say">
 <li><button type="button" data-say>Start my board again and give me the links.</button></li>
 <li><button type="button" data-say>Stop the board.</button></li>
 <li><button type="button" data-say>Is there a newer version of Boardwalk? Install it and keep my boards.</button></li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<span aria-hidden="true">‹</span>
-<a class="steps__all" href="index.html">1 / 22<span> · Start Boardwalk</span></a>
-<a href="build.html" data-key="right" aria-label="Next: Build a board with one prompt" title="Build a board with one prompt">›</a>
+<a href="index.html#contents"><span>All pages</span><b>Contents</b></a>
+<a href="build.html" data-key="right"><span>Next</span><b>2. Build a board with one prompt</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>

@@ -10,42 +10,61 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">On a slide</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>Let everyone try something out</h1>
 <p>A slide can contain a small exercise: a calculator, a sorting game, a simulation. Each person works on it on their own screen.</p>
-<figure><img src="pictures/exercise.webp" alt="A slide with an exercise: two sliders and a result that changes with them" loading="eager"><figcaption>A slide with an exercise: two sliders and a result that changes with them.</figcaption></figure>
-<h2>Say this to your agent</h2>
+</div>
+<figure><img src="pictures/exercise.webp" alt="A slide with an exercise: two sliders and a result that changes with them" width="1600" height="1000" loading="eager"><figcaption>A slide with an exercise: two sliders and a result that changes with them.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <div class="prompt">
 <div class="prompt__text">Add a slide where everyone can try out <span class="blank">how the room temperature changes the time a dough needs to rise</span>. Each person should be able to change <span class="blank">the temperature and the amount of starter</span> and see at once <span class="blank">how many hours it takes</span>. Below it, ask one question that the group can answer with it.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
-<h2>What happens</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="what-happens">What happens</h2>
+<div>
 <ul>
 <li>The agent programs the exercise and puts it on the slide with a button that starts it.</li>
 <li>Each person uses it alone. The others neither see nor disturb it. <strong>Done</strong> at its top right leads back to the board.</li>
 </ul>
-<h2>Good to know</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>Describe what people can change and what they should see. This helps more than a description of the technology.</li>
 <li>A laptop or a tablet is best for an exercise. On a phone, turn it sideways and zoom in.</li>
 <li>Try the exercise yourself before the workshop. Formulas and numbers can be wrong.</li>
 <li>The exercise has no access to the internet and saves nothing. Results that you want to keep go on sticky notes.</li>
 </ul>
-<h2>You can also say</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="you-can-also-say">You can also say</h2>
+<div>
 <ul class="say">
 <li><button type="button" data-say>Make a game where I drag each mistake to its cause.</button></li>
 <li><button type="button" data-say>The numbers look wrong. At 28 degrees it should take about four hours.</button></li>
 <li><button type="button" data-say>Make the buttons larger, some people use a tablet.</button></li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<a href="download.html" data-key="left" aria-label="Back: Put a file on a slide to download" title="Put a file on a slide to download">‹</a>
-<a class="steps__all" href="index.html">10 / 22<span> · Let everyone try something out</span></a>
-<a href="drawing.html" data-key="right" aria-label="Next: Show a drawing or a photo" title="Show a drawing or a photo">›</a>
+<a href="download.html" data-key="left"><span>Back</span><b>9. Put a file on a slide to download</b></a>
+<a href="drawing.html" data-key="right"><span>Next</span><b>11. Show a drawing or a photo</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>

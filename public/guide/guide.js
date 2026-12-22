@@ -1,4 +1,4 @@
-// The guide works without this file. It adds: fields inside a prompt, copying, and the arrow keys.
+// The guide works without this file. It adds: the form of the overview, fields inside a prompt, copying, and the arrow keys.
 const live = document.createElement('p')
 live.className = 'notice'
 live.setAttribute('role', 'status')
@@ -29,6 +29,23 @@ async function copy(text) {
 	tell('Copied. Paste it into your agent.')
 }
 
+// The form of the overview: what is typed in a field appears in the prompt below it
+for (const mark of document.querySelectorAll('[data-from]')) {
+	const field = document.getElementById(mark.dataset.from)
+	const example = field.value
+	const show = () => (mark.textContent = field.value.trim().replace(/\.$/, '') || '…')
+	field.addEventListener('input', show)
+	field.addEventListener('focus', () => {
+		mark.classList.add('is-edited')
+		if (field.value === example) field.select()
+	})
+	field.addEventListener('blur', () => mark.classList.remove('is-edited'))
+	show()
+}
+for (const form of document.querySelectorAll('form')) {
+	form.addEventListener('submit', (event) => event.preventDefault())
+}
+
 for (const blank of document.querySelectorAll('.blank')) {
 	blank.contentEditable = 'plaintext-only'
 	if (blank.contentEditable !== 'plaintext-only') blank.contentEditable = 'true'
@@ -47,14 +64,18 @@ for (const blank of document.querySelectorAll('.blank')) {
 	})
 }
 for (const button of document.querySelectorAll('[data-copy]')) {
-	button.addEventListener('click', () => copy(button.previousElementSibling.textContent.trim()))
+	button.addEventListener('click', () =>
+		// A space typed at the end of a field arrives as a non-breaking one
+		copy(button.previousElementSibling.textContent.replace(/\u00a0/g, ' ').trim()),
+	)
 }
 for (const button of document.querySelectorAll('[data-say]')) {
 	button.title = 'Copy'
 	button.addEventListener('click', () => copy(button.textContent.trim()))
 }
 document.addEventListener('keydown', (event) => {
-	if (event.target.isContentEditable || event.metaKey || event.ctrlKey || event.altKey) return
+	if (event.target.closest('input, video, [contenteditable]')) return
+	if (event.metaKey || event.ctrlKey || event.altKey) return
 	const key = { ArrowLeft: 'left', ArrowRight: 'right' }[event.key]
 	if (key) document.querySelector(`[data-key="${key}"]`)?.click()
 })

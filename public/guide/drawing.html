@@ -10,15 +10,21 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">On a slide</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>Show a drawing or a photo</h1>
 <p>The agent can draw processes, timelines and simple pictures. It can also place your own photos on a slide.</p>
-<figure><img src="pictures/drawing.webp" alt="A slide with a drawn timeline from feeding the starter to baking" loading="eager"><figcaption>A slide with a drawn timeline from feeding the starter to baking.</figcaption></figure>
-<h2>Say this to your agent</h2>
+</div>
+<figure><img src="pictures/drawing.webp" alt="A slide with a drawn timeline from feeding the starter to baking" width="1600" height="1000" loading="eager"><figcaption>A slide with a drawn timeline from feeding the starter to baking.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <div class="prompt">
 <div class="prompt__text">Draw <span class="blank">the way of a sourdough loaf from feeding the starter to baking</span> as a simple timeline on a slide. Mark <span class="blank">the steps where you only wait</span> in another colour.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
@@ -28,26 +34,39 @@
 <div class="prompt__text">Put the photo <span class="blank">crumb.jpg from my Downloads folder</span> on the slide <span class="blank">“What a good loaf looks like”</span>, large on the right. On the left, point out three things to look for.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
-<h2>What happens</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="what-happens">What happens</h2>
+<div>
 <ul>
 <li>The agent draws the picture for this slide, in the colours of your course.</li>
 <li>Everybody can draw and write on top of it during the workshop. The picture itself stays as it is.</li>
 </ul>
-<h2>Good to know</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>Drawings with boxes, lines, arrows and simple shapes work well. For a realistic picture, use a photo.</li>
 <li>Use only pictures that you are allowed to use.</li>
 </ul>
-<h2>You can also say</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="you-can-also-say">You can also say</h2>
+<div>
 <ul class="say">
 <li><button type="button" data-say>Make the arrows thicker and the text larger.</button></li>
 <li><button type="button" data-say>Turn the list on slide 4 into a diagram.</button></li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<a href="exercise.html" data-key="left" aria-label="Back: Let everyone try something out" title="Let everyone try something out">‹</a>
-<a class="steps__all" href="index.html">11 / 22<span> · Show a drawing or a photo</span></a>
-<a href="your-look.html" data-key="right" aria-label="Next: Use your own colours and your logo" title="Use your own colours and your logo">›</a>
+<a href="exercise.html" data-key="left"><span>Back</span><b>10. Let everyone try something out</b></a>
+<a href="your-look.html" data-key="right"><span>Next</span><b>12. Use your own colours and your logo</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>

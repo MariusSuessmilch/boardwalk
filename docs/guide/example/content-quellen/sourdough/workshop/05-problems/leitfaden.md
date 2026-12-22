@@ -6,7 +6,7 @@ duration: 13min
 # Do
 
 - Give pairs 6 minutes. Show how to place a note: press `N`, click, type. On a phone or tablet, tap the note tool first.
-- Read the notes aloud column by column and add what is missing.
+- Read the notes aloud row by row and add what is missing.
 
 # Answers
 

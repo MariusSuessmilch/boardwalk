@@ -10,37 +10,52 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">In the workshop</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>Set a timer for an exercise</h1>
 <p>You set a time, and everyone sees it running at the top right. A sound tells the group when the time is up.</p>
-<figure><img src="pictures/timer.webp" alt="The timer at the top right of the board while it is running" loading="eager"><figcaption>The timer at the top right of the board while it is running.</figcaption></figure>
-<h2>This is how it works</h2>
+</div>
+<figure><img src="pictures/timer.webp" alt="The timer at the top right of the board while it is running" width="1600" height="1000" loading="eager"><figcaption>The timer at the top right of the board while it is running.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="this-is-how-it-works">This is how it works</h2>
+<div>
 <ol>
 <li>Click the clock at the top right.</li>
 <li>Choose one of the times or type your own, for example <strong>5</strong> for five minutes.</li>
 <li>Start it. Click the time at the top right to pause it, to go on or to set it back.</li>
 </ol>
-<h2>Say this to your agent</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <p>The agent does not start the timer for you. It can plan the times:</p>
 <div class="prompt">
 <div class="prompt__text">Look at all exercises in the course <span class="blank">Sourdough at home</span>. Suggest a time for each one, write it on the slide, and add it to my trainer notes so that I know what to set on the timer.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
-<h2>Good to know</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>Only trainers can set the timer. The group sees the time that is left.</li>
 <li>The timer keeps running when you go to another slide.</li>
 <li>A browser plays sounds only after a person has clicked something on the page. Someone who has only watched may not hear the sound.</li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<a href="files.html" data-key="left" aria-label="Back: Hand out files during the workshop" title="Hand out files during the workshop">‹</a>
-<a class="steps__all" href="index.html">16 / 22<span> · Set a timer for an exercise</span></a>
-<a href="hide-slides.html" data-key="right" aria-label="Next: Keep a slide covered until its time comes" title="Keep a slide covered until its time comes">›</a>
+<a href="files.html" data-key="left"><span>Back</span><b>15. Hand out files during the workshop</b></a>
+<a href="hide-slides.html" data-key="right"><span>Next</span><b>17. Keep a slide covered until its time comes</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>

@@ -5,7 +5,7 @@
  *
  * Source: docs/guide/contents.json (rows and cards) and one Markdown file per page. Each page starts with `# title`, a
  * short explanation and a picture; a `text` code block is a prompt. A part of a prompt in [brackets] is an example that
- * the reader replaces: the website makes a field of it. The pictures are in public/guide/pictures/ and come from
+ * the reader replaces: the website makes a field of it. The form on the overview is the first prompt of build.md. The pictures are in public/guide/pictures/ and come from
  * scripts/guide/pictures.ts.
  *
  * The board serves the website under /guide/index.html without signing in (`npm start`, nginx and the dev server all
@@ -46,6 +46,17 @@ const address = (url: string) =>
 		: /^[\w-]+\.md$/.test(url)
 			? url.replace(/\.md$/, '.html')
 			: url
+
+/** Width and height of a WebP picture, so that the page keeps its place free while it loads. */
+function size(src: string): string {
+	const bytes = readFileSync(join(SITE, src))
+	if (bytes.toString('latin1', 12, 16) !== 'VP8X')
+		throw new Error(`${src}: not a WebP file with a size`)
+	return `width="${bytes.readUIntLE(24, 3) + 1}" height="${bytes.readUIntLE(27, 3) + 1}"`
+}
+
+const image = (src: string, alt: string, loading = 'eager') =>
+	`<img src="${src}" alt="${escape(alt)}" ${size(src)} loading="${loading}"${src.endsWith('-phone.webp') ? ' class="phone"' : ''}>`
 
 /** Inline Markdown: bold, code, links. */
 function inline(text: string): string {
@@ -106,7 +117,10 @@ ${items.map((item) => `<li><button type="button" data-say>${inline(item.slice(1,
 	return `<${tag}>\n${items.map((item) => `<li>${inline(item)}</li>`).join('\n')}\n</${tag}>`
 }
 
-/** Block Markdown: headings, paragraphs, pictures, lists, tables and `text` code blocks. Anything else is an error. */
+/**
+ * Block Markdown: headings, paragraphs, pictures, lists, tables, `text` code blocks and films (a link to an .mp4 file on
+ * a line of its own, with a picture of the same name). Anything else is an error.
+ */
 export function blocks(markdown: string, file: string): string {
 	const html: string[] = []
 	const lines = markdown.split('\n')
@@ -118,6 +132,7 @@ export function blocks(markdown: string, file: string): string {
 			return lines.slice(from, i)
 		}
 		const picture = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line)
+		const film = /^\[([^\]]+)\]\(([^)]+)\.mp4\)$/.exec(line)
 		if (!line.trim()) i++
 		else if (line.startsWith('```')) {
 			if (line !== '```text')
@@ -127,11 +142,19 @@ export function blocks(markdown: string, file: string): string {
 			i++
 		} else if (/^#{1,2} /.test(line)) {
 			const level = line.startsWith('## ') ? 2 : 1
-			html.push(`<h${level}>${inline(line.slice(level + 1))}</h${level}>`)
+			const text = line.slice(level + 1)
+			const id = level === 2 ? ` id="${text.toLowerCase().replace(/[^a-z0-9]+/g, '-')}"` : ''
+			html.push(`<h${level}${id}>${inline(text)}</h${level}>`)
 			i++
 		} else if (picture) {
 			html.push(
-				`<figure><img src="${address(picture[2])}" alt="${escape(picture[1])}" loading="${html.length < 4 ? 'eager' : 'lazy'}"><figcaption>${inline(picture[1])}.</figcaption></figure>`,
+				`<figure>${image(address(picture[2]), picture[1], html.length < 4 ? 'eager' : 'lazy')}<figcaption>${inline(picture[1])}.</figcaption></figure>`,
+			)
+			i++
+		} else if (film) {
+			const poster = `${address(film[2])}.webp`
+			html.push(
+				`<figure><video src="${address(`${film[2]}.mp4`)}" poster="${poster}" ${size(poster)} aria-label="${escape(film[1])}" controls playsinline preload="none"></video><figcaption>${inline(film[1])}.</figcaption></figure>`,
 			)
 			i++
 		} else if (line.startsWith('|')) html.push(table(take((text) => text.startsWith('|'))))
@@ -194,74 +217,138 @@ ${body}
 </html>
 `
 
-const card = (page: Page, number: number) => `<li>
-<a class="slide" href="${page.file}.html">
-<img src="${page.picture.src}" alt="" loading="${number <= 4 ? 'eager' : 'lazy'}">
-<span class="slide__title">${escape(page.title)}</span>
-<span class="slide__text">${escape(page.card)}</span>
-</a>
-</li>`
+const GITHUB = 'https://github.com/MariusSuessmilch/boardwalk'
+
+const header = (contents: string) => `<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="${contents}">Contents</a><a href="${GITHUB}" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+</header>`
+
+const footer = `<footer>
+<p>Boardwalk is free software under the AGPL-3.0. <a href="${GITHUB}" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>
+</footer>`
+
+/**
+ * The form of the overview, made from the first prompt of build.md: each line `Label: [example]` becomes a field, and
+ * guide.js writes what is typed there into the text below.
+ */
+function worksheet(pages: Page[]): string {
+	const markdown = pages.find((page) => page.file === 'build')?.markdown ?? ''
+	const text = /```text\n([^]*?)\n```/.exec(markdown)?.[1] ?? ''
+	const fields = [...text.matchAll(/^(.+): \[(.+)\]$/gm)].map(([, label, example], i) => ({
+		id: `field-${i + 1}`,
+		label,
+		example,
+	}))
+	if (!fields.length)
+		throw new Error('build.md: the first prompt has no lines like “Topic: [example]”')
+	let i = 0
+	const sentence = escape(text.replace(/\]\n/g, ']. ').replace(/\n+/g, ' ')).replace(
+		/\[([^\]]+)\]/g,
+		(_all, example: string) =>
+			i < fields.length ? `<mark data-from="${fields[i++].id}">${example}</mark>` : example,
+	)
+	return `<form class="worksheet" aria-labelledby="describe">
+<h2 id="describe">Describe your workshop</h2>
+${fields
+	.map(
+		({ id, label, example }) =>
+			`<label for="${id}"><span>${escape(label)}</span><input id="${id}" value="${escape(example)}" autocomplete="off"></label>`,
+	)
+	.join('\n')}
+<div class="worksheet__result">
+<h2>Give this to your agent</h2>
+<p>${sentence}</p>
+<button type="button" class="button" data-copy>Copy the prompt</button>
+</div>
+</form>`
+}
 
 function overview({ contents, pages }: ReturnType<typeof readPages>): string {
-	const rows = contents.rows
-		.map(
-			({ name }) => `<section class="row">
-<h2>${escape(name)}</h2>
-<ul class="slides">
-${pages
-	.map((page, i) => (page.row === name ? card(page, i + 1) : ''))
-	.filter(Boolean)
+	const number = (page: Page) => pages.indexOf(page) + 1
+	const rows = contents.rows.map(({ name }) => {
+		const own = pages.filter((page) => page.row === name)
+		return `<section>
+<h3>${escape(name)}</h3>
+<ol start="${number(own[0])}">
+${own
+	.map(
+		(page) =>
+			`<li><a href="${page.file}.html"><span>${escape(page.title)}</span><b>${number(page)}</b></a></li>`,
+	)
 	.join('\n')}
-</ul>
-</section>`,
-		)
-		.join('\n')
+</ol>
+</section>`
+	})
 	return html(
 		contents.title,
 		'Boardwalk is a free whiteboard for workshops. An AI agent such as Claude Code builds the board from your description.',
-		`<header class="intro">
-<div class="intro__text">
-<img class="logo" src="logo.svg" alt="Boardwalk" width="220" height="40">
+		`${header('#contents')}
+<main>
+<div class="opening">
+<div class="opening__text">
 <h1>Boardwalk is a free whiteboard for workshops</h1>
 <p>You describe your workshop to an AI agent such as Claude Code, and the agent builds the board. Boardwalk is optimised for this: it brings the instructions an agent needs and checks every slide the agent builds.</p>
 <p>In the browser it uses 5 to 10 times less memory than Miro (<a href="#memory">how we measured</a>).</p>
-<p class="intro__actions"><a class="button" href="start.html">Start Boardwalk</a><a class="button button--quiet" href="build.html">Build a board with one prompt</a></p>
+<p><a href="build.html#watch-how-it-goes">Watch how a board is built and used</a> (35 seconds).</p>
+<p class="opening__first">Boardwalk is not on your computer yet? <a href="start.html">Start&nbsp;Boardwalk</a> first.</p>
 </div>
-<video class="intro__film" src="pictures/tour.mp4" poster="pictures/tour.webp" controls playsinline preload="none"></video>
-</header>
-<main>
-<p class="lead">Each page shows one thing you can build, with a prompt to copy.</p>
-${rows}
-<p class="measured" id="memory">Memory measured on 22 December 2026 in Chrome on a Mac, with the same course of about 100 slides: Boardwalk 80 to 220 MB, Miro 1,110 to 1,360 MB.</p>
+${worksheet(pages)}
+</div>
+<section class="band" aria-label="A quiz on the board and on a phone">
+<figure><a href="quiz.html">${image('pictures/quiz.webp', 'A quiz question on the board with the answers of the group')}</a><figcaption>You lead the quiz on the board.</figcaption></figure>
+<figure class="band__phone"><a href="quiz.html">${image('pictures/quiz-phone.webp', 'The same question on a phone')}</a><figcaption>The group answers on their own devices.</figcaption></figure>
+</section>
+<section class="contents" id="contents">
+<h2>Contents</h2>
+<p>Each page shows one thing you can build, with a prompt to copy.</p>
+<div class="contents__columns">
+${rows.join('\n')}
+<section id="memory">
+<h3>Memory in the browser</h3>
+<p>Boardwalk 80 to 220 MB, Miro 1,110 to 1,360 MB. Measured on 22 December 2026 in Chrome on a Mac, with the same course of about 100 slides.</p>
+</section>
+</div>
+</section>
 </main>
 ${footer}`,
 	)
 }
 
-const footer = `<footer>
-<p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>
-</footer>`
-
+/** A page: title, explanation and picture at the top, then one section per heading with the heading at its side. */
 function single(pages: Page[], i: number): string {
 	const page = pages[i]
-	const step = (to: Page | undefined, arrow: string, label: string) =>
+	const [opening, ...sections] = blocks(page.markdown, `${page.file}.md`).split(/\n(?=<h2)/)
+	const [figure] = /<figure>[^]*?<\/figure>/.exec(opening) ?? ['']
+	const step = (to: Page | undefined, side: 'left' | 'right') =>
 		to
-			? `<a href="${to.file}.html" data-key="${label}" aria-label="${label === 'left' ? 'Back' : 'Next'}: ${escape(to.title)}" title="${escape(to.title)}">${arrow}</a>`
-			: `<span aria-hidden="true">${arrow}</span>`
+			? `<a href="${to.file}.html" data-key="${side}"><span>${side === 'left' ? 'Back' : 'Next'}</span><b>${pages.indexOf(to) + 1}. ${escape(to.title)}</b></a>`
+			: `<a href="index.html#contents"><span>All pages</span><b>Contents</b></a>`
 	return html(
 		`${page.title} · Boardwalk guide`,
 		page.card,
-		`<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">${escape(page.row)}</span>
-</header>
-<main class="page">
-${blocks(page.markdown, `${page.file}.md`)}
+		`${header('index.html#contents')}
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
+${opening.replace(figure, '').trim()}
+</div>
+${figure}
+</div>
+${sections
+	.map((section) => {
+		const end = section.indexOf('</h2>') + 5
+		return `<section class="part">
+${section.slice(0, end)}
+<div>${section.slice(end)}
+</div>
+</section>`
+	})
+	.join('\n')}
 </main>
 <nav class="steps" aria-label="Pages">
-${step(pages[i - 1], '‹', 'left')}
-<a class="steps__all" href="index.html">${i + 1} / ${pages.length}<span> · ${escape(page.title)}</span></a>
-${step(pages[i + 1], '›', 'right')}
+${step(pages[i - 1], 'left')}
+${step(pages[i + 1], 'right')}
 </nav>
 ${footer}`,
 	)

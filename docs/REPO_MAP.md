@@ -52,7 +52,7 @@ Quick lookup for where things live. Read `CLAUDE.md` for architecture and conven
 - `docs/components/quiz.md` — guide for slide authors on the quiz component; `docs/boardwalk/` — logo and icon of the Boardwalk design system.
 - `scripts/board-content/` — content import and visual check; `scripts/board-e2e/` — browser end-to-end tests (course boards: `kurs-board.ts`, quiz: `quiz.ts`, files: `dateien.ts`); `scripts/board-perf/` — performance measurement.
 - `scripts/start.ts` — `npm start`: the whole board in one process; `scripts/look.ts` — `npm run look`: pictures of the running board.
-- `scripts/guide/` — builds the picture guide `docs/guide/` → `public/guide/` (`npm run guide`) and takes its pictures (`npm run guide:pictures`).
+- `scripts/guide/` — builds the picture guide `docs/guide/` → `public/guide/` (`npm run guide`) and takes its pictures (`npm run guide:pictures`) and films (`npm run guide:film`, `npm run guide:folding`).
 - `scripts/gen-openapi.ts`, `scripts/debt-scan.sh`, `scripts/validate-agents-md.sh`.
 
 ## Common change paths

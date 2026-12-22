@@ -6,7 +6,7 @@ Describe your workshop the way you would describe it to a colleague. The agent p
 
 ## Say this to your agent
 
-The parts in brackets are an example. Replace them with your own workshop.
+The topic, the group and the goal are an example. Replace them with your own.
 
 ```text
 Build a board for my workshop with Boardwalk.
@@ -18,6 +18,10 @@ Afterwards everyone should be able to: [look after a starter and bake a first lo
 Make about [8] slides. Include a quiz, an exercise where the group puts up sticky notes, and short notes for me as the trainer. Ask me when you need facts that you do not have. When you are done, start the board and give me two links: one for me and one for my group.
 ```
 
+## Watch how it goes
+
+[A board is described, built and used, in 35 seconds](../../public/guide/pictures/tour.mp4)
+
 ## What happens
 
 - The agent builds the course and starts the board. For eight slides it needs about ten to twenty minutes.
@@ -26,7 +30,7 @@ Make about [8] slides. Include a quiz, an exercise where the group puts up stick
 ## Good to know
 
 - The more you say about your group and your goal, the better the first version fits.
-- You can give the agent material: “Use the notes in [my-notes.docx] in my Downloads folder.”
+- You can give the agent material: “Use the notes in the file my-notes.docx in my Downloads folder.”
 - Check the facts on the slides yourself. The agent can be wrong.
 - Write your prompts in the language you like. The slides get the language you ask for.
 

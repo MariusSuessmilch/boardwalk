@@ -10,21 +10,31 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">Afterwards</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>When something does not work</h1>
 <p>Tell your agent what you see. It can look into the program and usually finds the cause itself.</p>
-<figure><img src="pictures/help.webp" alt="The notice on the board when the connection is lost" loading="eager"><figcaption>The notice on the board when the connection is lost.</figcaption></figure>
-<h2>Say this to your agent</h2>
+</div>
+<figure><img src="pictures/help.webp" alt="The notice on the board when the connection is lost" width="1600" height="1000" loading="eager"><figcaption>The notice on the board when the connection is lost.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <div class="prompt">
 <div class="prompt__text">Something is wrong with my board. I did this: <span class="blank">I opened the link for my group on my phone</span>. I expected this: <span class="blank">the board</span>. I see this instead: <span class="blank">the page does not load</span>. Find the cause, fix it and tell me in simple words what it was.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
 <p>A screenshot helps. You can drag it into the window of most agents.</p>
-<h2>Common cases</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="common-cases">Common cases</h2>
+<div>
 <div class="table"><table>
 <thead><tr><th>What you see</th><th>What helps</th></tr></thead>
 <tbody>
@@ -36,16 +46,21 @@
 <tr><td>The slides look different from what I wanted.</td><td>Name the slide and say what bothers you: “Slide 4: the text is too small.”</td></tr>
 </tbody>
 </table></div>
-<h2>Good to know</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>Try everything once with a second device before the workshop: open the link, put up a note, answer the quiz.</li>
 <li>You found a mistake in Boardwalk itself? <a href="https://github.com/MariusSuessmilch/boardwalk/issues" target="_blank" rel="noopener noreferrer">Report it on GitHub</a>. Do not put personal data into the report.</li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<a href="language.html" data-key="left" aria-label="Back: Use another language" title="Use another language">‹</a>
-<a class="steps__all" href="index.html">22 / 22<span> · When something does not work</span></a>
-<span aria-hidden="true">›</span>
+<a href="language.html" data-key="left"><span>Back</span><b>21. Use another language</b></a>
+<a href="index.html#contents"><span>All pages</span><b>Contents</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>

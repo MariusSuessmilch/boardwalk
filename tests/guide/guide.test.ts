@@ -39,9 +39,29 @@ describe('picture guide', () => {
 					expect(content, `${path} refers to ${address}`).toContain(`id="${address.slice(1)}"`)
 					continue
 				}
-				expect(existsSync(resolve(folder, address)), `${path} refers to ${address}`).toBe(true)
+				const [file, id] = address.split('#')
+				expect(existsSync(resolve(folder, file)), `${path} refers to ${address}`).toBe(true)
+				if (id)
+					expect(files.get(`public/guide/${file}`), `${path} refers to ${address}`).toContain(
+						`id="${id}"`,
+					)
 			}
 		}
+	})
+
+	it('has a form on the overview that makes the first prompt of build.md', () => {
+		const overview = files.get('public/guide/index.html') ?? ''
+		const marks = [...overview.matchAll(/data-from="([^"]+)">([^<]+)</g)]
+		expect(marks.length).toBe(3)
+		for (const [, id, example] of marks)
+			expect(overview).toContain(`<input id="${id}" value="${example}"`)
+		const words = (text: string) =>
+			text
+				.replace(/<[^>]+>|[[\].]/g, '')
+				.split(/\s+/)
+				.join(' ')
+		const [first] = promptsOf(readFileSync(join(SOURCE, 'build.md'), 'utf8'))
+		expect(words(overview)).toContain(words(first))
 	})
 
 	it('README.md: same first prompts as the guide, links and pictures exist', () => {

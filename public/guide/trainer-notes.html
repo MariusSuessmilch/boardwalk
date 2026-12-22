@@ -10,39 +10,58 @@
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="bar">
-<a class="bar__home" href="index.html"><img src="icon.svg" alt="" width="28" height="28"> Boardwalk guide</a>
-<span class="bar__row">On a slide</span>
+<header class="top">
+<a class="logo" href="index.html"><img src="logo.svg" alt="Boardwalk" width="181" height="27"></a>
+<nav aria-label="Guide"><a href="index.html#contents">Contents</a><a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 </header>
-<main class="page">
+<main>
+<div class="opening opening--page">
+<div class="opening__text">
 <h1>Get notes for yourself</h1>
 <p>The trainer guide shows notes next to each slide: what to show, what to ask, how long it takes. Only you see it. Your group does not.</p>
-<figure><img src="pictures/trainer-notes.webp" alt="The trainer guide on the right side of the board, next to the slide" loading="eager"><figcaption>The trainer guide on the right side of the board, next to the slide.</figcaption></figure>
-<h2>Say this to your agent</h2>
+</div>
+<figure><img src="pictures/trainer-notes.webp" alt="The trainer guide on the right side of the board, next to the slide" width="1600" height="1000" loading="eager"><figcaption>The trainer guide on the right side of the board, next to the slide.</figcaption></figure>
+</div>
+<section class="part">
+<h2 id="say-this-to-your-agent">Say this to your agent</h2>
+<div>
 <div class="prompt">
 <div class="prompt__text">Write trainer notes for every slide of the course <span class="blank">Sourdough at home</span>: what I show, one question for the group, and how many minutes it takes. All slides together should fit into <span class="blank">two hours</span>. Keep the notes short, and do not repeat what is on the slide.</div>
 <button type="button" class="button" data-copy>Copy the prompt</button>
 </div>
-<h2>What happens</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="what-happens">What happens</h2>
+<div>
 <ul>
 <li>A click on <strong>Trainer guide</strong> at the top right opens the notes. They follow you from slide to slide.</li>
 <li>You can open them in a window of their own, for example on a second screen. Your group does not see them while you share the board.</li>
 </ul>
-<h2>Good to know</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="good-to-know">Good to know</h2>
+<div>
 <ul>
 <li>The notes are only visible to trainers. A participant cannot open them.</li>
 <li>Anything that is on the slide itself is visible to everyone. Solutions belong into the notes.</li>
 </ul>
-<h2>You can also say</h2>
+</div>
+</section>
+<section class="part">
+<h2 id="you-can-also-say">You can also say</h2>
+<div>
 <ul class="say">
 <li><button type="button" data-say>I only have 90 minutes. What can I leave out? Change the notes accordingly.</button></li>
 <li><button type="button" data-say>Add a solution for the exercise on slide 6 to my notes.</button></li>
 </ul>
+</div>
+</section>
 </main>
 <nav class="steps" aria-label="Pages">
-<a href="your-look.html" data-key="left" aria-label="Back: Use your own colours and your logo" title="Use your own colours and your logo">‹</a>
-<a class="steps__all" href="index.html">13 / 22<span> · Get notes for yourself</span></a>
-<a href="tools.html" data-key="right" aria-label="Next: Write and draw together" title="Write and draw together">›</a>
+<a href="your-look.html" data-key="left"><span>Back</span><b>12. Use your own colours and your logo</b></a>
+<a href="tools.html" data-key="right"><span>Next</span><b>14. Write and draw together</b></a>
 </nav>
 <footer>
 <p>Boardwalk is free software under the AGPL-3.0. <a href="https://github.com/MariusSuessmilch/boardwalk" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>
