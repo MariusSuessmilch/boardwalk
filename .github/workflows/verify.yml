@@ -25,19 +25,21 @@ jobs:
     name: Build & test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Check nginx.conf in the same image and at the same place as in the web container. The upstream "sync" exists
       # only in the Compose network, but nginx -t has to resolve the name.
       - name: nginx -t
         run: docker run --rm --add-host sync:127.0.0.1 -v "$PWD/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:alpine nginx -t
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
       - run: npm install --no-audit --no-fund
+      # Known holes in the packages that run on the server or in the browser of a participant
+      - run: npm audit --omit=dev
       - run: npm run docs:api:check
       - run: npm run format:check
         continue-on-error: true
@@ -52,7 +54,7 @@ jobs:
 
       - name: vitest
         run: npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: test-results

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { PDFDocumentProxy } from 'pdfjs-dist'
+import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist'
 
 type PdfJs = typeof import('pdfjs-dist')
 
@@ -27,6 +27,8 @@ function loadPdfJs(): Promise<PdfJs> {
 
 interface Entry {
 	promise: Promise<PDFDocumentProxy>
+	/** Ladevorgang; er gibt Dokument und Worker wieder frei */
+	task?: PDFDocumentLoadingTask
 	refs: number
 	timer?: ReturnType<typeof setTimeout>
 }
@@ -36,8 +38,12 @@ const documents = new Map<string, Entry>()
 function acquire(src: string): Promise<PDFDocumentProxy> {
 	let entry = documents.get(src)
 	if (!entry) {
-		const promise = loadPdfJs().then((lib) => lib.getDocument({ url: src }).promise)
-		entry = { promise, refs: 0 }
+		const neu: Entry = {
+			refs: 0,
+			promise: loadPdfJs().then((lib) => (neu.task = lib.getDocument({ url: src })).promise),
+		}
+		entry = neu
+		const { promise } = neu
 		documents.set(src, entry)
 		promise.catch(() => documents.delete(src))
 	}
@@ -53,7 +59,7 @@ function release(src: string) {
 	if (entry.refs > 0) return
 	entry.timer = setTimeout(() => {
 		documents.delete(src)
-		entry.promise.then((doc) => doc.destroy()).catch(() => {})
+		entry.promise.then(() => entry.task?.destroy()).catch(() => {})
 	}, RELEASE_MS)
 }
 

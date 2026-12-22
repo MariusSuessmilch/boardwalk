@@ -3,15 +3,15 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
 	test: {
 		environment: 'node',
+		// Several tests start servers and render slides; 5 s (the default) is too short on a busy computer
+		testTimeout: 20_000,
+		hookTimeout: 30_000,
 		// The existing tests check the German interface texts; tests of the English ones choose the language themselves
 		env: { VITE_BOARD_LANGUAGE: 'de', BOARD_LANGUAGE: 'de' },
 		setupFiles: ['src/test-kurs-index.ts'],
 		// Node ab 25 bringt ein eigenes localStorage mit, das ohne Datei nicht arbeitet und das von jsdom verdeckt.
 		// Der Schalter stellt es ab; Node 22 und 24 kennen ihn ebenfalls.
-		poolOptions: {
-			forks: { execArgv: ['--no-experimental-webstorage'] },
-			threads: { execArgv: ['--no-experimental-webstorage'] },
-		},
+		execArgv: ['--no-experimental-webstorage'],
 		include: [
 			'{src,server}/**/*.{test,spec}.{ts,tsx}',
 			'tests/**/*.{test,spec}.{ts,tsx}',

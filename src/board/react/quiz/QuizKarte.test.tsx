@@ -48,7 +48,7 @@ const steuerung = (phase: QuizSteuerung['phase'], frage = 1): QuizSteuerung => (
 
 interface Aufbau {
 	kurs: KursState
-	senden: ReturnType<typeof vi.fn>
+	senden: ReturnType<typeof vi.fn<(text: string) => boolean>>
 	kanal: ReturnType<typeof erzeugeQuizKanal>
 	ansicht: ReturnType<typeof render>
 }
@@ -67,7 +67,7 @@ function aufbau(
 	const kurs = new KursState(new Y.Doc(), { readOnly: opts.schreibbar === false })
 	if (opts.steuerung) kurs.doc.getMap('quiz').set(KEY, opts.steuerung)
 	if (opts.stand) kurs.doc.getMap('quizStand').set(KEY, opts.stand)
-	const senden = vi.fn(() => true)
+	const senden = vi.fn<(text: string) => boolean>(() => true)
 	const kanal = erzeugeQuizKanal({ senden, verbunden: () => true })
 	if (opts.meine) {
 		kanal.empfange(
@@ -751,7 +751,7 @@ describe('QuizKarte: lokaler Lauf (Dev) und Probelauf in der Vorlage', () => {
 	it('Vorlage als Freelancer (nur lesend): Antwort geht an den Kanal, keine Steuerknöpfe', async () => {
 		const kurs = new KursState(new Y.Doc(), { readOnly: true })
 		kurs.doc.getMap('quiz').set(KEY, steuerung('frage', 1))
-		const senden = vi.fn(() => true)
+		const senden = vi.fn<(text: string) => boolean>(() => true)
 		const wert: QuizKontextWert = {
 			...STANDARD_QUIZ_KONTEXT,
 			kurs,

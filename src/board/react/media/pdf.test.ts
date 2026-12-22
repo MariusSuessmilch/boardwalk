@@ -8,9 +8,9 @@ vi.mock('./pdf-worker?worker&url', () => ({ default: '/assets/pdf-worker-test.js
 vi.mock('pdfjs-dist', () => ({
 	GlobalWorkerOptions: worker.options,
 	getDocument: () => ({
+		destroy: () => Promise.resolve(),
 		promise: Promise.resolve({
 			numPages: 3,
-			destroy: () => Promise.resolve(),
 			getPage: async () => ({
 				getViewport: ({ scale }: { scale: number }) => ({
 					width: 100 * scale,
