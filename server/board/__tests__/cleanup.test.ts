@@ -199,7 +199,8 @@ describe('cleanup.run in Vorlage und Kurs-Boards', () => {
 		// gewöhnlicher Raum zum Vergleich: altes Archiv geht
 		writeAged(file('k1', 'backups', 'kurs-2026-01-01T00-00-00-000Z.bin'), 0)
 
-		const result = await server.hocuspocus.cleanup.run(new Date('2026-11-19T12:00:00Z'))
+		// today, because writeAged counts the age of a file from today
+		const result = await server.hocuspocus.cleanup.run(new Date())
 		for (const [raum, board] of [
 			[K, `${K}/trail`],
 			['vorlage', 'vorlage/trail'],
