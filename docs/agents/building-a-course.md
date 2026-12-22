@@ -23,6 +23,8 @@ The person has probably read the [picture guide](../guide/README.md). It shows e
 | "People outside my network"                | `npm start -- --share`                                                                                                    |
 | "Put it on my server"                      | [`docs/self-hosting.md`](../self-hosting.md), later "Put it on a running server"                                          |
 | "The menus in German"                      | `BOARD_LANGUAGE=de npm start`                                                                                             |
+| "Stop the board"                           | `npm start -- --stop`                                                                                                     |
+| "Is there a newer version?"                | `git pull`, `npm install`, then stop and start again. Boards and links stay                                               |
 | "I lost my trainer link"                   | `npm start` prints it again                                                                                               |
 
 ## What you need on the machine
@@ -517,19 +519,27 @@ This is the way to hand over a course. Finish in this order:
 1. Run the import and read the summary.
 2. Fix every `Hinweis:` line and import again.
 3. Look at every slide as a picture (`--pictures`).
-4. Start the board and create the board for the group. Keep the command running (in the background, if your tool can do that):
+4. Start the board and create the board for the group:
 
    ```bash
-   npm start -- --course mini --group "Team"
+   npm start -- --course mini --group "Team" --background
    ```
 
-   The command builds the app when needed, runs the whole board on one port (8400), creates the trainer and prints the links. `--name "Anna"` names the trainer on the first start, `--port <port>` chooses another port. If Boardwalk already runs, the same command creates the board in the running one, brings changed slides to the boards, prints the links and ends. While it runs, every new import reaches it: a new course can be used at once, and the boards of a changed course show the new slides. Links, notes and quiz results stay.
+   The command builds the app when needed, runs the whole board on one port (8400), creates the trainer and prints the links. The board is named after the course and the group ("Mini course · Team"), and the group sees this name. With `--background` the command ends as soon as the links are there and Boardwalk keeps running, also after your session; `npm start -- --stop` saves everything and stops it. Without `--background` it runs until Ctrl+C. `--name "Anna"` names the trainer on the first start, `--port <port>` chooses another port. If Boardwalk already runs, the same command creates the board in the running one, brings changed slides to the boards, prints the links and ends. While it runs, every new import reaches it: a new course can be used at once, and the boards of a changed course show the new slides. Links, notes and quiz results stay.
 
-5. Hand over both links in plain words, for example:
+5. Look at the running board the way the trainer and the group will see it, and open the pictures:
 
-   - "This link is yours as the trainer. Open it on this computer and keep it to yourself: `http://localhost:8400/auth/invite?token=…`"
+   ```bash
+   npm run look -- --course mini --group "Team" --to <folder outside the clone>
+   ```
+
+   It writes `trainer.png`, `phone.png` and one `guest-….png` per slide, joins under the name "Preview" and changes nothing on the board.
+
+6. Hand over both links in plain words. The trainer's link opens the board of this group directly, so copy it completely. For example:
+
+   - "This link is yours as the trainer. Open it on this computer and keep it to yourself: `http://localhost:8400/auth/invite?token=…&next=…`"
    - "Send this link to your group. They type their name and join, without an account: `http://192.168.…:8400/g/…`"
 
-   Tell the person that the group link works for people in the same network (for example the same Wi-Fi) and only while Boardwalk is running, and how to start it again: `npm start` in the folder of the clone.
+   Tell the person that the group link works for people in the same network (for example the same Wi-Fi) and only while Boardwalk is running, and what to say to you to start it again after a restart of the computer ("Start my board again and give me the links"). Mention that more ideas with prompts are in the board's menu ☰ under "Ideas and prompts".
 
 People outside the network need `npm start -- --share`. It opens a tunnel through Cloudflare with the free program `cloudflared`, and then anyone who has a group link can join from anywhere. Ask the person before you use it. For a board that is always on, see [`docs/self-hosting.md`](../self-hosting.md).

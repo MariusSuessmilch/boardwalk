@@ -62,12 +62,12 @@ export function BoardHeader({
 	onCopyGruppenlink,
 }: Props) {
 	const [open, setOpen] = useState(false)
-	// Kurs-Board: „… <Trainer> “ und „Gruppe <Nr>“ bzw. „Group <Nr>“ (je nach Sprache beim Anlegen) getrennt, damit
-	// beim Kürzen die Gruppe stehen bleibt; das
-	// Leerzeichen bleibt im ersten Teil, so ergibt der Text beider Teile den vollen Namen
+	// Kurs-Board: „… <Trainer> “ und „Gruppe <Nr>“ bzw. „Group <Nr>“ (je nach Sprache beim Anlegen) oder „<Kurs> “ und
+	// „· <Gruppe>“ (`npm start`) getrennt, damit beim Kürzen die Gruppe stehen bleibt; das Leerzeichen
+	// bleibt im ersten Teil, so ergibt der Text beider Teile den vollen Namen
 	const schnitt =
 		art === 'kurs-board'
-			? Math.max(boardName.lastIndexOf(' Gruppe '), boardName.lastIndexOf(' Group '))
+			? Math.max(...[' Gruppe ', ' Group ', ' · '].map((teil) => boardName.lastIndexOf(teil)))
 			: -1
 	const nameTeile =
 		schnitt > 0 ? ([boardName.slice(0, schnitt + 1), boardName.slice(schnitt + 1)] as const) : null
@@ -166,6 +166,16 @@ export function BoardHeader({
 						{t('Keyboard shortcuts', 'Tastenkürzel')}
 						<kbd>?</kbd>
 					</button>
+					{staff && (
+						<button
+							type="button"
+							role="menuitem"
+							data-menu="guide"
+							onClick={run(() => window.open('/guide/index.html', '_blank', 'noopener'))}
+						>
+							{t('Ideas and prompts', 'Ideen und Prompts (Englisch)')}
+						</button>
+					)}
 					<button type="button" role="menuitem" data-menu="settings" onClick={run(onSettings)}>
 						{t('Settings …', 'Einstellungen …')}
 					</button>

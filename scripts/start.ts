@@ -6,6 +6,8 @@
  *   npm start -- --course <id> --group "<name>"          also creates the board of this group, if there is none yet
  *   npm start -- --share                                 also reachable from outside this network, through a tunnel
  *   npm start -- --port <port>                           another port than 8400
+ *   npm start -- --background                            prints the links and ends, Boardwalk keeps running (for agents)
+ *   npm start -- --stop                                  saves everything and stops the running Boardwalk
  *
  * When Boardwalk is already running, the command uses it: it creates the board, brings changed slides to the boards,
  * prints the links and ends. While it runs, it notices every new import (scripts/board-content/import.ts): a new course
@@ -22,10 +24,14 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createSocket } from 'node:dgram'
 import {
+	closeSync,
 	existsSync,
+	mkdirSync,
 	mkdtempSync,
+	openSync,
 	readdirSync,
 	readFileSync,
+	rmSync,
 	statSync,
 	watchFile,
 	writeFileSync,
@@ -39,6 +45,13 @@ const ROOT = resolve(import.meta.dirname, '..')
 const WEB_DIR = join(ROOT, 'node_modules', '.cache', 'boardwalk-web')
 const DEFAULT_PORT = 8400
 const TRAINER_EMAIL = 'trainer@boardwalk.local'
+const DATA_DIR = resolve(process.env.AUTH_DATA_DIR ?? join(ROOT, 'server', 'data'))
+/** Which process runs Boardwalk (`{ pid, port }`), for `--stop` */
+const RUNNING_FILE = join(DATA_DIR, 'running.json')
+/** Output of a Boardwalk in the background. It holds the links, so it lies with the other secrets. */
+const LOG_FILE = join(DATA_DIR, 'boardwalk.log')
+/** Last line of the output once everything is ready */
+const READY = 'When your agent changes the slides, the boards show them by themselves.'
 
 /** Ends with a message for a person, without a stack trace. */
 function stop(message: string): never {
@@ -181,7 +194,7 @@ function client(local: string, token: string) {
 			let res = await post('/board/kurs-boards', body)
 			// A running board needs a moment to notice a course that was imported just now
 			for (let i = 0; !res.ok && i < 3; i++) {
-				await new Promise((r) => setTimeout(r, 1000))
+				await wait(1000)
 				res = await post('/board/kurs-boards', body)
 			}
 			if (!res.ok) stop(`The board could not be created: ${await res.text()}`)
@@ -200,6 +213,51 @@ function client(local: string, token: string) {
 	}
 }
 
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+const answers = async (port: number) =>
+	(await fetch(`http://localhost:${port}/healthz`).catch(() => null))?.ok ?? false
+
+/** Stops the running Boardwalk. The server saves all boards before it ends (server/sync.ts). */
+async function stopRunning(): Promise<void> {
+	const running = existsSync(RUNNING_FILE)
+		? (JSON.parse(readFileSync(RUNNING_FILE, 'utf8')) as { pid: number; port: number })
+		: null
+	if (!running || !(await answers(running.port))) return console.log('Boardwalk is not running.')
+	process.kill(running.pid, 'SIGINT')
+	for (let i = 0; i < 150; i++) {
+		if (await portIsFree(running.port)) {
+			return console.log('Boardwalk has stopped. Everything on the boards is saved.')
+		}
+		await wait(100)
+	}
+	stop('Boardwalk did not stop within 15 seconds.')
+}
+
+/** Starts this command again as a process of its own, waits until the links are there, prints them and ends. */
+async function startInBackground(args: string[]): Promise<void> {
+	mkdirSync(DATA_DIR, { recursive: true })
+	const log = openSync(LOG_FILE, 'w', 0o600)
+	const child = spawn(process.execPath, [...process.execArgv, process.argv[1], ...args], {
+		cwd: ROOT,
+		detached: true,
+		stdio: ['ignore', log, log],
+		env: { ...process.env, BOARDWALK_BACKGROUND: '1' },
+	})
+	closeSync(log)
+	let ended = false
+	child.once('exit', () => (ended = true))
+	child.once('error', () => (ended = true))
+	for (;;) {
+		const output = readFileSync(LOG_FILE, 'utf8')
+		if (output.includes(READY) || ended) {
+			console.log(output)
+			process.exit(ended ? 1 : 0)
+		}
+		await wait(200)
+	}
+}
+
 async function main() {
 	const { values } = parseArgs({
 		options: {
@@ -207,6 +265,8 @@ async function main() {
 			course: { type: 'string' },
 			group: { type: 'string' },
 			share: { type: 'boolean', default: false },
+			background: { type: 'boolean', default: false },
+			stop: { type: 'boolean', default: false },
 			port: { type: 'string', default: String(process.env.PORT ?? DEFAULT_PORT) },
 		},
 	})
@@ -214,11 +274,18 @@ async function main() {
 	const port = Number(values.port)
 	if (!Number.isInteger(port) || port < 1 || port > 65535) stop(`Not a port: ${values.port}`)
 	process.chdir(ROOT)
+	if (values.stop) return stopRunning()
 	process.env.LOG_LEVEL ??= 'warn'
 	const local = `http://localhost:${port}`
 	const running = !(await portIsFree(port))
 
+	if (!running && values.background) {
+		return startInBackground(process.argv.slice(2).filter((arg) => arg !== '--background'))
+	}
+
 	if (!running) {
+		// Guests see the name too. The group comes last: a long name is shortened at its start.
+		process.env.BOARD_NAME_PATTERN ||= '{course} · {group}'
 		await buildWhenChanged()
 		process.env.BOARD_WEB_DIR = WEB_DIR
 		process.env.SYNC_PORT = String(port)
@@ -226,9 +293,9 @@ async function main() {
 	}
 	const { courses, initCourses, COURSE_INDEX_FILE } = await import('../server/board/courses.js')
 	const auth = await import('../server/auth.js')
-	for (let i = 0; !running && !(await fetch(`${local}/healthz`).catch(() => null))?.ok; i++) {
+	for (let i = 0; !running && !(await answers(port)); i++) {
 		if (i > 100) stop('The board did not start.')
-		await new Promise((r) => setTimeout(r, 100))
+		await wait(100)
 	}
 
 	// The trainer: the first one there is, else a new one. An invite link that ran out is replaced.
@@ -250,8 +317,8 @@ async function main() {
 	}
 	if (running && values.share) {
 		stop(
-			'Boardwalk is already running. To share it outside this network, stop it first (Ctrl+C in its window),\n' +
-				'then start it again with: npm start -- --share',
+			'Boardwalk is already running. To share it outside this network, stop it first: npm start -- --stop\n' +
+				'Then start it again with: npm start -- --share',
 		)
 	}
 
@@ -281,8 +348,8 @@ async function main() {
 		if (shared) process.env.BASE_URL = shared
 	}
 
+	const group = values.group?.trim() || 'Team'
 	if (values.course) {
-		const group = values.group?.trim() || '1'
 		if (!known.boards.some((b) => b.modul === values.course && b.gruppe === group)) {
 			await board.create(values.course, group, trainer.name)
 			known = (await board.list()) ?? known
@@ -296,30 +363,49 @@ async function main() {
 		: shared
 			? 'People in the same network (for example the same Wi-Fi) can join, as long as Boardwalk is running.\nFor people elsewhere, start with: npm start -- --share'
 			: 'This computer is in no network, so only this computer reaches the board.'
-	const lines = [
-		'',
-		running ? 'Boardwalk is already running, in another window.' : 'Boardwalk is running.',
-		'',
-		`Your link as the trainer (keep it to yourself):`,
-		`  ${local}/auth/invite?token=${trainer.inviteToken}`,
-		'',
-	]
-	if (known.boards.length > 0) {
-		lines.push('Links for your groups:')
-		for (const b of known.boards.slice(0, 20)) {
-			lines.push(`  ${b.name}`, `  ${shared ?? local}/g/${b.link.token}`)
-		}
-	} else {
-		lines.push('There is no board for a group yet. Create one in the menu, or with:')
-		lines.push(`  npm start -- --course ${ids[0] ?? '<id>'} --group "Team"`)
+	/** The trainer's link; with a board it opens that board, else the start with the list of boards. */
+	const trainerLink = (board?: BoardInfo) =>
+		`${local}/auth/invite?token=${trainer.inviteToken}` +
+		(board ? `&next=${encodeURIComponent(`/?board=${board.id}`)}` : '')
+	// With --course only the board of this group, so nobody picks the wrong link
+	const shown = values.course
+		? known.boards.filter((b) => b.modul === values.course && b.gruppe === group)
+		: known.boards.slice(0, 20)
+	const lines = ['', running ? 'Boardwalk is already running.' : 'Boardwalk is running.', '']
+	for (const b of shown) {
+		lines.push(
+			b.name,
+			'  For the trainer (keep it to yourself):',
+			`  ${trainerLink(b)}`,
+			'  For the group:',
+			`  ${shared ?? local}/g/${b.link.token}`,
+			'',
+		)
 	}
+	if (known.boards.length === 0) {
+		lines.push(
+			'For the trainer (keep it to yourself):',
+			`  ${trainerLink()}`,
+			'',
+			'There is no board for a group yet. Create one in the menu, or with:',
+			`  npm start -- --course ${ids[0] ?? '<id>'} --group "Team"`,
+			'',
+		)
+	} else if (shown.length < known.boards.length) {
+		lines.push(`Boards of other groups: ☰ → "Course boards …"`, '')
+	}
+	lines.push(`Ideas and prompts: ${local}/guide/`)
 	if (changed.length > 0) lines.push('', `New slides on: ${changed.join(', ')}`)
 	lines.push('', reach)
 	if (!running) {
 		lines.push(
-			'Keep this window open. To stop: Ctrl+C. Everything on the boards is saved.',
-			'When your agent changes the slides, the boards show them by themselves.',
+			process.env.BOARDWALK_BACKGROUND
+				? 'It runs in the background. To stop: npm start -- --stop. Everything on the boards is saved.'
+				: 'Keep this window open. To stop: Ctrl+C. Everything on the boards is saved.',
+			READY,
 		)
+		writeFileSync(RUNNING_FILE, JSON.stringify({ pid: process.pid, port }))
+		process.once('exit', () => rmSync(RUNNING_FILE, { force: true }))
 	}
 	console.log([...lines, ''].join('\n'))
 	if (running) return

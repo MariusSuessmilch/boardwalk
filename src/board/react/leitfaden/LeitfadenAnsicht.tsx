@@ -25,12 +25,33 @@ function ort(folie: LeitfadenFolie, namen: Readonly<Record<string, string>>): st
 	return teile.join(' · ')
 }
 
+/**
+ * Dauer und Tiefe aus Trainer-Notizen stehen deutsch in der Leitfaden-Datei (`leitfaden-notizen.ts`); hier kommen sie in
+ * der Sprache der Oberfläche. Alles andere stammt aus der Quelle des Leitfadens und bleibt, wie es ist.
+ */
+function inSprache(text: string): string {
+	switch (text) {
+		case 'Dauer':
+			return t('Duration', 'Dauer')
+		case 'Tiefe':
+			return t('Depth', 'Tiefe')
+		case 'tief':
+			return t('deep', 'tief')
+		case 'mittel':
+			return t('medium', 'mittel')
+		case 'nur erwähnen':
+			return t('only mention', 'nur erwähnen')
+	}
+	const minuten = /^(~?\d+) Min\.$/.exec(text)
+	return minuten ? t(`${minuten[1]} min`, text) : text
+}
+
 /** Angabe wie im Handbuch: „Dauer ~3 Min. · Vorschlag“, „Übung mit Trainerbetreuung ab 14:00“, „wiederkehrend“. */
 function Angabe({ angabe: a }: { angabe: LeitfadenAngabe }) {
 	return (
 		<span className={a.wert ? 'lf-zeit' : undefined}>
-			{a.label}
-			{a.wert && <b> {a.wert}</b>}
+			{inSprache(a.label)}
+			{a.wert && <b> {inSprache(a.wert)}</b>}
 			{a.zusatz && ` ${a.zusatz}`}
 			{a.vorschlag && <span className="lf-vorschlag">{t(' · Suggestion', ' · Vorschlag')}</span>}
 		</span>

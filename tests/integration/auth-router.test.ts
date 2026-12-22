@@ -120,7 +120,10 @@ describe('auth router (integration)', () => {
 				.headers['location']
 		expect(await ziel('/neu')).toBe('/neu')
 		expect(await ziel('/')).toBe('/')
+		expect(await ziel('/?board=k-2026-12-22-demo-0a1b2c')).toBe('/?board=k-2026-12-22-demo-0a1b2c')
 		for (const fremd of [
+			'/?board=k-1&next=//evil.example',
+			'/?board=//evil.example',
 			'https://evil.example',
 			'//evil.example',
 			'/neu/../admin',

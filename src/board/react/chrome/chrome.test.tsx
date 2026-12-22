@@ -68,6 +68,29 @@ describe('BoardHeader (oben links)', () => {
 		expect(oeffne).toHaveBeenCalledWith('/neu/druck/vorlage/tour?drucken=1', '_blank', 'noopener')
 	})
 
+	it('Staff: „Ideen und Prompts“ öffnet die Bildanleitung in einem neuen Tab, Teilnehmende sehen es nicht', () => {
+		const oeffne = vi.spyOn(window, 'open').mockReturnValue(null)
+		const kopf = (staff: boolean) =>
+			render(
+				<BoardHeader
+					boardName="B"
+					raum={null}
+					status="synced"
+					staff={staff}
+					onShowAll={noop}
+					onHelp={noop}
+					onSettings={noop}
+				/>,
+			).container
+		const teilnehmer = kopf(false)
+		open(teilnehmer)
+		expect(teilnehmer.querySelector('[data-menu="guide"]')).toBeNull()
+		const trainer = kopf(true)
+		open(trainer)
+		fireEvent.click(trainer.querySelector('[data-menu="guide"]')!)
+		expect(oeffne).toHaveBeenCalledWith('/guide/index.html', '_blank', 'noopener')
+	})
+
 	it('Teilnehmer: Menü ohne Staff-Einträge, „Alles zeigen“ ruft den Handler', () => {
 		const onShowAll = vi.fn()
 		const { container } = render(
@@ -222,6 +245,10 @@ describe('BoardHeader (oben links)', () => {
 				'Gruppe 2',
 			)
 			doppelt.unmount()
+			// Name von `npm start`: „<Kurs> · <Gruppe>“
+			const kurz = renderArt(false, 'kurs-board', { boardName: 'Sourdough at home · Tuesday' })
+			expect(kurz.container.querySelector('.board-header-name-ende')?.textContent).toBe('· Tuesday')
+			kurz.unmount()
 			// eigener Raum und Vorlage: ungeteilt
 			const raum = renderArt(true, 'raum', { boardName: 'Trail Gruppe 1' })
 			expect(raum.container.querySelector('.board-header-name-ende')).toBeNull()

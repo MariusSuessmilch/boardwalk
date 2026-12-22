@@ -6,6 +6,9 @@
 	"type": "module",
 	"scripts": {
 		"start": "node --disable-warning=DEP0205 --disable-warning=ExperimentalWarning --import tsx scripts/start.ts",
+		"look": "node --disable-warning=DEP0205 --disable-warning=ExperimentalWarning --import tsx scripts/look.ts",
+		"guide": "tsx scripts/guide/build.ts",
+		"guide:pictures": "tsx scripts/guide/pictures.ts",
 		"dev": "vite",
 		"sync": "tsx server/sync.ts",
 		"dev:all": "tsx server/sync.ts & vite",

@@ -188,10 +188,13 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 
 	/** Erlaubte Ziele nach dem Einladungslink: das Board (`/`) oder sein Alias `/neu`, nichts sonst (kein Open Redirect). */
 	const INVITE_ZIELE = new Set(['/', '/neu'])
+	/** Ein Kurs-Board: der Link, den `npm start` dem Trainer nennt, führt gleich auf das Board der Gruppe */
+	const KURS_BOARD_ZIEL = /^\/\?board=k-[a-z0-9-]{1,120}$/
 
 	/** `?next=` am Link, sonst `INVITE_REDIRECT`, sonst `/`. */
 	function inviteZiel(next: unknown): string {
-		if (typeof next === 'string' && INVITE_ZIELE.has(next)) return next
+		if (typeof next === 'string' && (INVITE_ZIELE.has(next) || KURS_BOARD_ZIEL.test(next)))
+			return next
 		const standard = process.env.INVITE_REDIRECT
 		return standard && INVITE_ZIELE.has(standard) ? standard : '/'
 	}

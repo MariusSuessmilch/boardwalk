@@ -51,6 +51,11 @@ describe('web router', () => {
 			expect(res.headers['cache-control']).toContain('no-store')
 		},
 	)
+	it.each(['/guide', '/guide/'])('%s leads to the picture guide', async (path) => {
+		const res = await request(app).get(path)
+		expect(res.status).toBe(302)
+		expect(res.headers['location']).toBe('/guide/index.html')
+	})
 	it('keeps the token of a group link out of follow-up requests', async () => {
 		expect((await request(app).get('/g/abcdef')).headers['referrer-policy']).toBe('no-referrer')
 	})

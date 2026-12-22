@@ -62,6 +62,11 @@ export function createWebRouter({ webDir, publicDir }: WebOptions): Router {
 		(_req: Request, res: Response) => void res.status(404).end(),
 	)
 
+	// The picture guide (public/guide/) refers to its files relative to its folder
+	router.get(['/guide', '/guide/'], (_req: Request, res: Response) =>
+		res.redirect('/guide/index.html'),
+	)
+
 	const open = { index: false, redirect: false } as const
 	router.use(
 		'/assets',
