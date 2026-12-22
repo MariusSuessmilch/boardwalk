@@ -819,8 +819,12 @@
 }
 
 /* Touch (Tablet, Touch-Notebook): Knöpfe und Menüzeilen mindestens 44 × 44 px; Panels wachsen mit, Lage bleibt */
-/* Smartphone quer: Werkzeuge in zwei Spalten zwischen Kopf und Navigation, in einer Spalte verdeckten sie das Menü */
-@media (min-width: 601px) and (max-height: 480px) {
+/*
+ * Niedriges Fenster (Smartphone quer, kleiner Laptop): Werkzeuge in zwei Spalten zwischen Kopf und Navigation, in einer
+ * Spalte verdeckten sie das Menü. Dieselben Höhen stehen in fit.ts (`twoColumnTools`).
+ */
+@media (min-width: 601px) and (max-height: 610px),
+	(min-width: 601px) and (max-height: 710px) and (pointer: coarse) {
 	.board-left {
 		top: calc(var(--ui-gap) + var(--ui-bar) + 8px);
 		flex-direction: row;
@@ -845,8 +849,8 @@
 		overflow-y: auto;
 	}
 }
-/* Smartphone: Undo/Redo erst, wenn es etwas zurückzunehmen gibt */
-@media (max-width: 600px), (max-height: 480px) {
+/* In beiden Anordnungen: Undo/Redo erst, wenn es etwas zurückzunehmen gibt */
+@media (max-width: 600px), (max-height: 610px), (max-height: 710px) and (pointer: coarse) {
 	.board-left > .ui-panel:not(.board-tools):not(:has(button:enabled)) {
 		display: none;
 	}

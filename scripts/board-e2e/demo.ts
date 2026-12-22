@@ -637,10 +637,12 @@ async function main() {
 			)
 			await gPage.locator('[data-leitfaden]').click()
 
-			// The panels on a phone, upright and held sideways: nothing lies on top of anything else
+			// The panels on a phone (upright and sideways) and in low windows: nothing lies on top of anything else
 			for (const viewport of [
 				{ width: 390, height: 844 },
 				{ width: 844, height: 390 },
+				{ width: 960, height: 540 },
+				{ width: 1280, height: 620 },
 			]) {
 				await tPage.setViewportSize(viewport)
 				await sleep(600)
@@ -670,11 +672,11 @@ async function main() {
 					])
 				})
 				check.expect(
-					`Phone, ${viewport.width} × ${viewport.height}: the panels stand next to each other`,
+					`Small window, ${viewport.width} × ${viewport.height}: the panels stand next to each other`,
 					over.length === 0,
 					over.join(', ') || 'free',
 				)
-				await shot(tPage, `8-phone-${viewport.width}`)
+				await shot(tPage, `8-small-${viewport.width}`)
 			}
 			await tPage.setViewportSize({ width: 1440, height: 900 })
 			await sleep(400)

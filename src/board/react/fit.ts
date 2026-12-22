@@ -11,7 +11,7 @@ export const FIT_INSETS_TOUCH: Insets = { top: 112, right: 96, bottom: 92, left:
 
 /** Bis zu dieser Breite (Smartphone hochkant) liegen die Werkzeuge als Reihe über der Navigation (chrome.css). */
 export const FIT_NARROW_MAX = 600
-/** Bis zu dieser Höhe (Smartphone quer) rückt die Folie dicht an die Panels, die Werkzeuge stehen in zwei Spalten. */
+/** Bis zu dieser Höhe (Smartphone quer) rückt die Folie dicht an die Panels. */
 export const FIT_LOW_MAX = 480
 /** Rand und Abstand der Panels (chrome.css `--ui-gap`) und Höhe der Werkzeug-Reihe (`--ui-bar`; Maus, Touch). */
 const UI_GAP = 16
@@ -34,19 +34,23 @@ export interface FitOptions {
 	leitfaden: boolean
 }
 
+/** In niedrigen Fenstern stehen die Werkzeuge in zwei Spalten (chrome.css, dieselben Höhen). */
+const twoColumnTools = (height: number, coarse: boolean) => height <= (coarse ? 710 : 610)
+
 /**
  * Ränder fürs Einpassen bei dieser Bildgröße. Mit `leitfaden` rückt die Folie links neben das Leitfaden-Panel; bliebe
  * dafür weniger als die halbe Breite, liegt sie wie ohne Leitfaden (schmale Fenster, dort deckt er ohnehin fast alles).
  */
 export function fitInsets(viewport: Size, { coarse, leitfaden }: FitOptions): Insets {
-	const base = coarse ? FIT_INSETS_TOUCH : FIT_INSETS
+	let base = coarse ? FIT_INSETS_TOUCH : FIT_INSETS
 	if (viewport.w <= FIT_NARROW_MAX) {
 		const bottom = base.bottom + (coarse ? TOOL_ROW_TOUCH : TOOL_ROW) + 8
 		return { ...base, left: UI_GAP, right: UI_GAP, bottom }
 	}
-	if (viewport.h <= FIT_LOW_MAX) {
+	if (twoColumnTools(viewport.h, coarse)) {
 		const bar = UI_GAP + (coarse ? TOOL_ROW_TOUCH : TOOL_ROW) + 8
-		return { top: bar, bottom: bar, left: LOW_SIDE, right: LOW_SIDE }
+		base = { ...base, left: LOW_SIDE, right: LOW_SIDE }
+		if (viewport.h <= FIT_LOW_MAX) return { ...base, top: bar, bottom: bar }
 	}
 	if (!leitfaden) return base
 	const width = viewport.w <= LEITFADEN_NARROW_MAX ? LEITFADEN_WIDTH_NARROW : LEITFADEN_WIDTH

@@ -68,6 +68,14 @@ describe('fitInsets', () => {
 		})
 	})
 
+	it('niedriges Laptop-Fenster: seitlich Platz für zwei Spalten Werkzeuge', () => {
+		expect(fitInsets({ w: 960, h: 540 }, { coarse: false, leitfaden: false })).toEqual({
+			...FIT_INSETS,
+			left: 124,
+			right: 124,
+		})
+	})
+
 	it('eingepasste Folie liegt frei von Kopf-Panels (unten 60 px), Navigation (oben 840 px) und Leitfaden', () => {
 		const r = placed({ w: 1440, h: 900 }, false, false)
 		expect(r.t).toBeGreaterThanOrEqual(FIT_INSETS.top - 0.5)
