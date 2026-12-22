@@ -16,13 +16,7 @@ import type { QuizAusstehend, QuizKanalFehler } from '../../sync'
 import { locale, t } from '../../../i18n'
 
 export type QuizArt =
-	| 'laedt'
-	| 'fehler'
-	| 'geaendert'
-	| 'bereit'
-	| 'frage'
-	| 'aufgeloest'
-	| 'beendet'
+	'laedt' | 'fehler' | 'geaendert' | 'bereit' | 'frage' | 'aufgeloest' | 'beendet'
 export type QuizAktion =
 	| 'starten'
 	| 'aufloesen'
@@ -34,12 +28,7 @@ export type QuizAktion =
 	| 'abbrechen'
 	| 'nochmal'
 export type StatusArt =
-	| 'waehlen'
-	| 'sendet'
-	| 'gesendet'
-	| 'nicht-gesendet'
-	| 'offline'
-	| 'zu-spaet'
+	'waehlen' | 'sendet' | 'gesendet' | 'nicht-gesendet' | 'offline' | 'zu-spaet'
 export type Ergebnisart = 'richtig' | 'falsch' | 'keine'
 
 /** Sekunden ohne Bestätigung, nach denen eine Antwort als nicht gesendet gilt. */

@@ -220,10 +220,9 @@
 }
 .quiz-zeile {
 	display: flex;
-	flex: 1;
+	flex: 1 0 auto;
 	align-items: center;
 	gap: 18px;
-	min-height: 0;
 }
 .quiz-zeile-mitte {
 	flex: 1;
@@ -377,10 +376,9 @@
 }
 .quiz-uebersicht {
 	display: flex;
-	flex: 1;
+	flex: 1 0 auto;
 	flex-direction: column;
 	gap: 12px;
-	min-height: 0;
 }
 .quiz-je-frage {
 	display: grid;

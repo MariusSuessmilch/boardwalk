@@ -60,7 +60,7 @@ import { BoardEditor } from './editor/BoardEditor'
 import { installClipboard } from './editor/clipboard'
 import { BoardEditorProvider } from './editor/context'
 import type { KeyInput } from './editor/types'
-import { fitInsets, isCoarsePointer } from './fit'
+import { FIT_NARROW_MAX, fitInsets, isCoarsePointer } from './fit'
 import { FollowStatus } from './kurs/FollowStatus'
 import { useModulSchriften } from './modul-schriften'
 import { isStaffIdentity } from './kurs/gating'
@@ -72,6 +72,8 @@ import { laufendeFrage } from './quiz/hinweis'
 import { useQuizSteuerungen } from './quiz/hooks'
 import { baueQuizKontext, QuizKontext } from './quiz/kontext'
 import { erzeugeLokalenKanal } from './quiz/lokal'
+import { phoneQuiz, usePhone } from './quiz/phone'
+import { PhoneQuiz } from './quiz/PhoneQuiz'
 import { QuizHinweis } from './quiz/QuizHinweis'
 import { TimerControl } from './kurs/TimerControl'
 import { readBeta, writeBeta, type BetaFeatures } from './text-edit/beta'
@@ -530,12 +532,19 @@ function BoardView({
 	)
 	const onFirstLayout = useCallback(
 		(viewport: Size) => {
-			const camera = fitCamera(all, viewport)
-			lastFit.current = { box: all, camera }
+			// Handy: die erste Folie statt der Übersicht, auf der dort nichts zu erkennen ist
+			const start = viewport.w <= FIT_NARROW_MAX ? frames[0] : undefined
+			if (start) {
+				setIndex(0)
+				setStageId(start.id)
+			}
+			const box = start ? (sprungziele.get(start.id) ?? start) : all
+			const camera = fitCamera(box, viewport)
+			lastFit.current = { box, camera }
 			controller.set(camera)
 			if (import.meta.env.DEV && window.__board) window.__board.ready = true
 		},
-		[all, controller, fitCamera],
+		[all, controller, fitCamera, frames, sprungziele],
 	)
 	const closeDoc = useCallback(() => setDoc(null), [])
 
@@ -636,6 +645,12 @@ function BoardView({
 		() => laufendeFrage(quizSteuerungen, frames, current?.id ?? null, hidden, staff),
 		[quizSteuerungen, frames, current, hidden, staff],
 	)
+	// Auf dem Handy ist die Folie zu klein für das Quiz: Es liegt dort als eigenes Blatt über dem Board.
+	const phone = usePhone()
+	const quizAufHandy = useMemo(
+		() => (phone ? phoneQuiz(quizSteuerungen, frames, current?.id ?? null, hidden, staff) : null),
+		[phone, quizSteuerungen, frames, current, hidden, staff],
+	)
 	// Genau eine TimerControl (sie trägt den Alarm): oben rechts, auf der Bühne in der Bühnenleiste.
 	const timer = <TimerControl kurs={kurs} staff={staff} synced={kursSynced} />
 
@@ -705,7 +720,7 @@ function BoardView({
 					onStop={stopFollow}
 					onRejoin={followUser}
 				/>
-				<QuizHinweis hinweis={quizHinweis} onGo={navigateTo} />
+				{phone ? null : <QuizHinweis hinweis={quizHinweis} onGo={navigateTo} />}
 				{/* Rechts unter dem Panel oben rechts, Staff (und jede Rolle bei öffentlichem Leitfaden): Leitfaden der aktuellen Folie (vor dem Panel oben rechts, damit dessen
 			    Listen darüber liegen) */}
 				<LeitfadenSlot
@@ -774,6 +789,11 @@ function BoardView({
 						onHelp={openHelp}
 					/>
 				</div>
+				{phone && (
+					<QuizKontext.Provider value={quizKontext}>
+						<PhoneQuiz target={quizAufHandy} staff={staff} />
+					</QuizKontext.Provider>
+				)}
 				{/* Bestehende Panels wie im Altboard, Knöpfe oben; Admin nur für Staff (Rolle aus whoami). */}
 				{signedInStaff && (
 					<AdminPanel
