@@ -69,7 +69,7 @@ describe('English interface', () => {
 			</QuizKontext.Provider>,
 		)
 		await waitFor(() => expect(view.getByText('Start quiz')).toBeTruthy())
-		expect(view.getByText('QUIZ · 1 QUESTION')).toBeTruthy()
+		expect(view.getByText('Quiz with 1 question')).toBeTruthy()
 		expect(view.getByText(/Each question has four answers/)).toBeTruthy()
 		expect(readableText()).not.toMatch(GERMAN)
 	})

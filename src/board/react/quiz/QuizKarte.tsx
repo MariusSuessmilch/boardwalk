@@ -9,7 +9,7 @@ import {
 import { QUIZ_BREITE, QUIZ_HOEHE, quizFaktor } from '../../content/quiz'
 import type { ContentFrame, ContentQuiz } from '../../content/types'
 import type { ZoomSource } from '../copy-buttons'
-import type { AntwortAnsicht, Ansicht, QuizAktion } from './ansicht'
+import type { AntwortAnsicht, Ansicht, JeFrage, PersonZeile, QuizAktion } from './ansicht'
 import { useQuizLogik } from './logik'
 import { t } from '../../../i18n'
 import './quiz.css'
@@ -135,7 +135,6 @@ export function Karte({
 		>
 			<header className="quiz-kopf">
 				<p className="quiz-ueber">{a.ueberzeile}</p>
-				{a.punkte.length > 0 && a.art !== 'bereit' && <Punkte punkte={a.punkte} />}
 				{a.zaehler && a.rolle === 'staff' && (
 					<p
 						className="quiz-zaehler"
@@ -151,6 +150,7 @@ export function Karte({
 						{a.zaehler.text}
 					</p>
 				)}
+				{(a.art === 'frage' || a.art === 'aufgeloest') && <Punkte punkte={a.punkte} />}
 			</header>
 
 			{a.art === 'bereit' && <Bereit a={a} />}
@@ -171,15 +171,15 @@ export function Karte({
 					) : (
 						<div className="quiz-zeilen">
 							{a.antworten.map((x) => (
-								<AntwortZeile key={x.index} x={x} />
+								<AntwortZeile
+									key={x.index}
+									x={x}
+									gesamt={a.antworten.reduce((n, y) => n + (y.anzahl ?? 0), 0)}
+								/>
 							))}
 						</div>
 					)}
-					{a.begruendung && (
-						<p className="quiz-warum">
-							<strong>{t('Why', 'Warum')}</strong> {a.begruendung}
-						</p>
-					)}
+					{a.begruendung && <p className="quiz-warum">{a.begruendung}</p>}
 				</>
 			)}
 			{a.art === 'beendet' && <Beendet a={a} namenZeigen={namenZeigen} />}
@@ -189,30 +189,34 @@ export function Karte({
 				</p>
 			)}
 
-			{a.fehlt && <Fehlt fehlt={a.fehlt} />}
+			{a.fehlt && a.fehlt.namen.length > 0 && <Fehlt fehlt={a.fehlt} />}
 
 			<footer className="quiz-fuss">
-				{a.status && (
-					<p
-						className="quiz-status"
-						role="status"
-						aria-live="polite"
-						data-quiz-status={a.status.art}
-					>
-						{a.status.text}
-					</p>
+				{(a.status || (!meldung && a.fuss) || a.hinweis) && (
+					<div className="quiz-fuss-text">
+						{a.status && (
+							<p
+								className="quiz-status"
+								role="status"
+								aria-live="polite"
+								data-quiz-status={a.status.art}
+							>
+								{a.status.text}
+							</p>
+						)}
+						{!meldung && a.fuss && (
+							<p
+								className="quiz-hinweis-fuss"
+								role="status"
+								aria-live="polite"
+								data-quiz-fuss={a.rueckfrage ? 'rueckfrage' : ''}
+							>
+								{a.fuss}
+							</p>
+						)}
+						{a.hinweis && <p className="quiz-dev">{a.hinweis}</p>}
+					</div>
 				)}
-				{!meldung && a.fuss && (
-					<p
-						className="quiz-hinweis-fuss"
-						role="status"
-						aria-live="polite"
-						data-quiz-fuss={a.rueckfrage ? 'rueckfrage' : ''}
-					>
-						{a.fuss}
-					</p>
-				)}
-				{a.hinweis && <p className="quiz-dev">{a.hinweis}</p>}
 				{a.aktionen.length > 0 && (
 					<div className="quiz-knoepfe">
 						{a.aktionen.map((x) => (
@@ -296,11 +300,6 @@ function Bereit({ a }: { a: Ansicht }) {
 							'Je Frage vier Antworten, eine davon ist richtig. Du antwortest für dich.',
 						)}
 			</p>
-			<ol className="quiz-nummern" aria-hidden="true">
-				{a.punkte.map((_, i) => (
-					<li key={i}>{i + 1}</li>
-				))}
-			</ol>
 		</>
 	)
 }
@@ -320,13 +319,15 @@ function AntwortKnopf({ x, onWahl }: { x: AntwortAnsicht; onWahl: (i: 0 | 1 | 2 
 			<span className="quiz-buchstabe" aria-hidden="true">
 				{x.buchstabe}
 			</span>
-			<span className="quiz-antwort-text">{x.text}</span>
-			{x.marke && <span className="quiz-marke">{x.marke}</span>}
+			<span className="quiz-antwort-text">
+				{x.text}
+				{x.marke && <span className="quiz-marke">{x.marke}</span>}
+			</span>
 		</button>
 	)
 }
 
-function AntwortZeile({ x }: { x: AntwortAnsicht }) {
+function AntwortZeile({ x, gesamt }: { x: AntwortAnsicht; gesamt: number }) {
 	const breite = x.prozent ?? 0
 	return (
 		<div
@@ -335,6 +336,9 @@ function AntwortZeile({ x }: { x: AntwortAnsicht }) {
 			data-richtig={x.richtig || undefined}
 			data-eigene={x.eigene || undefined}
 		>
+			<div className="quiz-balken" data-quiz-balken={x.index} data-anzahl={x.anzahl ?? undefined}>
+				<span className="quiz-balken-fuell" style={{ width: `${breite}%` } as CSSProperties} />
+			</div>
 			<span className="quiz-buchstabe" aria-hidden="true">
 				{x.richtig ? '✓' : x.eigene ? '✗' : x.buchstabe}
 			</span>
@@ -342,20 +346,22 @@ function AntwortZeile({ x }: { x: AntwortAnsicht }) {
 				<p className="quiz-antwort-text">
 					<span className="quiz-sr">{x.buchstabe}: </span>
 					{x.text}
-					{x.marke && <span className="quiz-marke">{x.marke}</span>}
 				</p>
-				<div className="quiz-balken" data-quiz-balken={x.index} data-anzahl={x.anzahl ?? undefined}>
-					<span className="quiz-balken-fuell" style={{ width: `${breite}%` } as CSSProperties} />
-				</div>
 				{x.namen && x.namen.length > 0 && (
 					<p className="quiz-namen">
-						{x.namen.join(' · ')}
-						{x.weitereNamen > 0 ? ` · + ${x.weitereNamen}` : ''}
+						{x.namen.join(', ')}
+						{x.weitereNamen > 0 ? ` + ${x.weitereNamen}` : ''}
 					</p>
 				)}
 			</div>
+			{x.marke && <span className="quiz-marke">{x.marke}</span>}
 			<span className="quiz-zahl">
-				{x.anzahl === null ? '' : t(`${x.anzahl} · ${x.prozent}%`, `${x.anzahl} · ${x.prozent} %`)}
+				{x.anzahl !== null && (
+					<>
+						{t(`${x.anzahl} of ${gesamt}`, `${x.anzahl} von ${gesamt}`)}
+						<strong>{t(`${x.prozent}%`, `${x.prozent} %`)}</strong>
+					</>
+				)}
 			</span>
 		</div>
 	)
@@ -364,21 +370,17 @@ function AntwortZeile({ x }: { x: AntwortAnsicht }) {
 function Fehlt({ fehlt }: { fehlt: NonNullable<Ansicht['fehlt']> }) {
 	return (
 		<div className="quiz-fehlt-block">
-			<p className="quiz-fehlt-kopf">
-				{t(`Still missing: ${fehlt.anzahl}`, `Fehlt noch: ${fehlt.anzahl}`)}
-			</p>
-			{fehlt.namen.length > 0 && (
-				<ul className="quiz-fehlt" data-quiz-fehlt="">
-					{fehlt.namen.map((n) => (
-						<li key={n}>{n}</li>
-					))}
-					{fehlt.weitere > 0 && (
-						<li className="quiz-weitere">
-							{t(`+ ${fehlt.weitere} more`, `+ ${fehlt.weitere} weitere`)}
-						</li>
-					)}
-				</ul>
-			)}
+			<p className="quiz-fehlt-kopf">{t('Still missing:', 'Fehlt noch:')}</p>
+			<ul className="quiz-fehlt" data-quiz-fehlt="">
+				{fehlt.namen.map((n) => (
+					<li key={n}>{n}</li>
+				))}
+				{fehlt.weitere > 0 && (
+					<li className="quiz-weitere">
+						{t(`+ ${fehlt.weitere} more`, `+ ${fehlt.weitere} weitere`)}
+					</li>
+				)}
+			</ul>
 		</div>
 	)
 }
@@ -392,16 +394,21 @@ function KeineAntwort() {
 	)
 }
 
-/**
- * Schriftgröße der Personentabelle in Folien-px: wenige Personen groß, viele wie bisher (`quiz.css`). Gemessen für
- * Quizze bis 8 Fragen (die Zeile „Je Frage“ darüber wächst mit der Fragenzahl); längere bleiben bei der alten Größe.
- */
-function tabellenSchrift(personen: number, fragen: number): '24' | '20' | undefined {
-	if (fragen > 8) return undefined
+/** Schriftgröße der Personentabelle in Folien-px: wenige Personen groß, ab 16 Personen klein in zwei Tabellen (`quiz.css`). */
+function tabellenSchrift(personen: number): '24' | '20' | undefined {
 	return personen <= 8 ? '24' : personen <= 15 ? '20' : undefined
 }
 
+/** Bis zu so vielen Fragen steht am Ende der Wortlaut jeder Frage; darüber nur ihre Nummer. */
+const MAX_FRAGEN_MIT_TEXT = 8
+/** Bis zu so vielen Fragen passt die Quote der Gruppe in den Kopf der Personentabelle. */
+const MAX_FRAGEN_MIT_QUOTE = 10
+
+const quote = (f: JeFrage) =>
+	f.antworten ? t(`${f.prozent}%`, `${f.prozent} %`) : <KeineAntwort />
+
 function Beendet({ a, namenZeigen }: { a: Ansicht; namenZeigen: boolean }) {
+	const viele = a.fragen.length > MAX_FRAGEN_MIT_TEXT || undefined
 	if (a.ergebnis) {
 		const e = a.ergebnis
 		return (
@@ -411,22 +418,23 @@ function Beendet({ a, namenZeigen }: { a: Ansicht; namenZeigen: boolean }) {
 				data-richtig={e.richtig}
 				data-gesamt={e.gesamt}
 			>
-				<h2 className="quiz-ergebnis-ueber">{t('Your result', 'Dein Ergebnis')}</h2>
-				<p className="quiz-ergebnis-zahl">{e.text}</p>
-				<ol className="quiz-ergebnis-reihe">
+				<h2 className="quiz-ergebnis-zahl">{e.text}</h2>
+				<ol className="quiz-ergebnis-reihe" data-viele={viele}>
 					{e.jeFrage.map((r, i) => (
 						<li key={i} data-ergebnis={r}>
-							<span>{i + 1}</span>
-							{r === 'keine' ? (
-								<KeineAntwort />
-							) : (
-								<>
-									<span aria-hidden="true">{r === 'richtig' ? '✓' : '✗'}</span>
-									<span className="quiz-sr">
-										{r === 'richtig' ? t('correct', 'richtig') : t('wrong', 'falsch')}
-									</span>
-								</>
-							)}
+							<span className="quiz-ergebnis-zeichen">
+								{r === 'keine' ? (
+									<KeineAntwort />
+								) : (
+									<>
+										<span aria-hidden="true">{r === 'richtig' ? '✓' : '✗'}</span>
+										<span className="quiz-sr">
+											{r === 'richtig' ? t('correct', 'richtig') : t('wrong', 'falsch')}
+										</span>
+									</>
+								)}
+							</span>
+							<span>{viele ? i + 1 : a.fragen[i]}</span>
 						</li>
 					))}
 				</ol>
@@ -442,66 +450,81 @@ function Beendet({ a, namenZeigen }: { a: Ansicht; namenZeigen: boolean }) {
 		) : null
 	return (
 		<div className="quiz-uebersicht" data-quiz-uebersicht="">
-			<h2 className="quiz-ergebnis-ueber">{t('Per question', 'Je Frage')}</h2>
-			<ol className="quiz-je-frage">
-				{u.jeFrage.map((f, i) => (
-					<li key={i}>
-						<span className="quiz-je-nr">{i + 1}</span>
-						<span className="quiz-balken">
-							<span className="quiz-balken-fuell" style={{ width: `${f.prozent}%` }} />
-						</span>
-						<span className="quiz-je-text">
-							{f.antworten ? t(`${f.prozent}%`, `${f.prozent} %`) : <KeineAntwort />}
-						</span>
-						<span className="quiz-je-klein">
-							{t(`${f.richtig} of ${f.antworten}`, `${f.richtig} von ${f.antworten}`)}
-						</span>
-					</li>
-				))}
-			</ol>
-			{namenZeigen && u.personen && (
-				<div
-					className="quiz-personen"
-					data-schrift={tabellenSchrift(u.anzahlPersonen, u.jeFrage.length)}
-				>
-					<div className="quiz-personen-spalten">
-						{[u.personen.zeilen.slice(0, 15), u.personen.zeilen.slice(15)]
-							.filter((zeilen) => zeilen.length > 0)
-							.map((zeilen, spalte) => (
-								<table key={spalte}>
-									<thead>
-										<tr>
-											<th scope="col">Name</th>
-											{u.jeFrage.map((_, i) => (
-												<th key={i} scope="col">
-													{i + 1}
-												</th>
-											))}
-											<th scope="col">{t('Correct', 'Richtig')}</th>
-										</tr>
-									</thead>
-									<tbody>
-										{zeilen.map((z) => (
-											<tr key={z.userId} data-person={z.userId}>
-												<td>{z.anzeige}</td>
-												{z.jeFrage.map((r, i) => (
-													<td key={i} data-ergebnis={r}>
-														{r === 'richtig' ? '✓' : r === 'falsch' ? '✗' : <KeineAntwort />}
-													</td>
-												))}
-												<td>{z.richtig}</td>
-											</tr>
+			<h2 className="quiz-frage">
+				{namenZeigen && u.personen
+					? t('Correct answers per person', 'Richtige Antworten je Person')
+					: t('Correct answers per question', 'Richtige Antworten je Frage')}
+			</h2>
+			{namenZeigen && u.personen ? (
+				<Personen u={u} personen={u.personen} />
+			) : (
+				<ol className="quiz-je-frage" data-viele={viele}>
+					{u.jeFrage.map((f, i) => (
+						<li key={i}>
+							<span className="quiz-je-nr">{i + 1}</span>
+							{!viele && <span className="quiz-je-frage-text">{a.fragen[i]}</span>}
+							<span className="quiz-balken">
+								<span className="quiz-balken-fuell" style={{ width: `${f.prozent}%` }} />
+							</span>
+							<span className="quiz-je-text">{quote(f)}</span>
+							<span className="quiz-je-klein">
+								{t(`${f.richtig} of ${f.antworten}`, `${f.richtig} von ${f.antworten}`)}
+							</span>
+						</li>
+					))}
+				</ol>
+			)}
+		</div>
+	)
+}
+
+/** Wer was richtig hatte. Im Kopf steht unter jeder Fragenummer die Quote der Gruppe. */
+function Personen({
+	u,
+	personen,
+}: {
+	u: NonNullable<Ansicht['uebersicht']>
+	personen: { zeilen: PersonZeile[]; weitere: number }
+}) {
+	return (
+		<div className="quiz-personen" data-schrift={tabellenSchrift(u.anzahlPersonen)}>
+			<div className="quiz-personen-spalten">
+				{[personen.zeilen.slice(0, 15), personen.zeilen.slice(15)]
+					.filter((zeilen) => zeilen.length > 0)
+					.map((zeilen, spalte) => (
+						<table key={spalte}>
+							<thead>
+								<tr>
+									<th scope="col">Name</th>
+									{u.jeFrage.map((f, i) => (
+										<th key={i} scope="col">
+											{i + 1}
+											{u.jeFrage.length <= MAX_FRAGEN_MIT_QUOTE && <span>{quote(f)}</span>}
+										</th>
+									))}
+									<th scope="col">{t('Correct', 'Richtig')}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{zeilen.map((z) => (
+									<tr key={z.userId} data-person={z.userId}>
+										<td>{z.anzeige}</td>
+										{z.jeFrage.map((r, i) => (
+											<td key={i} data-ergebnis={r}>
+												{r === 'richtig' ? '✓' : r === 'falsch' ? '✗' : <KeineAntwort />}
+											</td>
 										))}
-									</tbody>
-								</table>
-							))}
-					</div>
-					{u.personen.weitere > 0 && (
-						<p className="quiz-weitere">
-							{t(`+ ${u.personen.weitere} more`, `+ ${u.personen.weitere} weitere`)}
-						</p>
-					)}
-				</div>
+										<td>{z.richtig}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					))}
+			</div>
+			{personen.weitere > 0 && (
+				<p className="quiz-weitere">
+					{t(`+ ${personen.weitere} more`, `+ ${personen.weitere} weitere`)}
+				</p>
 			)}
 		</div>
 	)

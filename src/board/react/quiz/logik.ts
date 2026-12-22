@@ -54,8 +54,8 @@ export function useQuizLogik(frame: Pick<ContentFrame, 'id'>, quiz: ContentQuiz)
 		'--quiz-akzent': farben.akzent,
 		'--quiz-akzent-text': farben.text,
 		'--quiz-auf-akzent': farben.aufAkzent,
-		'--quiz-tint': farben.tint,
-		'--quiz-balken': farben.balken,
+		'--quiz-start': farben.start,
+		'--quiz-auf-start': farben.aufStart,
 	} as CSSProperties
 
 	const rolle = k.staff || k.dev ? 'staff' : 'teilnehmer'

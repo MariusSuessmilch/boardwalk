@@ -4,26 +4,28 @@
  */
 
 export interface QuizFarben {
-	/** Punkte und Balken. */
+	/** Fortschritt, Kreise der Buchstaben, Balken. */
 	akzent: string
 	/** Akzent als Schriftfarbe auf Weiß. */
 	text: string
-	/** Schriftfarbe auf einer Fläche in `akzent`. */
+	/** Schriftfarbe auf einer Fläche in `akzent` (große, fette Schrift). */
 	aufAkzent: string
-	/** 12 % Akzent auf Weiß. */
-	tint: string
-	/** Füllung der Balken (70 % Akzent auf Weiß). */
-	balken: string
+	/** Grund der Startkarte: ein heller Akzent (Gelb) selbst, sonst die Farbe `text`. */
+	start: string
+	/** Schriftfarbe der Startkarte. */
+	aufStart: string
 }
 
 export const NEUTRAL = '#4a4742'
 const DUNKEL = '#1d1c1a'
 const WEISS = '#ffffff'
 /**
- * Mindestkontrast des Akzent-Texts zu Weiß: 3 (WCAG für große und fette Schrift). Die Kopfzeile ist fett und gesperrt,
- * und die Folien der Module setzen ihre dunkle Akzentfarbe genauso ein; so stimmt die Karte mit dem Standbild überein.
+ * Mindestkontrast zu Weiß: 3 (WCAG für große und für fette Schrift). Die Kopfzeile und die Buchstaben sind fett, die
+ * Schrift der Startkarte ist groß.
  */
 export const TEXT_KONTRAST = 3
+/** Ab dieser Leuchtdichte ist ein Akzent hell (Gelb, Hellgrün): Seine dunkle Variante wäre ein Braun, das niemand meint. */
+const HELL = 0.4
 
 const rgb = (hex: string): [number, number, number] => [
 	parseInt(hex.slice(1, 3), 16),
@@ -45,30 +47,18 @@ export function kontrast(a: string, b: string): number {
 	return (hell + 0.05) / (dunkel + 0.05)
 }
 
-/** Anteil `p` der Farbe auf Weiß. */
-function aufWeiss(hex: string, p: number): string {
-	return (
-		'#' +
-		rgb(hex)
-			.map((v) =>
-				Math.round(255 - (255 - v) * p)
-					.toString(16)
-					.padStart(2, '0'),
-			)
-			.join('')
-	)
-}
-
 const istHex = (x: string | undefined): x is string => !!x && /^#[0-9a-f]{6}$/.test(x)
 
 export function quizFarben(akzent?: string, akzentDunkel?: string): QuizFarben {
 	const a = istHex(akzent) ? akzent : istHex(akzentDunkel) ? akzentDunkel : NEUTRAL
 	const dunkel = istHex(akzentDunkel) ? akzentDunkel : a
+	const text = kontrast(dunkel, WEISS) >= TEXT_KONTRAST ? dunkel : DUNKEL
+	const hell = luminanz(a) > HELL
 	return {
 		akzent: a,
-		text: kontrast(dunkel, WEISS) >= TEXT_KONTRAST ? dunkel : DUNKEL,
-		aufAkzent: kontrast(a, DUNKEL) >= kontrast(a, WEISS) ? DUNKEL : WEISS,
-		tint: aufWeiss(a, 0.12),
-		balken: aufWeiss(a, 0.7),
+		text,
+		aufAkzent: kontrast(a, WEISS) >= TEXT_KONTRAST ? WEISS : DUNKEL,
+		start: hell ? a : text,
+		aufStart: hell ? DUNKEL : WEISS,
 	}
 }

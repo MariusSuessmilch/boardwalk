@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { JSDOM } from 'jsdom'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { applyDrawnAreas } from '../../scripts/board-content/drawn-areas'
-import { pruefeStandbilder, zeichneQuizBereiche } from '../../scripts/board-content/quiz'
+import { zeichneQuizBereiche } from '../../scripts/board-content/quiz'
 import { Renderer } from '../../scripts/board-content/render'
 import {
 	drawVideoAreas,
@@ -110,22 +110,12 @@ describe('empty quiz area', () => {
 		['de', 'Die Kursleitung startet das Quiz.'],
 	])('gets its picture in the language of the slide (%s)', (lang, text) => {
 		const doc = page('<div data-quiz="1" style="margin-left: 40px"></div>', lang)
-		const areas = zeichneQuizBereiche(doc, [quiz], 1600)
+		const areas = zeichneQuizBereiche(doc, [quiz], 1600, slide)
 		applyDrawnAreas(doc, areas)
 		expect(doc.body.textContent).toContain(text)
 		expect(doc.querySelector('[data-quiz]')!.getAttribute('style')).toMatch(
 			/^margin-left: 40px; .*width: 1080px; height: 746px/,
 		)
-	})
-	it('leaves an area with content of its own to the check', () => {
-		const doc = page('<div data-quiz="1"><p>own picture</p></div>')
-		expect(zeichneQuizBereiche(doc, [quiz], 1600)).toEqual([])
-		expect(() => pruefeStandbilder(doc, [quiz], 1600, slide)).toThrow(
-			/zeichnet der Import es selbst/,
-		)
-		expect(() =>
-			pruefeStandbilder(page('<div data-quiz="1"></div>'), [quiz], 1600, slide),
-		).not.toThrow()
 	})
 })
 
@@ -142,7 +132,7 @@ describe('in the browser', () => {
 		writeFileSync(slide, html)
 		const doc = new JSDOM(html).window.document
 		areas = [
-			...zeichneQuizBereiche(doc, [quiz], 1600),
+			...zeichneQuizBereiche(doc, [quiz], 1600, slide),
 			...drawVideoAreas(doc, readSlideVideos(doc, slide)),
 		]
 	})

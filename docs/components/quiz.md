@@ -56,20 +56,12 @@ In `folie.html` an element with `data-quiz` marks the area of the quiz. Leave it
 <section data-quiz="quiz.json"></section>
 ```
 
-The import draws the start picture of the quiz into it, in German if `<html lang>` starts with `de`, else in English. This picture is what the print view shows, and what you see before the card has loaded. The area has a fixed size: 1080 × 746 px on a 1600 slide, 1296 × 895 px on a 1920 slide. Plan the slide around this space, best as a slide of its own.
+The import draws the start card of the quiz into it, in German if `<html lang>` starts with `de`, else in English. This picture is what the print view shows, and what you see before the live card has loaded. It is drawn again at every import, and it replaces anything that stands in the element. The area has a fixed size: 1080 × 746 px on a 1600 slide, 1296 × 895 px on a 1920 slide. Plan the slide around this space, best as a slide of its own with nothing else on it.
 
 Two things must be right in the slide:
 
 - **Slide size:** `<meta name="folie-mass" content="1600x900">` (or `1920x1080`) is in the head.
-- **Colour:** the slide sets `--module-accent` (accent colour) and `--module-accent-dark` (dark variant for text) in `:root`. The picture and the card read them from there. A course can define both in a stylesheet that its slides share; a slide without these values sets them itself in the slide's `<style>`. If they are missing entirely, the quiz uses a neutral dark grey.
-
-You only need the block by hand when you want to place or change the picture yourself. Then generate it from the question file and put it into the slide unchanged:
-
-```bash
-./node_modules/.bin/tsx scripts/board-content/quiz-standbild.ts <slide-folder>/quiz.json --folie 1600x900 --sprache en
-```
-
-`--folie` is the format of your slide: `1600x900` (default) or `1920x1080`. `--sprache` is the language of the texts in the picture: `en` (default) or `de`. The command prints the block to standard output. It begins with `<section data-quiz="quiz.json" style="…">` and ends with `</section>`. If the question file is faulty, the command names file, question and field and exits with return value 1.
+- **Colour:** the slide sets `--module-accent` (accent colour) and `--module-accent-dark` (dark variant for text) in `:root`. The start card is filled with the dark variant, or with the accent colour itself if that is a light one such as yellow. A course can define both in a stylesheet that its slides share; a slide without these values sets them itself in the slide's `<style>`. If they are missing entirely, the quiz uses a neutral dark grey.
 
 ### In a slide of a course source
 
@@ -84,22 +76,21 @@ Create a folder `content-lokal/<modul>/<name>/` with `folie.html`, `lokal.json` 
 The import aborts with a clear message if:
 
 - the question file is wrong (count, length, dash, `richtig` not 0 to 3, duplicate answers);
-- the area does not fit: the ratio of width to height must be between 1.40 and 1.50, and the width at least 60 % of the slide width. The message names target and actual value. With the generated block it always fits;
-- the area has its own content and this content does not match the question file. This happens if you placed a block by hand and then changed the title or the number of questions. The message is German and starts with „Standbild passt nicht zur Fragedatei“ (still image does not match the question file). Empty the element with `data-quiz` and remove its `style`, then the import draws the picture itself;
+- the area does not fit: the ratio of width to height must be between 1.40 and 1.50, and the width at least 60 % of the slide width. The message names target and actual value. An empty element always fits, unless the slide squeezes it;
 - the area contains a link, an interactive area or a copy text (the card covers them).
 
 The fidelity check of the slide (at most 0.5 % deviation) applies as usual. After every change of `quiz.json` you import again.
 
 ## What the course lead and participants see
 
-- **Course lead:** the card with "Start quiz" lies on the slide. Then, for each question, "Show answer" and "Next question" follow, at the end "End quiz". A counter shows how many have already answered. "Show names" shows who answered and what; "Reset" starts over from the beginning after a confirmation prompt. The course lead does not play along in a course board. In the template, trainers and freelancers can answer as a try-out; the card then says "Trial run in the template. Course boards start without these answers." A course board created from the template always starts with every quiz not started and without answers.
+- **Course lead:** the card with "Start quiz" lies on the slide. Then, for each question, "Show answer" and "Next question" follow, at the end "End quiz". A counter shows how many have already answered. "Show names" shows who is still missing and who answered what; "Reset" starts over from the beginning after a confirmation prompt. The course lead does not play along in a course board. In the template, trainers and freelancers can answer as a try-out; the card then says "Trial run in the template. Course boards start without these answers." A course board created from the template always starts with every quiz not started and without answers.
 - **Local preview** (`/?dev=1`, no sync server): the card runs the quiz for one person in memory, with all buttons (start, answer, show answer, next, end, reset). The line reads "Local preview. Answers stay in this browser tab only." Nothing is stored or synced.
-- **Participants** (guests via group link too): they see the question and tap an answer. Until the answer is shown they can change their choice. Then they see the correct answer, the explanation and how the group answered, but no names and no individual answers of others. At the end they see their own result.
+- **Participants** (guests via group link too): they see the question and tap an answer. Until the answer is shown they can change their choice. Then they see the correct answer, the explanation and how the group answered, but no names and no individual answers of others. At the end they see their own result, question by question.
 - **Phones** (narrow or low windows): the quiz opens by itself with every question, over the whole window and in readable size. "Back to the board" closes it and leaves a small pill at the top with "Answer" or "Open", and the next question opens it again. The result comes at the end to everyone who took part.
 - Long texts are shown in a smaller size, in steps, so that the card with its buttons stays inside its area.
 - On other slides, while a quiz is running, a notice "Quiz running: question n of m" with "Go to slide" appears.
 
-The colours of the card come from the slide: dots and bars in the accent colour, text in the dark variant if it is easily readable on white (contrast at least 3), otherwise in dark grey. "Correct" is always green with a check mark, "wrong" always red with a cross, so nobody has to tell them apart by colour alone.
+The colours of the card come from the slide: progress and letters in the accent colour, the line at the top in the dark variant if it is easily readable on white (contrast at least 3), otherwise in dark grey. "Correct" is always green with a check mark, "wrong" always red with a cross, so nobody has to tell them apart by colour alone.
 
 ## Text block for the trainer guide
 
@@ -113,5 +104,5 @@ You can take this paragraph into the slide's trainer guide and adapt it (it is a
 - The course lead (trainer and freelancer) does not play along in a course board and does not count in the results. While a question is open, the card tells them so and shows the answers without button frames. Only in the template do they answer, as a try-out.
 - The print view shows only the still image, no card and no results.
 - The run is stored per board on the server (with names and answers) and stays until the course lead resets it or the board is reset.
-- The still image and the card read the accent colour of the slide. If the dark variant is too light for text (contrast below 3), the card shows the header line in dark grey and the still image in the dark variant. When the card loads, this one line then changes colour.
+- The start card is drawn before a browser opens the slide, so it reads the accent colours from the stylesheets as hex or `rgb()` values. With another notation (`oklch()`, `color-mix()`) it stays grey until the live card has loaded.
 - Several quiz areas per slide are technically possible, the example slide has one.

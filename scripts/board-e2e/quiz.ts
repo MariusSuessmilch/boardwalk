@@ -342,7 +342,7 @@ async function main() {
 			const aAbove = ((await aPage.locator(`${cardSel} .quiz-ueber`).textContent()) ?? '').trim()
 			check.expect(
 				'Anna sees question 1 with four answers, the right one is not marked',
-				aAnswers === 4 && aMarked === 0 && /FRAGE 1 VON 6/.test(aAbove),
+				aAnswers === 4 && aMarked === 0 && /Frage 1 von 6/.test(aAbove),
 				`${aAnswers} answers, ${aMarked} marks, "${aAbove}"`,
 			)
 			await cPage.waitForSelector('[data-quiz-hinweis]', { timeout: 8000 })

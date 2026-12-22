@@ -112,7 +112,7 @@ describe('quizAnsicht: bereit', () => {
 		for (const s of [null, steuerung('bereit')]) {
 			const a = quizAnsicht(eingabe({ steuerung: s }))
 			expect(a.art).toBe('bereit')
-			expect(a.ueberzeile).toBe('QUIZ · 3 FRAGEN')
+			expect(a.ueberzeile).toBe('Quiz mit 3 Fragen')
 			expect(a.titel).toBe('Mini-Quiz')
 			expect(a.punkte).toHaveLength(3)
 			expect(a.fuss).toBe('Die Kursleitung startet das Quiz.')
@@ -136,7 +136,7 @@ describe('quizAnsicht: Frage läuft, Teilnehmende', () => {
 	it('zeigt Frage, vier Antworten, Markierung der richtigen fehlt', () => {
 		const a = quizAnsicht(basis())
 		expect(a.art).toBe('frage')
-		expect(a.ueberzeile).toBe('QUIZ · FRAGE 2 VON 3')
+		expect(a.ueberzeile).toBe('Frage 2 von 3')
 		expect(a.frage).toBe('Frage 2?')
 		expect(a.antworten.map((x) => x.text)).toEqual(['A2', 'B2', 'C2', 'D2'])
 		expect(a.antworten.map((x) => x.buchstabe)).toEqual(['A', 'B', 'C', 'D'])
@@ -422,7 +422,7 @@ describe('quizAnsicht: aufgelöst', () => {
 	it('Richtige Antwort, Balken mit Anzahl und Prozent, Begründung', () => {
 		const a = quizAnsicht(basis({ meine: { lauf: LAUF, antworten: [null, null, null] } }))
 		expect(a.art).toBe('aufgeloest')
-		expect(a.ueberzeile).toBe('QUIZ · FRAGE 2 VON 3 · AUFGELÖST')
+		expect(a.ueberzeile).toBe('Frage 2 von 3')
 		expect(a.antworten.map((x) => x.richtig)).toEqual([false, false, true, false])
 		expect(a.antworten.map((x) => x.anzahl)).toEqual([2, 1, 8, 1])
 		expect(a.antworten.map((x) => x.prozent)).toEqual([17, 8, 67, 8])
@@ -482,7 +482,7 @@ describe('quizAnsicht: beendet', () => {
 			}),
 		)
 		expect(a.art).toBe('beendet')
-		expect(a.ueberzeile).toBe('QUIZ · BEENDET')
+		expect(a.ueberzeile).toBe('Dein Ergebnis')
 		expect(a.ergebnis).toMatchObject({
 			richtig: 2,
 			gesamt: 3,
@@ -521,7 +521,8 @@ describe('quizAnsicht: beendet', () => {
 				staff: staffDaten(personen),
 			}),
 		)
-		expect(zu.ueberzeile).toBe('QUIZ · BEENDET · 2 TEILNEHMENDE')
+		expect(zu.ueberzeile).toBe('Quiz beendet')
+		expect(zu.zaehler?.text).toBe('2 haben mitgemacht')
 		expect(zu.uebersicht!.jeFrage.map((f) => [f.richtig, f.antworten, f.prozent])).toEqual([
 			[2, 2, 100],
 			[1, 2, 50],

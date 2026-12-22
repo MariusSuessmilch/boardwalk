@@ -3,9 +3,9 @@
 	"modul": "sample",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "31720943352815946ac178485ca6735f45230b03",
+		"commit": "fc8c6f019fa5b87143f22a900a25ef2650b06259",
 		"handbuch": "content-quellen/sample",
-		"importiertAm": "2026-12-22T16:35:33.579Z",
+		"importiertAm": "2026-12-22T17:20:45.977Z",
 		"dateien": {
 			"basics/01-welcome/leitfaden.md": "c0b56e35e7e457b5d5d87ee85c1294a5ce23d3b9514d01f336bb0055a69b99fc",
 			"basics/02-text-blocks/leitfaden.md": "8caa683bffad383ae1ab4133db98ccc6ebcd30921cc7e7a32858b795a92b8ca5",

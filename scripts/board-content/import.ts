@@ -151,7 +151,6 @@ import {
 	leseQuizQuelle,
 	normalisiereFarbe,
 	pruefeQuizBereich,
-	pruefeStandbilder,
 	quizAusgabeDatei,
 	quizDateienVon,
 	setzeQuiz,
@@ -281,7 +280,7 @@ interface Folienstand {
 	videos: SlideVideoSource[]
 	/** Zähler im Titelbalken („3 / 12“), falls die Folie einen hat. */
 	zaehler?: string | null
-	/** Leere Quiz- und Video-Bereiche, die der Import selbst gezeichnet hat. */
+	/** Quiz- und Video-Bereiche, die der Import selbst gezeichnet hat. */
 	gezeichnet: DrawnArea[]
 }
 
@@ -441,18 +440,13 @@ function baueFragmente(
 			nr,
 			gelesen: leseQuizQuelle(datei),
 		}))
-		pruefeStandbilder(
-			folie.doc,
-			quiz.map((q) => q.gelesen.datei),
-			folie.mass.breite,
-			pfad,
-		)
 		const videos = readSlideVideos(folie.doc, pfad)
 		const gezeichnet = [
 			...zeichneQuizBereiche(
 				folie.doc,
 				quiz.map((q) => q.gelesen.datei),
 				folie.mass.breite,
+				pfad,
 			),
 			...drawVideoAreas(folie.doc, videos, standbilder),
 		]

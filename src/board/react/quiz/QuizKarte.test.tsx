@@ -149,7 +149,7 @@ describe('QuizKarte: festes Bezugsmaß und Farbe der Folie', () => {
 		const el = wurzel(ansicht.container)
 		expect(el.style.getPropertyValue('--quiz-akzent')).toBe('#659df2')
 		expect(el.style.getPropertyValue('--quiz-akzent-text')).toBe('#2457a8')
-		expect(el.style.getPropertyValue('--quiz-tint')).toBe('#edf3fd')
+		expect(el.style.getPropertyValue('--quiz-start')).toBe('#2457a8')
 	})
 
 	it('ohne Angabe gilt das neutrale Dunkelgrau', async () => {
@@ -170,7 +170,7 @@ describe('QuizKarte: Teilnehmende', () => {
 		expect(el.style.left).toBe('100px')
 		expect(el.style.width).toBe('1000px')
 		expect(el.textContent).toContain('n8n-Grundlagen')
-		expect(el.textContent).toContain('6 FRAGEN')
+		expect(el.textContent).toContain('Quiz mit 6 Fragen')
 		expect(el.querySelector('button')).toBeNull()
 	})
 

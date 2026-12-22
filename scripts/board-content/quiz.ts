@@ -2,8 +2,8 @@
  * Quiz-Bereiche einer Folie (Board: src/board/react/quiz/). Plan docs/superpowers/plans/2026-11-21-quiz.md, Abschnitt 3.
  *
  * In folie.html zeichnet ein Element mit data-quiz="<datei>.json" den Bereich aus; die Datei liegt im Ordner der Folie
- * (höchstens 64 KB, Format siehe src/board/content/quiz.ts). Im Bereich steht das Standbild (gewöhnlicher Folieninhalt,
- * Treue-Check wie sonst). Der Import nummeriert die Bereiche in Dokumentreihenfolge (data-quiz="<n>"), prüft die Datei,
+ * (höchstens 64 KB, Format siehe src/board/content/quiz.ts). In den Bereich zeichnet der Import das
+ * Standbild (gewöhnlicher Folieninhalt, Treue-Check wie sonst). Der Import nummeriert die Bereiche in Dokumentreihenfolge (data-quiz="<n>"), prüft die Datei,
  * schreibt die bereinigte Fassung nach quiz/<slug>-<n>.json und trägt ContentFrame.quiz ein (mit der im Original
  * gemessenen Lage des Bereichs). Erlaubt auch auf lokalen Folien.
  */
@@ -157,53 +157,52 @@ export function normalisiereFarbe(roh: string | undefined | null): string | unde
 }
 
 /**
- * Zeichenfolge, in der Leerraum, Reihenfolge der Attribute und der Stil-Angaben egal sind. `border-left` zählt nicht:
- * Standbilder aus der Zeit bis Dezember 2026 haben links einen Streifen in der Akzentfarbe und bleiben gültig.
+ * Akzentfarben der Folie aus ihren Stylesheets, für das Standbild (gezeichnet, bevor ein Browser die Folie öffnet): Die
+ * letzte Angabe gilt, `var(--…)` wird einmal aufgelöst. Die Karte bekommt die Farben, die der Browser misst.
  */
-function kanon(knoten: Node): string {
-	if (knoten.nodeType === 3) {
-		const text = (knoten.textContent ?? '').replace(/\s+/g, ' ').trim()
-		return text ? JSON.stringify(text) : ''
-	}
-	if (knoten.nodeType !== 1) return ''
-	const el = knoten as Element
-	const attribute = Array.from(el.attributes)
-		.map((a) => {
-			if (a.name === QUIZ_ATTRIBUT) return `${a.name}`
-			if (a.name === 'style') {
-				const angaben = a.value
-					.split(';')
-					.map((d) => d.replace(/\s+/g, ' ').trim())
-					.filter((d) => d && !d.startsWith('border-left:'))
-					.map((d) => {
-						const i = d.indexOf(':')
-						return `${d.slice(0, i).trim().toLowerCase()}:${d.slice(i + 1).trim()}`
-					})
-					.sort()
-				return `style=${angaben.join(';')}`
-			}
-			return `${a.name}=${a.value}`
+export function leseAkzent(
+	doc: Document,
+	pfad: string,
+): { akzent?: string; akzentDunkel?: string } {
+	const css = Array.from(doc.querySelectorAll('link[rel~="stylesheet"][href], style'))
+		.map((el) => {
+			if (el.localName === 'style') return el.textContent ?? ''
+			const datei = resolve(dirname(pfad), decodeURIComponent(el.getAttribute('href')!))
+			return existsSync(datei) ? readFileSync(datei, 'utf8') : ''
 		})
-		.sort()
-	const kinder = Array.from(el.childNodes).map(kanon).filter(Boolean)
-	return `<${el.tagName.toLowerCase()} ${attribute.join(' ')}>${kinder.join('')}</>`
+		.concat(...[doc.documentElement, doc.body].map((el) => el.getAttribute('style') ?? ''))
+		.join('\n')
+		.replace(/\/\*[^]*?\*\//g, '')
+	const wert = (name: string) =>
+		[...css.matchAll(new RegExp(`(?<![\\w-])${name}\\s*:\\s*([^;}]+)`, 'g'))].at(-1)?.[1]?.trim()
+	const farbe = (name: string) => {
+		const roh = wert(name)
+		const verweis = /^var\(\s*(--[\w-]+)/.exec(roh ?? '')?.[1]
+		return normalisiereFarbe(verweis ? wert(verweis) : roh)
+	}
+	return { akzent: farbe('--module-accent'), akzentDunkel: farbe('--module-accent-dark') }
 }
 
 /**
- * Nach `setzeQuiz`: Leere Bereiche füllt der Import selbst mit dem Standbild (Sprache aus `<html lang>`, ohne Angabe
- * Englisch); Größe und Rahmen kommen vom Standbild, der Ort bleibt der der Folie.
+ * Nach `setzeQuiz`: Der Import zeichnet in jeden Bereich das Standbild (Sprache aus `<html lang>`, ohne Angabe Englisch);
+ * Größe und Rahmen kommen vom Standbild, der Ort bleibt der der Folie. Was vorher im Bereich stand, wird ersetzt: Auf dem
+ * Board verdeckt es die Karte, und Kurse aus der Zeit, in der das Standbild von Hand in die Folie kam, bekommen so das
+ * neue Aussehen.
  */
 export function zeichneQuizBereiche(
 	doc: Document,
 	dateien: QuizDatei[],
 	folienbreite: number,
+	pfad: string,
 ): DrawnArea[] {
+	if (dateien.length === 0) return []
+	const farben = leseAkzent(doc, pfad)
 	const sprache = /^de\b/i.test(doc.documentElement.lang) ? 'de' : 'en'
-	return Array.from(doc.querySelectorAll(`[${QUIZ_ATTRIBUT}]`)).flatMap((el, index) => {
+	return Array.from(doc.querySelectorAll(`[${QUIZ_ATTRIBUT}]`)).flatMap((_, index) => {
 		const datei = dateien[index]
-		if (!datei || el.children.length || el.textContent?.trim()) return []
-		const block = new JSDOM(baueStandbild(datei, folienbreite, sprache)).window.document.body
-			.firstElementChild!
+		if (!datei) return []
+		const block = new JSDOM(baueStandbild(datei, folienbreite, sprache, farben)).window.document
+			.body.firstElementChild!
 		return [
 			{
 				selector: `[${QUIZ_ATTRIBUT}]`,
@@ -213,33 +212,6 @@ export function zeichneQuizBereiche(
 				html: block.innerHTML,
 			},
 		]
-	})
-}
-
-/**
- * Nach `setzeQuiz`, vor dem Füllen leerer Bereiche: Ein Bereich mit eigenem Inhalt muss dem erzeugten Block (`baueStandbild`) entsprechen, sonst Fehler
- * „Standbild passt nicht zur Fragedatei“. `dateien` in der Reihenfolge der Bereiche.
- */
-export function pruefeStandbilder(
-	doc: Document,
-	dateien: QuizDatei[],
-	folienbreite: number,
-	pfad: string,
-): void {
-	const bereiche = Array.from(doc.querySelectorAll(`[${QUIZ_ATTRIBUT}]`))
-	bereiche.forEach((el, i) => {
-		const datei = dateien[i]
-		if (!datei || !(el.children.length || el.textContent?.trim())) return
-		const passt = (['de', 'en'] as const).some((sprache) => {
-			const soll = new JSDOM(baueStandbild(datei, folienbreite, sprache)).window.document.body
-				.firstElementChild!
-			return kanon(el) === kanon(soll)
-		})
-		if (!passt) {
-			throw new Error(
-				`${pfad}, Quiz-Bereich ${i + 1}: Standbild passt nicht zur Fragedatei. Den Inhalt und das style-Attribut des Elements mit ${QUIZ_ATTRIBUT} entfernen, dann zeichnet der Import es selbst`,
-			)
-		}
 	})
 }
 

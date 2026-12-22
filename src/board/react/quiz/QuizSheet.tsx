@@ -32,6 +32,7 @@ export default function QuizSheet({ target, onClose }: { target: PhoneQuiz; onCl
 			tabIndex={-1}
 			data-quiz-sheet=""
 			data-rolle={rolle}
+			data-phase={ansicht.art}
 			style={farbVariablen}
 			onKeyDown={(e) => {
 				if (e.key !== 'Escape') return
@@ -40,6 +41,9 @@ export default function QuizSheet({ target, onClose }: { target: PhoneQuiz; onCl
 			}}
 		>
 			<button type="button" className="quiz-sheet-close" data-quiz-sheet-close="" onClick={onClose}>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="m14.5 5-7 7 7 7" />
+				</svg>
 				{t('Back to the board', 'Zurück zum Board')}
 			</button>
 			{ansicht.art !== 'laedt' && (

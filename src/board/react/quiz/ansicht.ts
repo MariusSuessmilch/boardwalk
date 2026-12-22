@@ -108,6 +108,8 @@ export interface Ansicht {
 	titel: string
 	frage: string | null
 	punkte: ('offen' | 'aktuell' | 'fertig')[]
+	/** Wortlaut aller Fragen, für das Ergebnis am Ende */
+	fragen: string[]
 	antworten: AntwortAnsicht[]
 	begruendung: string | null
 	status: { art: StatusArt; text: string } | null
@@ -242,6 +244,7 @@ function leer(art: QuizArt, e: AnsichtEingabe): Ansicht {
 		titel: e.datei?.titel ?? '',
 		frage: null,
 		punkte: [],
+		fragen: e.datei?.fragen.map((f) => f.frage) ?? [],
 		antworten: [],
 		begruendung: null,
 		status: null,
@@ -299,7 +302,7 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 	if (s && (s.hash !== e.info.hash || s.anzahl !== n)) {
 		return mitRueckfrage({
 			...leer('geaendert', e),
-			ueberzeile: 'QUIZ',
+			ueberzeile: 'Quiz',
 			fuss: kannSteuern
 				? t(
 						'The questions have changed. Reload the page. Or reset the quiz to use the new questions.',
@@ -319,8 +322,8 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 		return {
 			...leer('bereit', e),
 			ueberzeile: t(
-				`QUIZ · ${n} ${n === 1 ? 'QUESTION' : 'QUESTIONS'}`,
-				`QUIZ · ${n} ${n === 1 ? 'FRAGE' : 'FRAGEN'}`,
+				`Quiz with ${n} ${n === 1 ? 'question' : 'questions'}`,
+				`Quiz mit ${n} ${n === 1 ? 'Frage' : 'Fragen'}`,
 			),
 			punkte: datei.fragen.map(() => 'offen'),
 			aktionen: kannSteuern ? ['starten'] : [],
@@ -343,7 +346,7 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 	if (s.phase === 'beendet') {
 		const basis: Ansicht = {
 			...leer('beendet', e),
-			ueberzeile: t('QUIZ · ENDED', 'QUIZ · BEENDET'),
+			ueberzeile: staff ? t('Quiz ended', 'Quiz beendet') : t('Your result', 'Dein Ergebnis'),
 			punkte: datei.fragen.map(() => 'fertig'),
 			hinweis,
 		}
@@ -351,12 +354,16 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 			const mit = personen?.filter((p) => p.antworten.some((a) => a !== null)) ?? []
 			return mitRueckfrage({
 				...basis,
-				ueberzeile: personen
-					? t(
-							`QUIZ · ENDED · ${mit.length} ${mit.length === 1 ? 'PARTICIPANT' : 'PARTICIPANTS'}`,
-							`QUIZ · BEENDET · ${mit.length} TEILNEHMENDE`,
-						)
-					: basis.ueberzeile,
+				zaehler: personen
+					? {
+							antworten: mit.length,
+							gesamt: null,
+							text: t(
+								`${mit.length} ${mit.length === 1 ? 'person' : 'people'} took part`,
+								`${mit.length} ${mit.length === 1 ? 'hat' : 'haben'} mitgemacht`,
+							),
+						}
+					: null,
 				uebersicht: personen
 					? {
 							jeFrage: uebersichtJeFrage(datei, personen),
@@ -444,10 +451,7 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 
 	const basis: Ansicht = {
 		...leer(aufgeloest ? 'aufgeloest' : 'frage', e),
-		ueberzeile: t(
-			`QUIZ · QUESTION ${f + 1} OF ${n}${aufgeloest ? ' · ANSWER SHOWN' : ''}`,
-			`QUIZ · FRAGE ${f + 1} VON ${n}${aufgeloest ? ' · AUFGELÖST' : ''}`,
-		),
+		ueberzeile: t(`Question ${f + 1} of ${n}`, `Frage ${f + 1} von ${n}`),
 		titel: datei.titel,
 		frage: frage.frage,
 		punkte,

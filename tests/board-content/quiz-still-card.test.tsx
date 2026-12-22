@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { cleanup, render, waitFor } from '@testing-library/react'
 import { createElement } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -10,7 +8,8 @@ import type { QuizDatei } from '../../src/board/content/types'
 
 /**
  * The still image of a quiz area (scripts/board-content/quiz-standbild.ts) stands where the card appears a moment
- * later. Text and colours must be the same, or the slide flickers when the card loads.
+ * later. The text must be the same, or the slide flickers when the card loads. (The
+ * colours come from one function for both, `quizFarben`.)
  */
 const quiz = {
 	titel: 'Basics',
@@ -64,11 +63,4 @@ it.each(['en', 'de'] as const)('still image and card say the same (%s)', async (
 	const still = document.createElement('div')
 	still.innerHTML = baueStandbild(quiz, 1600, language)
 	expect(texts(still)).toEqual(texts(card))
-})
-
-it('every colour of the still image is a colour of the card', () => {
-	const css = readFileSync(join(__dirname, '../../src/board/react/quiz/quiz.css'), 'utf8')
-	const colours = new Set(baueStandbild(quiz, 1600).match(/#[0-9a-f]{3,6}\b/g))
-	expect(colours.size).toBeGreaterThan(3)
-	for (const colour of colours) expect(css, colour).toContain(colour)
 })
