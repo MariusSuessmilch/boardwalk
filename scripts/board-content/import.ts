@@ -163,6 +163,8 @@ import { cutTextHints } from './cut-text'
 import { applyDrawnAreas, type DrawnArea } from './drawn-areas'
 import {
 	drawVideoAreas,
+	videoFiles,
+	videoStills,
 	readSlideVideos,
 	slideVideoEntries,
 	writeSlideVideos,
@@ -173,6 +175,7 @@ import { docEintraege, type DateiKopie, type DocDatei } from './docs'
 import {
 	abweichung,
 	Renderer,
+	startBrowser,
 	unterschiedsbild,
 	vorschau,
 	VORSCHAU_KLEIN_BREITE,
@@ -388,12 +391,34 @@ async function parallel<T, R>(
 	return ergebnisse
 }
 
+/** Standbilder der Filme (MP4), die Folien im eigenen Ordner haben; ohne Film startet kein Browser. */
+async function filmStandbilder(
+	frames: QuellFrame[],
+	modulOrdner: string,
+): Promise<ReadonlyMap<string, string>> {
+	const filme = videoFiles(
+		frames
+			.filter((frame) => !frame.lokal)
+			.map((frame) => join(modulOrdner, frame.folie, 'folie.html'))
+			.filter((file) => existsSync(file))
+			.map((file) => ({ file, html: readFileSync(file, 'utf8') })),
+	)
+	if (filme.length === 0) return new Map()
+	const browser = await startBrowser()
+	try {
+		return await videoStills(browser, filme)
+	} finally {
+		await browser.close()
+	}
+}
+
 /** Lokale Folien liegen unter content-lokal/ und dürfen keine Dateien einbinden (lokal.ts). */
 function baueFragmente(
 	frames: QuellFrame[],
 	modulOrdner: string,
 	assets: AssetSammler | null,
 	quelle?: string,
+	standbilder?: ReadonlyMap<string, string>,
 ): Folienstand[] {
 	return frames.map((quellFrame) => {
 		const slug = slugVon(quellFrame.folie)
@@ -427,7 +452,7 @@ function baueFragmente(
 				quiz.map((q) => q.gelesen.datei),
 				folie.mass.breite,
 			),
-			...drawVideoAreas(folie.doc, videos),
+			...drawVideoAreas(folie.doc, videos, standbilder),
 		]
 		applyDrawnAreas(folie.doc, gezeichnet)
 		const adressen = quellFrame.lokal || !assets ? ohneDateien(pfad) : assets
@@ -1074,7 +1099,8 @@ async function vollerImport(quelle: string, diffOrdner: string | null): Promise<
 	})
 	mkdirSync(AUSGABE, { recursive: true })
 
-	const folien = baueFragmente(quellFrames, modulOrdner, assets, dateienQuelle)
+	const standbilder = await filmStandbilder(quellFrames, modulOrdner)
+	const folien = baueFragmente(quellFrames, modulOrdner, assets, dateienQuelle, standbilder)
 	for (const f of folien) {
 		const css = /<style>([\s\S]*?)<\/style>/.exec(f.fragment)?.[1] ?? ''
 		hinweise.push(...styleHints(css, f.quellFrame.folie))

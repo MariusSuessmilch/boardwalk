@@ -6,7 +6,7 @@
  *
  * The value is an MP4 file in the slide's folder (50 MB at most) or a link to YouTube or Google Drive. Optional:
  * `data-video-subtitles="intro.vtt"`. The import numbers the areas (`data-video="<n>"`), copies the files to `videos/`,
- * draws a picture with a play sign into an empty area and names the video in the manifest (`ContentFrame.slideVideos`),
+ * draws a picture with a play sign into an empty area (for a file a still from the film, `videoStills`) and names the video in the manifest (`ContentFrame.slideVideos`),
  * with the position measured in the rendered slide. The board (SlideVideo.tsx) puts the player there.
  */
 import {
@@ -18,7 +18,9 @@ import {
 	closeSync,
 	statSync,
 } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
+import type { Browser } from 'playwright'
 import { isVideoPlayerUrl } from '../../server/content/video-embed'
 import type { ContentSlideVideo } from '../../src/board/content/types'
 import { toEmbed } from '../../src/board/react/media/embeds'
@@ -127,15 +129,104 @@ export function readSlideVideos(doc: Document, slide: string): SlideVideoSource[
 const escape = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+/** Widths of a still in pixels, the first one that fits: it lies in the slide's HTML, which has a limit (512 KB). */
+const STILL_WIDTHS = [1280, 960, 640]
+const STILL_MAX_CHARACTERS = 200_000
+
+/** The MP4 files that the slides name in `data-video`, without checking them. */
+export function videoFiles(slides: readonly { file: string; html: string }[]): string[] {
+	const files = slides.flatMap(({ file, html }) =>
+		[...html.matchAll(/data-video="([^":]+\.mp4)"/gi)].map(([, name]) =>
+			resolve(dirname(file), name),
+		),
+	)
+	return [...new Set(files)].filter((file) => existsSync(file))
+}
+
 /**
- * The picture for areas that are empty in the source: dark, with a play sign and the title. It is what the preview, the
- * print view and everybody who has not pressed play sees. An area without a height of its own gets 16:9.
+ * One picture per film as a data URL, from its first quarter (the very first picture is often black). A browser that
+ * cannot play the film gives none, then the area stays dark.
  */
-export function drawVideoAreas(doc: Document, videos: SlideVideoSource[]): DrawnArea[] {
+export async function videoStills(
+	browser: Browser,
+	files: readonly string[],
+): Promise<Map<string, string>> {
+	const stills = new Map<string, string>()
+	const page = await browser.newPage()
+	let film = ''
+	await page.route('http://still.invalid/**', async (route) =>
+		route.request().url().endsWith('.mp4')
+			? route.fulfill({ contentType: 'video/mp4', body: await readFile(film) })
+			: route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }),
+	)
+	// tsx names functions with a helper that the page does not have
+	await page.addInitScript('globalThis.__name = (f) => f')
+	await page.goto('http://still.invalid/')
+	for (const file of files) {
+		film = file
+		const still = await page.evaluate(
+			async ({ widths, max }) => {
+				const video = document.createElement('video')
+				const event = (name: string) =>
+					new Promise<void>((done, fail) => {
+						video.addEventListener(name, () => done(), { once: true })
+						video.addEventListener('error', () => fail(new Error('not playable')), { once: true })
+						setTimeout(() => fail(new Error('too slow')), 10_000)
+					})
+				try {
+					video.muted = true
+					const loaded = event('loadeddata')
+					video.src = URL.createObjectURL(await (await fetch('/film.mp4')).blob())
+					await loaded
+					const there = event('seeked')
+					video.currentTime = Math.min(video.duration / 4, 5)
+					await there
+					const canvas = document.createElement('canvas')
+					for (const width of widths) {
+						canvas.width = Math.min(width, video.videoWidth)
+						canvas.height = Math.round((canvas.width / video.videoWidth) * video.videoHeight)
+						canvas.getContext('2d')!.drawImage(video, 0, 0, canvas.width, canvas.height)
+						const picture = canvas.toDataURL('image/webp', 0.75)
+						if (picture.length <= max) return picture
+					}
+					return null
+				} catch {
+					return null
+				}
+			},
+			{ widths: STILL_WIDTHS, max: STILL_MAX_CHARACTERS },
+		)
+		if (still) stills.set(file, still)
+	}
+	await page.close()
+	return stills
+}
+
+const PLAY_SIGN =
+	'<svg viewBox="0 0 120 120" width="120" height="120" style="flex: none; position: relative"><circle cx="60" cy="60" r="58" fill="#fff"></circle><path d="M48 36v48l40-24z" fill="#1d1c1a"></path></svg>'
+
+/**
+ * The picture for areas that are empty in the source: the still of the film or a dark area, with a play sign and the
+ * title. It is what the preview, the print view and everybody who has not pressed play sees. An area without a height
+ * of its own gets 16:9.
+ */
+export function drawVideoAreas(
+	doc: Document,
+	videos: SlideVideoSource[],
+	stills: ReadonlyMap<string, string> = new Map(),
+): DrawnArea[] {
 	return Array.from(doc.querySelectorAll(`[${VIDEO_ATTRIBUTE}]`)).flatMap((element, index) => {
 		const video = videos[index]
 		if (!video || element.children.length || element.textContent?.trim()) return []
 		const label = [video.title, video.service].filter(Boolean).join(' · ')
+		const still = video.file && stills.get(video.file)
+		const picture = still
+			? `<img alt="" src="${still}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain">`
+			: ''
+		// On a still the title stands in the corner, on a ground of its own
+		const place = still
+			? '; position: absolute; left: 24px; bottom: 24px; padding: 8px 20px; border-radius: 10px; background: #1d1c1a'
+			: ''
 		return [
 			{
 				selector: `[${VIDEO_ATTRIBUTE}]`,
@@ -144,8 +235,9 @@ export function drawVideoAreas(doc: Document, videos: SlideVideoSource[]): Drawn
 					'position: relative; box-sizing: border-box; overflow: hidden; border-radius: 16px; background: #1d1c1a',
 				html:
 					'<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; box-sizing: border-box; width: 100%; height: 100%; aspect-ratio: 16 / 9; margin: 0 auto; padding: 32px; color: #fff; text-align: center">' +
-					'<svg viewBox="0 0 120 120" width="120" height="120" style="flex: none"><circle cx="60" cy="60" r="58" fill="#fff"></circle><path d="M48 36v48l40-24z" fill="#1d1c1a"></path></svg>' +
-					`<p style="margin: 0; font-size: 28px; font-weight: 600; line-height: 1.3; color: #fff">${escape(label)}</p>` +
+					picture +
+					PLAY_SIGN +
+					`<p style="margin: 0; font-size: 28px; font-weight: 600; line-height: 1.3; color: #fff${place}">${escape(label)}</p>` +
 					'</div>',
 			},
 		]
