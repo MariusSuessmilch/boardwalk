@@ -12,6 +12,7 @@ import {
 } from '../../../../server/board/quiz-protokoll'
 import { pruefeAntwort } from '../../../../server/board/quiz-regeln'
 import { erzeugeQuizKanal, type QuizKanal } from '../../sync/quiz-kanal'
+import { t } from '../../../i18n'
 
 type MeineAntworten = { lauf: string; antworten: (0 | 1 | 2 | 3 | null)[] } | null
 
@@ -76,6 +77,6 @@ export function lokalerStaffStand(
 		lauf: s.lauf,
 		hash: s.hash,
 		anzahl: s.anzahl,
-		personen: [{ userId: 'lokal', anzeige: 'Du', verbunden: true, antworten }],
+		personen: [{ userId: 'lokal', anzeige: t('You', 'Du'), verbunden: true, antworten }],
 	}
 }

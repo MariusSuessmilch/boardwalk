@@ -5,6 +5,7 @@
 
 import { DEFAULT_BOARD_NAME_PATTERN, formatBoardName } from '../../../../server/board/board-name'
 import { copyText } from '../copy-text'
+import { t } from '../../../i18n'
 
 /** Höchstlänge von Trainer und Gruppe in Zeichen (server/board/kurs-boards.ts, TEXT_MAX) */
 export const TEXT_MAX = 40
@@ -101,8 +102,14 @@ export function textFehler(wert: string, bezeichnung: 'Trainer' | 'Gruppe'): str
 	const laenge = [...wert.trim()].length
 	if (laenge >= 1 && laenge <= TEXT_MAX) return null
 	return bezeichnung === 'Trainer'
-		? `Der Name des Trainers muss 1 bis ${TEXT_MAX} Zeichen lang sein.`
-		: `Die Gruppe muss 1 bis ${TEXT_MAX} Zeichen lang sein.`
+		? t(
+				`The trainer name must be 1 to ${TEXT_MAX} characters long.`,
+				`Der Name des Trainers muss 1 bis ${TEXT_MAX} Zeichen lang sein.`,
+			)
+		: t(
+				`The group must be 1 to ${TEXT_MAX} characters long.`,
+				`Die Gruppe muss 1 bis ${TEXT_MAX} Zeichen lang sein.`,
+			)
 }
 
 async function fehlerAus(res: Response, standard: string): Promise<ApiFehler> {
@@ -126,7 +133,7 @@ async function sende(
 	try {
 		res = await fetch(url, { credentials: 'same-origin', ...init })
 	} catch {
-		throw new ApiFehler('Keine Verbindung zum Server.', 0)
+		throw new ApiFehler(t('No connection to the server.', 'Keine Verbindung zum Server.'), 0)
 	}
 	if (!res.ok) throw await fehlerAus(res, `${standard} (HTTP ${res.status}).`)
 	return res
@@ -140,7 +147,11 @@ export interface KursBoardListe {
 
 /** Alle Kurs-Boards in der Reihenfolge des Servers (eigene zuerst), dazu die Einstellungen der Installation */
 export async function ladeListeMitEinstellungen(): Promise<KursBoardListe> {
-	const res = await sende('/board/kurs-boards', undefined, 'Die Liste lässt sich nicht laden')
+	const res = await sende(
+		'/board/kurs-boards',
+		undefined,
+		t('The list cannot be loaded', 'Die Liste lässt sich nicht laden'),
+	)
 	let daten: { boards?: unknown; namensmuster?: unknown; zeitzone?: unknown } | null = null
 	try {
 		daten = await res.json()
@@ -148,7 +159,10 @@ export async function ladeListeMitEinstellungen(): Promise<KursBoardListe> {
 		// unlesbar
 	}
 	if (!daten || !Array.isArray(daten.boards)) {
-		throw new ApiFehler('Die Liste der Kurs-Boards ist unlesbar.', res.status)
+		throw new ApiFehler(
+			t('The list of course boards cannot be read.', 'Die Liste der Kurs-Boards ist unlesbar.'),
+			res.status,
+		)
 	}
 	return {
 		boards: daten.boards as KursBoardInfo[],
@@ -175,7 +189,7 @@ export async function legeAn(eingabe: Eingabe): Promise<Angelegt> {
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(eingabe),
 		},
-		'Das Kurs-Board konnte nicht angelegt werden',
+		t('The course board could not be created', 'Das Kurs-Board konnte nicht angelegt werden'),
 	)
 	return (await res.json()) as Angelegt
 }
@@ -185,7 +199,7 @@ export async function erneuereLink(id: string): Promise<KursBoardInfo['link']> {
 	const res = await sende(
 		`/board/kurs-boards/${encodeURIComponent(id)}/link`,
 		{ method: 'POST' },
-		'Der Link konnte nicht erneuert werden',
+		t('The link could not be renewed', 'Der Link konnte nicht erneuert werden'),
 	)
 	return ((await res.json()) as { link: KursBoardInfo['link'] }).link
 }
@@ -193,7 +207,11 @@ export async function erneuereLink(id: string): Promise<KursBoardInfo['link']> {
 /** Gruppenlink eines Kurs-Boards in die Zwischenablage (Token aus der Liste des Servers). */
 export async function kopiereGruppenlink(id: string): Promise<void> {
 	const board = (await ladeListe()).find((b) => b.id === id)
-	if (!board) throw new ApiFehler('Das Kurs-Board gibt es nicht mehr.', 404)
+	if (!board)
+		throw new ApiFehler(
+			t('This course board no longer exists.', 'Das Kurs-Board gibt es nicht mehr.'),
+			404,
+		)
 	await copyText(gruppenLink(board.link.token))
 }
 
@@ -229,7 +247,7 @@ async function loescheBoardAnfrage(id: string, name: string): Promise<Geloescht>
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ name }),
 		},
-		'Das Kurs-Board konnte nicht gelöscht werden',
+		t('The course board could not be deleted', 'Das Kurs-Board konnte nicht gelöscht werden'),
 	)
 	// Ein 200 mit unlesbarem Rumpf heißt trotzdem: gelöscht
 	try {

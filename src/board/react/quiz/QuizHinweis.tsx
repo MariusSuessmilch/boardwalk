@@ -1,4 +1,5 @@
 import type { LaufendeFrage } from './hinweis'
+import { t } from '../../../i18n'
 import './hinweis.css'
 
 interface Props {
@@ -17,10 +18,13 @@ export function QuizHinweis({ hinweis, onGo }: Props) {
 		<div className="quiz-hinweis" data-quiz-hinweis="" role="status">
 			<span className="quiz-hinweis-punkt" aria-hidden="true" />
 			<span>
-				Quiz läuft: Frage {hinweis.frage + 1} von {hinweis.anzahl}
+				{t(
+					`Quiz running: question ${hinweis.frage + 1} of ${hinweis.anzahl}`,
+					`Quiz läuft: Frage ${hinweis.frage + 1} von ${hinweis.anzahl}`,
+				)}
 			</span>
 			<button type="button" data-quiz-zur-folie="" onClick={() => onGo(hinweis.frameIndex)}>
-				Zur Folie
+				{t('Go to slide', 'Zur Folie')}
 			</button>
 		</div>
 	)

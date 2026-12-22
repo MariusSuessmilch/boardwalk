@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
-import { LANGUAGES, language, switchLanguage } from '../../../i18n'
+import { LANGUAGES, language, switchLanguage, t } from '../../../i18n'
 import type { BetaFeatures } from '../text-edit/beta'
 import { ChangedTexts } from '../text-edit/ChangedTexts'
 import type { TextEditController } from '../text-edit/controller'
@@ -58,16 +58,16 @@ export function SettingsDialog({ textEdit, frameId, beta, onBeta, onClose, acces
 				className="ui-dialog ui-dialog-settings"
 				role="dialog"
 				aria-modal="true"
-				aria-label="Einstellungen"
+				aria-label={t('Settings', 'Einstellungen')}
 				onPointerDown={(e) => e.stopPropagation()}
 			>
 				<header>
-					<h2>Einstellungen</h2>
+					<h2>{t('Settings', 'Einstellungen')}</h2>
 					<button
 						ref={closeRef}
 						type="button"
 						className="ui-btn"
-						aria-label="Schließen"
+						aria-label={t('Close', 'Schließen')}
 						onClick={onClose}
 					>
 						<CloseIcon />
@@ -93,7 +93,7 @@ export function SettingsDialog({ textEdit, frameId, beta, onBeta, onClose, acces
 					</section>
 					{mayEdit && textEdit && (
 						<section data-settings-beta="">
-							<h3 className="ui-dialog-heading">Beta-Funktionen</h3>
+							<h3 className="ui-dialog-heading">{t('Beta features', 'Beta-Funktionen')}</h3>
 							<div className="ui-setting">
 								<button
 									type="button"
@@ -105,12 +105,18 @@ export function SettingsDialog({ textEdit, frameId, beta, onBeta, onClose, acces
 									onClick={() => onBeta({ ...beta, folientext: !beta.folientext })}
 								>
 									<span className="ui-switch-track" aria-hidden="true" />
-									<span>Folientext bearbeiten</span>
+									<span>{t('Edit slide text', 'Folientext bearbeiten')}</span>
 								</button>
 								<p id="setting-folientext-info" className="ui-setting-info">
-									Texte auf Folien direkt ändern. Alle auf dem Board sehen die Änderung.
+									{t(
+										'Change text directly on slides. Everyone on the board sees the change.',
+										'Texte auf Folien direkt ändern. Alle auf dem Board sehen die Änderung.',
+									)}
 									<br />
-									Beta: noch nicht jeder Text ist bearbeitbar, Vorschaubilder zeigen den alten Text.
+									{t(
+										'Beta: not every text can be edited yet, and preview images show the old text.',
+										'Beta: noch nicht jeder Text ist bearbeitbar, Vorschaubilder zeigen den alten Text.',
+									)}
 								</p>
 							</div>
 							{hasEdits && (

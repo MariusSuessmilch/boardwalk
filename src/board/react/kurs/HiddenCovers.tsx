@@ -3,6 +3,7 @@ import { boxContains } from '../../core'
 import type { Box } from '../../core'
 import type { FrameLayout } from '../layout'
 import { EyeOffIcon } from './icons'
+import { t } from '../../../i18n'
 
 interface Props {
 	layouts: readonly FrameLayout[]
@@ -60,7 +61,7 @@ export const HiddenCovers = memo(function HiddenCovers({ layouts, hidden, staff 
 						>
 							<span className="kurs-cover-hint">
 								<EyeOffIcon />
-								Für Teilnehmer ausgeblendet
+								{t('Hidden from participants', 'Für Teilnehmer ausgeblendet')}
 							</span>
 						</div>
 					)
@@ -71,7 +72,7 @@ export const HiddenCovers = memo(function HiddenCovers({ layouts, hidden, staff 
 						<div className="kurs-cover" data-kurs-cover="" style={boxStyle(main, fontSize)}>
 							<span className="kurs-cover-hint">
 								<EyeOffIcon />
-								Diese Folie ist gerade ausgeblendet
+								{t('This slide is hidden right now', 'Diese Folie ist gerade ausgeblendet')}
 							</span>
 						</div>
 						{extra.map((b, i) => (

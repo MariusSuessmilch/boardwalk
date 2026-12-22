@@ -3,6 +3,7 @@ import { installationGruppenNamen } from '../../content/gruppen-namen'
 import type { LeitfadenAngabe, LeitfadenFolie } from '../../content/types'
 import { guardLinks, hardenLinks } from '../safe-links'
 import type { LeitfadenStand } from './daten'
+import { t } from '../../../i18n'
 import './leitfaden.css'
 
 /**
@@ -19,8 +20,8 @@ function kurstag(gruppe: string, namen: Readonly<Record<string, string>>): strin
  * aus dem Leitfaden (`gruppenName`) geht vor.
  */
 function ort(folie: LeitfadenFolie, namen: Readonly<Record<string, string>>): string {
-	const teile = ['Leitfaden', folie.gruppenName ?? kurstag(folie.gruppe, namen)]
-	if (/^\d/.test(folie.nr)) teile.push(`Folie ${folie.nr}`)
+	const teile = [t('Trainer guide', 'Leitfaden'), folie.gruppenName ?? kurstag(folie.gruppe, namen)]
+	if (/^\d/.test(folie.nr)) teile.push(t(`Slide ${folie.nr}`, `Folie ${folie.nr}`))
 	return teile.join(' · ')
 }
 
@@ -31,7 +32,7 @@ function Angabe({ angabe: a }: { angabe: LeitfadenAngabe }) {
 			{a.label}
 			{a.wert && <b> {a.wert}</b>}
 			{a.zusatz && ` ${a.zusatz}`}
-			{a.vorschlag && <span className="lf-vorschlag"> · Vorschlag</span>}
+			{a.vorschlag && <span className="lf-vorschlag">{t(' · Suggestion', ' · Vorschlag')}</span>}
 		</span>
 	)
 }
@@ -51,10 +52,19 @@ function Meta({ folie }: { folie: LeitfadenFolie }) {
 
 /** 404: Der Server hat für das Modul keine leitfaden.json (Modul ohne Leitfaden, `leitfaden: 'keiner'` im Import). */
 function fehlerText(status: number): string {
-	if (status === 401) return 'Nicht angemeldet. Bitte über den Einladungslink anmelden.'
-	if (status === 403) return 'Der Leitfaden ist nur für Trainer und Freelancer.'
-	if (status === 404) return 'Für dieses Modul gibt es keinen Leitfaden.'
-	return 'Leitfaden nicht ladbar.'
+	if (status === 401)
+		return t(
+			'Not signed in. Please sign in with your invite link.',
+			'Nicht angemeldet. Bitte über den Einladungslink anmelden.',
+		)
+	if (status === 403)
+		return t(
+			'The trainer guide is for trainers and freelancers only.',
+			'Der Leitfaden ist nur für Trainer und Freelancer.',
+		)
+	if (status === 404)
+		return t('This course has no trainer guide.', 'Für dieses Modul gibt es keinen Leitfaden.')
+	return t('The trainer guide cannot be loaded.', 'Leitfaden nicht ladbar.')
 }
 
 /** Hinweis statt Text (Fehler, Warten, Übersicht, Laden, kein Leitfaden); `null`, wenn der Text kommt. */
@@ -71,23 +81,36 @@ function hinweisZu(
 				{fehlerText(stand.status)}
 				{nochmal && (
 					<button type="button" className="lf-nochmal" onClick={onNochmal}>
-						Erneut versuchen
+						{t('Try again', 'Erneut versuchen')}
 					</button>
 				)}
 			</>
 		)
 	}
 	if (frameId === undefined)
-		return 'Warte auf das Board: Öffne es in diesem Browser, dann folgt der Leitfaden der aktuellen Folie.'
-	if (frameId === null) return 'Steuere eine Folie an, dann steht hier ihr Leitfaden.'
-	if (stand.stand === 'laden') return 'Lade Leitfaden …'
-	if (!folie) return 'Für diese Folie gibt es keinen Leitfaden.'
+		return t(
+			'Waiting for the board: open it in this browser, and the trainer guide will follow the current slide.',
+			'Warte auf das Board: Öffne es in diesem Browser, dann folgt der Leitfaden der aktuellen Folie.',
+		)
+	if (frameId === null)
+		return t(
+			'Go to a slide to see its trainer guide here.',
+			'Steuere eine Folie an, dann steht hier ihr Leitfaden.',
+		)
+	if (stand.stand === 'laden') return t('Loading trainer guide …', 'Lade Leitfaden …')
+	if (!folie)
+		return t(
+			'There is no trainer guide for this slide.',
+			'Für diese Folie gibt es keinen Leitfaden.',
+		)
 	return null
 }
 
 /** Zeile für Besucher ohne Staff-Rolle, wenn der Kurs seinen Leitfaden öffentlich erklärt. */
-export const FUER_ALLE =
-	'In diesem Kurs ist der Trainer-Leitfaden für alle sichtbar. Sonst sehen ihn nur Trainer und Freelancer.'
+export const FUER_ALLE = t(
+	'In this course, everyone can see the trainer guide. Usually only trainers and freelancers see it.',
+	'In diesem Kurs ist der Trainer-Leitfaden für alle sichtbar. Sonst sehen ihn nur Trainer und Freelancer.',
+)
 
 interface Props {
 	stand: LeitfadenStand
@@ -147,8 +170,10 @@ export function LeitfadenAnsicht({
 			)}
 			<header className="lf-kopf">
 				<div className="lf-titel">
-					<small className="lf-ort">{folie ? ort(folie, namen) : 'Leitfaden'}</small>
-					<h2 data-leitfaden-titel="">{folie?.titel ?? 'Trainer-Leitfaden'}</h2>
+					<small className="lf-ort">
+						{folie ? ort(folie, namen) : t('Trainer guide', 'Leitfaden')}
+					</small>
+					<h2 data-leitfaden-titel="">{folie?.titel ?? t('Trainer guide', 'Trainer-Leitfaden')}</h2>
 				</div>
 				{aktionen && <div className="lf-aktionen">{aktionen}</div>}
 			</header>

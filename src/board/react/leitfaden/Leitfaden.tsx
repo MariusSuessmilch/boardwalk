@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLeitfaden } from './daten'
 import { oeffneKanal, type Kanal } from './kanal'
 import { LeitfadenAnsicht } from './LeitfadenAnsicht'
+import { t } from '../../../i18n'
 
 /**
  * Pfad und Fenstername des Leitfaden-Fensters (Route in src/main.tsx, LeitfadenFenster.tsx). Dieselben Werte stehen in
@@ -112,7 +113,7 @@ export default function Leitfaden({
 			data-leitfaden-panel=""
 			data-eingeklappt={eingeklappt ? '' : undefined}
 			data-verborgen={verborgen ? '' : undefined}
-			aria-label="Leitfaden"
+			aria-label={t('Trainer guide', 'Leitfaden')}
 			aria-hidden={verborgen || undefined}
 			inert={verborgen}
 		>
@@ -127,8 +128,11 @@ export default function Leitfaden({
 						<button
 							type="button"
 							data-leitfaden-fenster=""
-							aria-label="Im eigenen Fenster öffnen"
-							title="Im eigenen Fenster öffnen: auf einen zweiten Bildschirm ziehen, dort ist er beim Teilen nicht im Bild"
+							aria-label={t('Open in a separate window', 'Im eigenen Fenster öffnen')}
+							title={t(
+								'Open in a separate window: drag it to a second screen, where others do not see it when you share your screen',
+								'Im eigenen Fenster öffnen: auf einen zweiten Bildschirm ziehen, dort ist er beim Teilen nicht im Bild',
+							)}
 							onClick={imFenster}
 						>
 							{symbol(POP_OUT)}
@@ -138,8 +142,12 @@ export default function Leitfaden({
 							className="lf-einklappen"
 							data-leitfaden-einklappen=""
 							aria-expanded={!eingeklappt}
-							aria-label={eingeklappt ? 'Leitfaden aufklappen' : 'Leitfaden einklappen'}
-							title={eingeklappt ? 'Aufklappen' : 'Einklappen'}
+							aria-label={
+								eingeklappt
+									? t('Expand trainer guide', 'Leitfaden aufklappen')
+									: t('Collapse trainer guide', 'Leitfaden einklappen')
+							}
+							title={eingeklappt ? t('Expand', 'Aufklappen') : t('Collapse', 'Einklappen')}
 							onClick={() => setEingeklappt((v) => !v)}
 						>
 							{symbol(CHEVRON)}
@@ -147,8 +155,8 @@ export default function Leitfaden({
 						<button
 							type="button"
 							data-leitfaden-schliessen=""
-							aria-label="Leitfaden schließen"
-							title="Schließen"
+							aria-label={t('Close trainer guide', 'Leitfaden schließen')}
+							title={t('Close', 'Schließen')}
 							onClick={onClose}
 						>
 							{symbol(KREUZ, 16)}

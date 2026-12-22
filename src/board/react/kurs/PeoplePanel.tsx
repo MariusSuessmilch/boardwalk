@@ -3,6 +3,7 @@ import { colorForUser, type BoardIdentity, type PresenceUser } from '../../sync'
 import { readableOn } from '../chrome/contrast'
 import { useDismiss } from '../chrome/useDismiss'
 import { ChevronIcon } from './icons'
+import { t } from '../../../i18n'
 
 /** So viele Avatare stehen im Stapel, der Rest steckt in der Zahl. */
 const MAX_AVATARS = 3
@@ -59,7 +60,10 @@ export function PeoplePanel({ me, people, staff, following, onFollow, onStopFoll
 	]
 	const count = everyone.length
 	const stack = everyone.slice(0, MAX_AVATARS)
-	const label = count === 1 ? '1 Person auf dem Board' : `${count} Personen auf dem Board`
+	const label =
+		count === 1
+			? t('1 person on the board', '1 Person auf dem Board')
+			: t(`${count} people on the board`, `${count} Personen auf dem Board`)
 
 	return (
 		<div ref={ref} className="kurs-people">
@@ -80,12 +84,12 @@ export function PeoplePanel({ me, people, staff, following, onFollow, onStopFoll
 				<ChevronIcon />
 			</button>
 			{open && (
-				<ul className="kurs-people-list ui-menu" aria-label="Anwesende">
+				<ul className="kurs-people-list ui-menu" aria-label={t('People here', 'Anwesende')}>
 					{me && (
 						<li data-user-id={me.userId}>
 							<Avatar name={me.name} color={colorForUser(me.userId)} />
 							<span className="kurs-person-name">{me.name}</span>
-							<small>du</small>
+							<small>{t('you', 'du')}</small>
 						</li>
 					)}
 					{people.map((p) => (
@@ -99,7 +103,7 @@ export function PeoplePanel({ me, people, staff, following, onFollow, onStopFoll
 									aria-pressed={following === p.id}
 									onClick={() => (following === p.id ? onStopFollow() : onFollow(p.id))}
 								>
-									{following === p.id ? 'Folge ich' : 'Folgen'}
+									{following === p.id ? t('Following', 'Folge ich') : t('Follow', 'Folgen')}
 								</button>
 							)}
 						</li>

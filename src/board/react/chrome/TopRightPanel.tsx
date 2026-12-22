@@ -7,6 +7,7 @@ import { TimerAbbild } from '../kurs/TimerControl'
 import type { TextEditController } from '../text-edit/controller'
 import { TextEditToggle } from '../text-edit/TextEditToggle'
 import { LeitfadenIcon, PresentIcon } from './icons'
+import { t } from '../../../i18n'
 
 interface Props {
 	me: BoardIdentity | null
@@ -75,7 +76,11 @@ export function TopRightPanel({
 }: Props) {
 	const leitfaden = (staff || leitfadenOeffentlich) && onToggleLeitfaden
 	return (
-		<div className="board-topright ui-panel" role="toolbar" aria-label="Zusammenarbeit">
+		<div
+			className="board-topright ui-panel"
+			role="toolbar"
+			aria-label={t('Collaboration', 'Zusammenarbeit')}
+		>
 			{buehne ? <TimerAbbild kurs={kurs} /> : timer}
 			<PeoplePanel
 				me={me}
@@ -118,11 +123,17 @@ export function TopRightPanel({
 					data-kurs-staff={staff ? '' : undefined}
 					data-leitfaden=""
 					aria-pressed={leitfadenOpen}
-					aria-label="Leitfaden"
+					aria-label={t('Trainer guide', 'Leitfaden')}
 					title={
 						leitfadenOeffentlich
-							? 'Leitfaden zur aktuellen Folie (in diesem Kurs für alle sichtbar)'
-							: 'Leitfaden zur aktuellen Folie (nur Trainer und Freelancer)'
+							? t(
+									'Trainer guide for the current slide (visible to everyone in this course)',
+									'Leitfaden zur aktuellen Folie (in diesem Kurs für alle sichtbar)',
+								)
+							: t(
+									'Trainer guide for the current slide (trainers and freelancers only)',
+									'Leitfaden zur aktuellen Folie (nur Trainer und Freelancer)',
+								)
 					}
 					onClick={onToggleLeitfaden}
 				>

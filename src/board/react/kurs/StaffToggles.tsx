@@ -3,6 +3,7 @@ import { PresentIcon } from '../chrome/icons'
 import { isStaffIdentity } from './gating'
 import { EyeIcon, EyeOffIcon } from './icons'
 import { kursWrite } from './write'
+import { t } from '../../../i18n'
 
 /**
  * Staff: ausgewählte Folien (sonst die aktuelle) für Teilnehmer aus- bzw. einblenden. Sind alle Ziele ausgeblendet,
@@ -28,13 +29,13 @@ export function HideToggle({
 	const n = selectedFrameIds.length
 	const targets = n > 0 ? selectedFrameIds : frameId ? [frameId] : []
 	const isHidden = targets.length > 0 && targets.every((id) => hidden.has(id))
-	const verb = isHidden ? 'einblenden' : 'ausblenden'
+	const verb = isHidden ? t('Show', 'einblenden') : t('Hide', 'ausblenden')
 	const label =
 		n === 0
-			? `Folie für Teilnehmer ${verb}`
+			? t(`${verb} slide for participants`, `Folie für Teilnehmer ${verb}`)
 			: n === 1
-				? `Ausgewählte Folie für Teilnehmer ${verb}`
-				: `${n} Folien für Teilnehmer ${verb}`
+				? t(`${verb} selected slide for participants`, `Ausgewählte Folie für Teilnehmer ${verb}`)
+				: t(`${verb} ${n} slides for participants`, `${n} Folien für Teilnehmer ${verb}`)
 	// Nur Symbol (aktiv in der Live-Farbe); der Zustand steht zusätzlich als Hinweis auf der gedimmten Folie.
 	return (
 		<button
@@ -44,7 +45,7 @@ export function HideToggle({
 			data-kurs-hide=""
 			aria-pressed={isHidden}
 			aria-label={label}
-			title={targets.length > 0 ? label : 'Erst eine Folie ansteuern'}
+			title={targets.length > 0 ? label : t('Go to a slide first', 'Erst eine Folie ansteuern')}
 			disabled={targets.length === 0}
 			onClick={() => targets.length > 0 && kursWrite(() => kurs.setHiddenMany(targets, !isHidden))}
 		>
@@ -60,11 +61,18 @@ export function HideToggle({
 
 /** Tooltip der Live-Pille: wie viele der Anwesenden gerade meine Ansicht sehen. */
 export function liveTitle(viewers: number, present: number): string {
-	const end = 'Klicken beendet die Präsentation.'
+	const end = t('Click to stop presenting.', 'Klicken beendet die Präsentation.')
 	if (present === 0)
-		return `Du präsentierst live, außer dir ist gerade niemand auf dem Board. ${end}`
-	const verb = viewers === 1 ? 'sieht' : 'sehen'
-	return `Du präsentierst live: ${viewers} von ${present} Anwesenden ${verb} gerade deine Ansicht (wer selbst navigiert, folgt nicht mehr). ${end}`
+		return t(
+			`You are presenting live. Nobody else is on the board right now. ${end}`,
+			`Du präsentierst live, außer dir ist gerade niemand auf dem Board. ${end}`,
+		)
+	const people = present === 1 ? 'person' : 'people'
+	const verb = viewers === 1 ? t('sees', 'sieht') : t('see', 'sehen')
+	return t(
+		`You are presenting live: ${viewers} of ${present} ${people} ${verb} your view right now (anyone who moves around on their own stops following). ${end}`,
+		`Du präsentierst live: ${viewers} von ${present} Anwesenden ${verb} gerade deine Ansicht (wer selbst navigiert, folgt nicht mehr). ${end}`,
+	)
 }
 
 /**
@@ -91,8 +99,14 @@ export function FollowAllToggle({
 	const title = mine
 		? liveTitle(viewers, people.length)
 		: other
-			? `Gerade präsentiert ${other}; klicken übernimmt`
-			: 'Präsentieren: Teilnehmer folgen deiner Ansicht'
+			? t(
+					`${other} is presenting. Click to take over`,
+					`Gerade präsentiert ${other}; klicken übernimmt`,
+				)
+			: t(
+					'Present: participants follow your view',
+					'Präsentieren: Teilnehmer folgen deiner Ansicht',
+				)
 	const live = `Live · ${viewers}`
 	return (
 		<button
@@ -101,7 +115,11 @@ export function FollowAllToggle({
 			data-kurs-staff=""
 			data-kurs-follow-all=""
 			aria-pressed={mine}
-			aria-label={mine ? `${live}, Präsentation beenden` : 'Präsentieren'}
+			aria-label={
+				mine
+					? t(`${live}, stop presenting`, `${live}, Präsentation beenden`)
+					: t('Present', 'Präsentieren')
+			}
 			title={title}
 			onClick={() => kursWrite(() => kurs.setFollowUserId(mine ? null : me.userId))}
 		>

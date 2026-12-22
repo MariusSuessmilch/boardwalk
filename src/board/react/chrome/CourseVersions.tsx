@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { locale, t } from '../../../i18n'
 
 /** What `GET /api/v1/courses` answers (server/board/course-upload-routes.ts, `courseView`). */
 interface ListedCourse {
@@ -12,13 +13,13 @@ interface ListedCourse {
 }
 
 const SOURCE: Record<ListedCourse['source'], string> = {
-	builtin: 'mitgeliefert',
-	uploaded: 'hochgeladen',
-	both: 'mitgeliefert und hochgeladen',
+	builtin: t('built in', 'mitgeliefert'),
+	uploaded: t('uploaded', 'hochgeladen'),
+	both: t('built in and uploaded', 'mitgeliefert und hochgeladen'),
 }
 
 const when = (iso: string) =>
-	new Date(iso).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })
+	new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
 
 async function errorOf(res: Response): Promise<string> {
 	try {
@@ -28,7 +29,7 @@ async function errorOf(res: Response): Promise<string> {
 	} catch {
 		// no JSON body
 	}
-	return `Anfrage fehlgeschlagen (HTTP ${res.status})`
+	return t(`Request failed (HTTP ${res.status})`, `Anfrage fehlgeschlagen (HTTP ${res.status})`)
 }
 
 /** Titles of the frames of a manifest; `null` when it cannot be read. */
@@ -81,7 +82,7 @@ function CourseRow({
 			setAsking(null)
 			onChanged()
 		} catch {
-			setError('Der Server ist nicht erreichbar.')
+			setError(t('The server cannot be reached.', 'Der Server ist nicht erreichbar.'))
 		}
 	}
 
@@ -115,16 +116,22 @@ function CourseRow({
 			setDeleting(null)
 			onChanged()
 		} catch {
-			setError('Der Server ist nicht erreichbar.')
+			setError(t('The server cannot be reached.', 'Der Server ist nicht erreichbar.'))
 		}
 	}
 
 	const effect = (stand: string | 'builtin') => {
 		const what =
 			stand === 'builtin'
-				? 'die mitgelieferte Fassung'
-				: `die Fassung vom ${when(course.versions.find((v) => v.stand === stand)!.at)}`
-		return `Die Vorlage und neue Kurs-Boards von „${course.name}“ zeigen danach ${what}. Bestehende Kurs-Boards behalten ihre Folien. Geöffnete Boards zeigen die neue Fassung nach dem Neuladen.`
+				? t('the built-in version', 'die mitgelieferte Fassung')
+				: t(
+						`the version from ${when(course.versions.find((v) => v.stand === stand)!.at)}`,
+						`die Fassung vom ${when(course.versions.find((v) => v.stand === stand)!.at)}`,
+					)
+		return t(
+			`The template and new course boards of “${course.name}” will then show ${what}. Existing course boards keep their slides. Open boards show the new version after reloading.`,
+			`Die Vorlage und neue Kurs-Boards von „${course.name}“ zeigen danach ${what}. Bestehende Kurs-Boards behalten ihre Folien. Geöffnete Boards zeigen die neue Fassung nach dem Neuladen.`,
+		)
 	}
 
 	/** The slides that the new version lacks, and what happens to work attached to them. */
@@ -132,8 +139,14 @@ function CourseRow({
 		removed === null
 			? ''
 			: removed.length > 0
-				? `Diese Folien gibt es danach nicht mehr: ${removed.map((t) => `„${t}“`).join(', ')}. Notizen und Texte, die an ihnen hängen, bleiben ohne Folie zurück (verwaist).`
-				: 'Alle bisherigen Folien gibt es auch danach.'
+				? t(
+						`${removed.length === 1 ? 'This slide will' : 'These slides will'} no longer exist: ${removed.map((title) => `“${title}”`).join(', ')}. Notes and texts attached to ${removed.length === 1 ? 'it' : 'them'} stay behind without a slide (orphaned).`,
+						`Diese Folien gibt es danach nicht mehr: ${removed.map((title) => `„${title}“`).join(', ')}. Notizen und Texte, die an ihnen hängen, bleiben ohne Folie zurück (verwaist).`,
+					)
+				: t(
+						'All current slides will still be there.',
+						'Alle bisherigen Folien gibt es auch danach.',
+					)
 
 	return (
 		<li className="access-keys-item" data-course={course.id}>
@@ -144,10 +157,13 @@ function CourseRow({
 			{course.source !== 'builtin' && (
 				<div className="ui-setting-info" data-course-current="">
 					{current
-						? `Aktuell: Fassung vom ${when(current.at)}`
+						? t(
+								`Current: version from ${when(current.at)}`,
+								`Aktuell: Fassung vom ${when(current.at)}`,
+							)
 						: course.source === 'both'
-							? 'Aktuell: die mitgelieferte Fassung'
-							: 'Noch keine Fassung aktiv'}
+							? t('Current: the built-in version', 'Aktuell: die mitgelieferte Fassung')
+							: t('No version active yet', 'Noch keine Fassung aktiv')}
 				</div>
 			)}
 			{course.versions.length > 0 && (
@@ -155,13 +171,13 @@ function CourseRow({
 					{[...course.versions].reverse().map((v) => (
 						<li key={v.stand} className="access-keys-item" data-version={v.stand}>
 							<span>
-								Fassung vom {when(v.at)}
-								{v.stand === course.current && ' (aktiv)'}
+								{t(`Version from ${when(v.at)}`, `Fassung vom ${when(v.at)}`)}
+								{v.stand === course.current && t(' (active)', ' (aktiv)')}
 							</span>
 							{v.stand !== course.current && (
 								<div className="access-keys-actions">
 									<button type="button" className="access-keys-btn" onClick={() => ask(v.stand)}>
-										Aktivieren
+										{t('Activate', 'Aktivieren')}
 									</button>
 									{uploads && v.deletable && (
 										<button
@@ -169,7 +185,7 @@ function CourseRow({
 											className="access-keys-btn"
 											onClick={() => setDeleting(v.stand)}
 										>
-											Löschen
+											{t('Delete', 'Löschen')}
 										</button>
 									)}
 								</div>
@@ -177,22 +193,24 @@ function CourseRow({
 							{deleting === v.stand && (
 								<div className="access-keys-actions" data-version-confirm="">
 									<span>
-										Die Fassung vom {when(v.at)} wird gelöscht. Das lässt sich nicht rückgängig
-										machen.
+										{t(
+											`The version from ${when(v.at)} will be deleted. This cannot be undone.`,
+											`Die Fassung vom ${when(v.at)} wird gelöscht. Das lässt sich nicht rückgängig machen.`,
+										)}
 									</span>
 									<button
 										type="button"
 										className="access-keys-btn access-keys-danger"
 										onClick={() => void remove(v.stand)}
 									>
-										Ja, löschen
+										{t('Yes, delete', 'Ja, löschen')}
 									</button>
 									<button
 										type="button"
 										className="access-keys-btn"
 										onClick={() => setDeleting(null)}
 									>
-										Abbrechen
+										{t('Cancel', 'Abbrechen')}
 									</button>
 								</div>
 							)}
@@ -203,7 +221,7 @@ function CourseRow({
 			{course.source === 'both' && course.current !== null && (
 				<div className="access-keys-actions">
 					<button type="button" className="access-keys-btn" onClick={() => ask('builtin')}>
-						Zurück zur mitgelieferten Fassung
+						{t('Back to the built-in version', 'Zurück zur mitgelieferten Fassung')}
 					</button>
 				</div>
 			)}
@@ -217,10 +235,10 @@ function CourseRow({
 						className="access-keys-btn access-keys-danger"
 						onClick={() => void set(asking === 'builtin' ? null : asking)}
 					>
-						Ja, umstellen
+						{t('Yes, switch', 'Ja, umstellen')}
 					</button>
 					<button type="button" className="access-keys-btn" onClick={() => setAsking(null)}>
-						Abbrechen
+						{t('Cancel', 'Abbrechen')}
 					</button>
 				</div>
 			)}
@@ -255,14 +273,18 @@ export function CourseVersions() {
 			const res = await fetch('/api/v1/courses', { cache: 'no-store' })
 			if (!res.ok) throw new Error(await errorOf(res))
 			const body = (await res.json()) as { uploads?: boolean; courses?: ListedCourse[] }
-			if (!Array.isArray(body.courses)) throw new Error('Unerwartete Antwort des Servers.')
+			if (!Array.isArray(body.courses))
+				throw new Error(
+					t('Unexpected response from the server.', 'Unerwartete Antwort des Servers.'),
+				)
 			if (alive.current) {
 				setCourses(body.courses)
 				setUploads(body.uploads !== false)
 				setError(null)
 			}
 		} catch (err) {
-			if (alive.current) setError(err instanceof Error ? err.message : 'Laden fehlgeschlagen.')
+			if (alive.current)
+				setError(err instanceof Error ? err.message : t('Loading failed.', 'Laden fehlgeschlagen.'))
 		}
 	}, [])
 	useEffect(() => {
@@ -271,15 +293,19 @@ export function CourseVersions() {
 
 	return (
 		<section data-settings-courses="">
-			<h3 className="ui-dialog-heading">Kurse</h3>
+			<h3 className="ui-dialog-heading">{t('Courses', 'Kurse')}</h3>
 			<p className="ui-setting-info">
-				Kurse kommen mit dem Server oder werden von einem Agenten hochgeladen. Hier wählst du,
-				welche hochgeladene Fassung gilt.
+				{t(
+					'Courses come with the server or are uploaded by an agent. Here you choose which uploaded version is used.',
+					'Kurse kommen mit dem Server oder werden von einem Agenten hochgeladen. Hier wählst du, welche hochgeladene Fassung gilt.',
+				)}
 			</p>
 			{!uploads && (
 				<p className="ui-setting-info" data-uploads-off="">
-					Hochladen ist auf diesem Server ausgeschaltet (Einstellung BOARD_UPLOADS). Du kannst eine
-					Fassung aktivieren oder zur mitgelieferten zurückgehen, aber nichts löschen.
+					{t(
+						'Uploading is turned off on this server (setting BOARD_UPLOADS). You can activate a version or go back to the built-in one, but you cannot delete anything.',
+						'Hochladen ist auf diesem Server ausgeschaltet (Einstellung BOARD_UPLOADS). Du kannst eine Fassung aktivieren oder zur mitgelieferten zurückgehen, aber nichts löschen.',
+					)}
 				</p>
 			)}
 			{error && (
