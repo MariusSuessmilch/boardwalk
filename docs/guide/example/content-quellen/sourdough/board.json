@@ -1,0 +1,60 @@
+{
+  "name": "Sourdough at home",
+  "order": 10,
+  "guide": "staff",
+  "default": true,
+  "schriften": "schriften.css",
+  "gruppenNamen": {
+    "workshop": "Workshop"
+  },
+  "frames": [
+    {
+      "folie": "workshop/01-welcome",
+      "frame": "workshop-01-welcome"
+    },
+    {
+      "folie": "workshop/02-lastbread",
+      "frame": "workshop-lastbread"
+    },
+    {
+      "folie": "workshop/03-starter",
+      "frame": "workshop-02-starter"
+    },
+    {
+      "folie": "workshop/04-feeding",
+      "frame": "workshop-03-feeding"
+    },
+    {
+      "folie": "workshop/05-problems",
+      "frame": "workshop-04-problems"
+    },
+    {
+      "folie": "workshop/06-recipe",
+      "frame": "workshop-05-recipe"
+    },
+    {
+      "folie": "workshop/07-video",
+      "frame": "workshop-video"
+    },
+    {
+      "folie": "workshop/08-rise",
+      "frame": "workshop-rise"
+    },
+    {
+      "folie": "workshop/09-timeline",
+      "frame": "workshop-06-timeline"
+    },
+    {
+      "folie": "workshop/10-plan",
+      "frame": "workshop-plan"
+    },
+    {
+      "folie": "workshop/11-quiz",
+      "frame": "workshop-07-quiz"
+    },
+    {
+      "folie": "workshop/12-next",
+      "frame": "workshop-08-next"
+    }
+  ]
+}

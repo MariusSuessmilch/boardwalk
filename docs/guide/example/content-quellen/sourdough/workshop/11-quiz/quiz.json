@@ -1,0 +1,60 @@
+{
+  "titel": "Sourdough check",
+  "fragen": [
+    {
+      "frage": "How do you know your starter is ready to bake with?",
+      "antworten": [
+        "It is exactly one week old",
+        "It has about doubled and is bubbly",
+        "It has grey liquid on top",
+        "It has no smell at all"
+      ],
+      "richtig": 1,
+      "begruendung": "Doubling and many bubbles show that the yeast is active enough to raise a loaf."
+    },
+    {
+      "frage": "Your starter lives in the fridge. How often do you feed it?",
+      "antworten": [
+        "Every hour",
+        "Twice a day",
+        "About once a week",
+        "Once a year"
+      ],
+      "richtig": 2,
+      "begruendung": "Cold slows the starter down, so one feed a week is enough."
+    },
+    {
+      "frage": "You see pink streaks in the jar. What do you do?",
+      "antworten": [
+        "Throw it all away and start again",
+        "Stir them in and feed it",
+        "Scrape them off and bake",
+        "Put the jar in the fridge"
+      ],
+      "richtig": 0,
+      "begruendung": "Pink or orange streaks mean harmful growth. The starter cannot be rescued."
+    },
+    {
+      "frage": "How much salt goes into a loaf made with 500 g of flour?",
+      "antworten": [
+        "1 g",
+        "10 g",
+        "50 g",
+        "100 g"
+      ],
+      "richtig": 1,
+      "begruendung": "10 g is two percent of the flour weight."
+    },
+    {
+      "frage": "Why do you bake with the lid on at first?",
+      "antworten": [
+        "To keep the steam in",
+        "To keep the crust pale",
+        "To save fuel for later",
+        "To cool the dough down"
+      ],
+      "richtig": 0,
+      "begruendung": "Steam keeps the surface soft, so the loaf can rise before the crust sets."
+    }
+  ]
+}

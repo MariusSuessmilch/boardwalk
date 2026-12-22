@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rising time</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,sans-serif;background:#fff;color:#1d1c1a}
+body{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:64px;padding:16px 56px}
+label{display:block;font-size:40px;font-weight:700;margin:18px 0 6px}
+input{width:100%;height:72px;margin:0;accent-color:#8A4513}
+output.big{display:block;text-align:center;font-size:120px;font-weight:800;line-height:1.05;color:#8A4513}
+p{margin:12px 0 0;text-align:center;font-size:28px;color:#4a4742}
+</style></head><body>
+<div class="controls">
+<div><label for="t">Room temperature: <span id="tv"></span></label><input id="t" type="range" min="16" max="30" step="1" value="22"></div>
+<div><label for="s">Starter for 500 g flour: <span id="sv"></span></label><input id="s" type="range" min="30" max="200" step="10" value="100"></div>
+</div>
+<div class="result">
+<output class="big" id="h" aria-live="polite"></output>
+<p>Hours from adding the starter until the dough is ready to shape. A rough guide: watch your dough.</p>
+</div>
+<script>
+const t = document.getElementById('t'), s = document.getElementById('s')
+function show() {
+  const hours = 5 * Math.pow(2, (22 - t.value) / 8) * Math.pow(100 / s.value, 0.6)
+  const half = Math.round(hours * 2) / 2
+  document.getElementById('tv').textContent = t.value + ' \u00b0C'
+  document.getElementById('sv').textContent = s.value + ' g'
+  document.getElementById('h').textContent = 'about ' + half + ' hours'
+}
+t.oninput = s.oninput = show
+show()
+</script></body></html>

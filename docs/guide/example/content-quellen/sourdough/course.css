@@ -1,0 +1,7 @@
+/* Shared by all slides of this course. */
+.bw-slide { --slide-text-body: 36px; --slide-text-lead: 46px; --slide-text-h2: 52px; --slide-text-h1: 68px; }
+.bw-slide__body { padding-top: 32px; padding-bottom: 40px; }
+.bw-slide ul { margin: 0; padding-left: 38px; display: flex; flex-direction: column; gap: 18px; }
+.tile { display: flex; flex-direction: column; justify-content: center; border: 2px solid var(--slide-card-border); border-radius: var(--slide-radius); background: var(--slide-card-bg); }
+.accent { background: var(--module-accent-dark); border-color: var(--module-accent-dark); color: var(--slide-on-accent); }
+.huge { font-size: 96px; font-weight: 700; line-height: 1; }
