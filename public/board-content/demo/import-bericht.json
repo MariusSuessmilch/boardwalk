@@ -1,9 +1,9 @@
 {
-	"erzeugtAm": "2026-12-22T11:43:21.194Z",
+	"erzeugtAm": "2026-12-22T11:53:12.977Z",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "587f0e1cd956235edf74a2d6fcb9a334934cc398",
-		"sauber": false
+		"commit": "0cf8656d608b0ea5815f80d48d78a5b2de637368",
+		"sauber": true
 	},
 	"frames": 17,
 	"assets": 2,
@@ -125,12 +125,12 @@
 		]
 	},
 	"lokal": {
-		"erzeugtAm": "2026-12-22T11:43:21.194Z",
+		"erzeugtAm": "2026-12-22T11:53:12.977Z",
 		"ordner": "content-lokal/demo",
 		"folien": []
 	},
 	"hinweise": [
 		"tour/09-doom is left out: it is optional and build/doom/doom.js, build/doom/doom.wasm, build/doom/freedoom1.wad are missing. To get the slide, run content-quellen/demo/tools/doom/build.sh and import again"
 	],
-	"bytes": 1599445
+	"bytes": 1616037
 }

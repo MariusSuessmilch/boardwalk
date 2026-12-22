@@ -6,7 +6,7 @@
  *
  * The value is an MP4 file in the slide's folder (50 MB at most) or a link to YouTube or Google Drive. Optional:
  * `data-video-subtitles="intro.vtt"`. The import numbers the areas (`data-video="<n>"`), copies the files to `videos/`,
- * draws a picture with a play sign into an empty area (for a file a still from the film, `videoStills`) and names the video in the manifest (`ContentFrame.slideVideos`),
+ * draws a picture with a play sign into an empty area (for a file a still from the middle of the film, `videoStills`) and names the video in the manifest (`ContentFrame.slideVideos`),
  * with the position measured in the rendered slide. The board (SlideVideo.tsx) puts the player there.
  */
 import {
@@ -179,7 +179,7 @@ export async function videoStills(
 					video.src = URL.createObjectURL(await (await fetch('/film.mp4')).blob())
 					await loaded
 					const there = event('seeked')
-					video.currentTime = Math.min(video.duration / 4, 5)
+					video.currentTime = video.duration / 2
 					await there
 					const canvas = document.createElement('canvas')
 					for (const width of widths) {
