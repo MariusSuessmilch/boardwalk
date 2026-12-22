@@ -815,6 +815,29 @@
 	text-transform: uppercase;
 	color: var(--ui-accent-text);
 }
+.ui-languages {
+	display: flex;
+	gap: 8px;
+}
+.ui-language {
+	min-height: 40px;
+	padding: 0 16px;
+	border: 1px solid var(--ui-line);
+	border-radius: var(--ui-radius);
+	background: var(--ui-panel);
+	color: var(--ui-text);
+	font: inherit;
+	font-size: 15px;
+	cursor: pointer;
+}
+.ui-language[aria-pressed='true'] {
+	border-color: var(--ui-text);
+	font-weight: 700;
+}
+.ui-language:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 2px;
+}
 .ui-setting-info {
 	margin: 4px 0 0;
 	color: var(--ui-muted);
@@ -872,6 +895,7 @@
 	}
 }
 @media (pointer: coarse) {
+	.ui-language,
 	.ui-switch {
 		min-height: 44px;
 	}

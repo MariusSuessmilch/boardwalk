@@ -72,3 +72,25 @@
 	background: var(--ui-disabled);
 	cursor: default;
 }
+.gruppe-sprache {
+	position: absolute;
+	inset: auto 0 16px;
+	margin: 0;
+	text-align: center;
+}
+.gruppe-sprache button {
+	min-height: 44px;
+	padding: 0 12px;
+	border: 0;
+	background: none;
+	color: var(--ui-muted);
+	font: inherit;
+	font-size: 15px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+.gruppe-sprache button:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 2px;
+}

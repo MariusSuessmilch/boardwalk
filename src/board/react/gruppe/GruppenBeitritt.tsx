@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { LANGUAGES, language, switchLanguage } from '../../../i18n'
 import '../board.css'
 import '../chrome/chrome.css'
 import './gruppe.css'
@@ -137,7 +138,21 @@ export default function GruppenBeitritt() {
 					onTrainer={() => setStand({ art: 'trainer' })}
 				/>
 			)}
+			<LanguageChoice />
 		</div>
+	)
+}
+
+/** The other language, as a small link at the bottom: guests have no account and see this page first. */
+function LanguageChoice() {
+	return (
+		<p className="gruppe-sprache">
+			{LANGUAGES.filter((l) => l.id !== language).map((l) => (
+				<button key={l.id} type="button" lang={l.id} onClick={() => switchLanguage(l.id)}>
+					{l.name}
+				</button>
+			))}
+		</p>
 	)
 }
 

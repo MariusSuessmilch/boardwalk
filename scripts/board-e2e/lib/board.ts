@@ -150,6 +150,9 @@ export async function startStack(options: StackOptions): Promise<Stack> {
 		...process.env,
 		AUTH_DATA_DIR: authDir,
 		AUTH_SECRET: secret,
+		// The suites look for the German interface texts; a caller may set another language
+		BOARD_LANGUAGE: process.env.BOARD_LANGUAGE ?? 'de',
+		VITE_BOARD_LANGUAGE: process.env.BOARD_LANGUAGE ?? 'de',
 		...(contentDir ? { BOARD_CONTENT_DIR: contentDir } : {}),
 	}
 	if (!contentDir) delete env.BOARD_CONTENT_DIR

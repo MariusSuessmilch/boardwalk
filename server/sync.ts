@@ -24,6 +24,7 @@ import { dataDir } from './board/course-store.js'
 import { initCourses } from './board/courses.js'
 import { removeLeftoverTemporaryFiles } from './board/startup-cleanup.js'
 import { healthHandler } from './board/health.js'
+import { languageMiddleware } from './language.js'
 import { logger } from './logger.js'
 import { isForeignOrigin, rejectForeignOriginWrites } from './origin.js'
 import { requestIdMiddleware } from './request-id.js'
@@ -64,6 +65,9 @@ app.use(jsonBodyExceptDraftFiles)
 
 // Request-ID propagation must run before any handler so req.log is always available.
 app.use(requestIdMiddleware)
+
+// Language of the texts this request gets (cookie board-language, language.ts)
+app.use(languageMiddleware)
 
 // A request with an API key in its URL gets 400 before anything else sees (or logs) it (api-key-auth.ts)
 app.use(rejectKeyInUrl)

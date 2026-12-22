@@ -64,6 +64,7 @@ describe('kein tldraw', () => {
 			(m) => m[1],
 		)
 		expect(imports.filter((p) => !/^(react|react-dom\/client|\.\/index\.css)$/.test(p))).toEqual([
+			'./i18n',
 			'./board/react/print/PrintPage',
 			'./board/react/leitfaden/LeitfadenFenster',
 			'./board/react/gruppe/GruppenBeitritt',

@@ -175,7 +175,7 @@ describe('settings dialog', () => {
 		]) {
 			const { controller } = setup(options)
 			const { unmount } = open(controller)
-			expect(screen.getByText('Hier gibt es noch nichts einzustellen.')).toBeTruthy()
+			expect(screen.getByRole('button', { name: 'Deutsch', pressed: true })).toBeTruthy()
 			expect(screen.queryByText('Beta-Funktionen')).toBeNull()
 			unmount()
 		}
@@ -188,7 +188,7 @@ describe('settings dialog', () => {
 				onClose={vi.fn()}
 			/>,
 		)
-		expect(screen.getByText('Hier gibt es noch nichts einzustellen.')).toBeTruthy()
+		expect(screen.getByRole('button', { name: 'Deutsch', pressed: true })).toBeTruthy()
 	})
 
 	it('lists the edits of the shown slide with the beta off and restores one', async () => {

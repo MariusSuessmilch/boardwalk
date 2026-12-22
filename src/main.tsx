@@ -1,6 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import { language } from './i18n'
+
+document.documentElement.lang = language
 
 // Druckansicht des Boards (Drucken im Browser): /neu/druck/<roomId>/<gruppe>
 const isDruckRoute = window.location.pathname.startsWith('/neu/druck/')

@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
 	test: {
 		environment: 'node',
+		// The existing tests check the German interface texts; tests of the English ones choose the language themselves
+		env: { VITE_BOARD_LANGUAGE: 'de', BOARD_LANGUAGE: 'de' },
 		setupFiles: ['src/test-kurs-index.ts'],
 		// Node ab 25 bringt ein eigenes localStorage mit, das ohne Datei nicht arbeitet und das von jsdom verdeckt.
 		// Der Schalter stellt es ab; Node 22 und 24 kennen ihn ebenfalls.

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { LANGUAGES, language, switchLanguage } from '../../../i18n'
 import type { BetaFeatures } from '../text-edit/beta'
 import { ChangedTexts } from '../text-edit/ChangedTexts'
 import type { TextEditController } from '../text-edit/controller'
@@ -24,8 +25,8 @@ const zero = () => 0
  * Dialog „Einstellungen“ (Menü ☰, für alle Rollen). Bisher ein Abschnitt „Beta-Funktionen“ für alle, die Folientexte
  * bearbeiten dürfen (Staff mit Schreibrecht am Kurs-Dokument): der Schalter „Folientext bearbeiten“ (Einstellung dieses
  * Browsers, standardmäßig aus) und, auch bei ausgeschalteter Beta, die Liste der geänderten Texte der gezeigten Folie
- * mit „Original wiederherstellen“, damit Änderungen anderer sichtbar und rücknehmbar bleiben. Alle anderen sehen einen
- * Hinweis. Später kommt hier die Oberflächensprache dazu.
+ * mit „Original wiederherstellen“, damit Änderungen anderer sichtbar und rücknehmbar bleiben. Oben für alle Rollen die
+ * Sprache der Oberfläche (src/i18n.ts); ein Wechsel lädt die Seite neu.
  */
 export function SettingsDialog({ textEdit, frameId, beta, onBeta, onClose, accessKeys }: Props) {
 	const closeRef = useRef<HTMLButtonElement>(null)
@@ -73,7 +74,24 @@ export function SettingsDialog({ textEdit, frameId, beta, onBeta, onClose, acces
 					</button>
 				</header>
 				<div className="ui-dialog-body">
-					{mayEdit && textEdit ? (
+					<section data-settings-language="">
+						<h3 className="ui-dialog-heading">Language / Sprache</h3>
+						<div className="ui-setting ui-languages" role="group" aria-label="Language / Sprache">
+							{LANGUAGES.map(({ id, name }) => (
+								<button
+									key={id}
+									type="button"
+									lang={id}
+									className="ui-language"
+									aria-pressed={id === language}
+									onClick={() => id !== language && switchLanguage(id)}
+								>
+									{name}
+								</button>
+							))}
+						</div>
+					</section>
+					{mayEdit && textEdit && (
 						<section data-settings-beta="">
 							<h3 className="ui-dialog-heading">Beta-Funktionen</h3>
 							<div className="ui-setting">
@@ -99,12 +117,6 @@ export function SettingsDialog({ textEdit, frameId, beta, onBeta, onClose, acces
 								<ChangedTexts controller={textEdit} frameId={frameId} list={list} inline />
 							)}
 						</section>
-					) : (
-						!accessKeys && (
-							<p className="ui-setting-info" data-settings-empty="">
-								Hier gibt es noch nichts einzustellen.
-							</p>
-						)
 					)}
 					{accessKeys && <AccessKeys />}
 					{accessKeys && <CourseVersions />}

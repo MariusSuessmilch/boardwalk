@@ -44,9 +44,11 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('Session-Cookie', () => {
-	it('kein Client-Code liest document.cookie (das Cookie ist HttpOnly)', () => {
-		const offenders = sourceFiles(import.meta.dirname).filter((file) =>
-			readFileSync(file, 'utf-8').includes('document.cookie'),
+	it('kein Client-Code liest document.cookie (das Cookie ist HttpOnly), außer der Sprachwahl', () => {
+		const offenders = sourceFiles(import.meta.dirname).filter(
+			(file) =>
+				file !== join(import.meta.dirname, 'i18n.ts') &&
+				readFileSync(file, 'utf-8').includes('document.cookie'),
 		)
 		expect(offenders).toEqual([])
 	})
@@ -59,14 +61,24 @@ const respond = (status: number, body: unknown) =>
 
 describe('initAuth: drei Ergebnisse', () => {
 	it('angemeldet: Nutzer vom Server', async () => {
-		const fetch = respond(200, { authenticated: true, rootFolder: 'primary', defaultModul: 'primary', user })
+		const fetch = respond(200, {
+			authenticated: true,
+			rootFolder: 'primary',
+			defaultModul: 'primary',
+			user,
+		})
 		vi.stubGlobal('fetch', fetch)
 		expect(await initAuth()).toEqual({ status: 'angemeldet', user })
 		expect(fetch).toHaveBeenCalledWith('/auth/status', expect.anything())
 		// gemerkt für isStaff/isTrainer
 		vi.stubGlobal(
 			'fetch',
-			respond(200, { authenticated: true, rootFolder: 'primary', defaultModul: 'primary', user: { ...user, role: 'trainer' } }),
+			respond(200, {
+				authenticated: true,
+				rootFolder: 'primary',
+				defaultModul: 'primary',
+				user: { ...user, role: 'trainer' },
+			}),
 		)
 		await initAuth()
 		expect(isTrainer()).toBe(true)

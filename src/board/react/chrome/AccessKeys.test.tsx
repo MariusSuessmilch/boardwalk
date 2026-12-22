@@ -89,7 +89,7 @@ describe('access keys section in the settings', () => {
 		for (const flag of [false, undefined]) {
 			const { unmount } = open(flag)
 			expect(screen.queryByText('Zugangsschlüssel für Agenten')).toBeNull()
-			expect(screen.getByText('Hier gibt es noch nichts einzustellen.')).toBeTruthy()
+			expect(screen.getByRole('button', { name: 'Deutsch', pressed: true })).toBeTruthy()
 			unmount()
 		}
 		expect(fetchMock).not.toHaveBeenCalled()
