@@ -148,19 +148,12 @@ export const TrashIcon = () =>
 
 export const CheckIcon = () => icon(<path d="M4.5 10.5 L8.3 14 L15.5 6.5" />, 16)
 
-/** Logo-Marke: kleiner Workflow (Trigger verzweigt auf zwei Aktionen) in CI-Farben, keine Fremdmarke */
+/** Logo-Marke von Boardwalk (zwei Bretter eines Wegs, wie docs/boardwalk/icon.svg), einfarbig in der Markenfarbe */
 export const BrandMark = () => (
-	<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-		<rect x="1" y="1" width="20" height="20" rx="6" fill="#212121" />
-		<path
-			d="M9 11 C11 11 11 6.25 13 6.25 M9 11 C11 11 11 15.75 13 15.75"
-			fill="none"
-			stroke="#fafafa"
-			strokeWidth="1.3"
-			strokeLinecap="round"
-		/>
-		<rect x="4" y="8.5" width="5" height="5" rx="1.5" fill="#87cdcb" />
-		<rect x="13" y="4" width="4.5" height="4.5" rx="1.3" fill="#fafafa" />
-		<rect x="13" y="13.5" width="4.5" height="4.5" rx="1.3" fill="#db73a6" />
+	<svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+		<g style={{ fill: 'var(--ui-brand)' }}>
+			<path d="M5 2H18A6 6 0 0 1 18 14H5A3 3 0 0 1 2 11V5A3 3 0 0 1 5 2Z" />
+			<path d="M5 18H24A6 6 0 0 1 24 30H5A3 3 0 0 1 2 27V21A3 3 0 0 1 5 18Z" />
+		</g>
 	</svg>
 )
