@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CloseIcon } from './icons'
+import { t } from '../../../i18n'
 
 export interface ShortcutTool {
 	label: string
@@ -8,20 +9,23 @@ export interface ShortcutTool {
 
 const MOD = /Mac|iPhone|iPad/.test(typeof navigator === 'undefined' ? '' : navigator.platform)
 	? 'Cmd'
-	: 'Strg'
+	: t('Ctrl', 'Strg')
 
 /** Feste Kürzel neben den Werkzeugen (die kommen aus dem Editor). */
 const GENERAL: readonly [string, string][] = [
-	['Folie vor / zurück', '→ / ←'],
-	['Board verschieben', 'Leertaste + Ziehen, Rad'],
-	['Zoomen', `${MOD} + Rad, Pinch`],
-	['Rückgängig / Wiederholen', `${MOD}+Z / ${MOD}+⇧Z`],
-	['Kopieren / Einfügen', `${MOD}+C / ${MOD}+V`],
-	['Duplizieren', `${MOD}+D`],
-	['Löschen', 'Entf'],
-	['Text bearbeiten', 'Enter / Doppelklick'],
-	['Auswahl aufheben, Werkzeug beenden', 'Esc'],
-	['Einrasten aus', `${MOD} beim Ziehen`],
+	[t('Slide forward / back', 'Folie vor / zurück'), '→ / ←'],
+	[
+		t('Move the board', 'Board verschieben'),
+		t('Space + drag, mouse wheel', 'Leertaste + Ziehen, Rad'),
+	],
+	[t('Zoom', 'Zoomen'), t(`${MOD} + mouse wheel, pinch`, `${MOD} + Rad, Pinch`)],
+	[t('Undo / redo', 'Rückgängig / Wiederholen'), `${MOD}+Z / ${MOD}+⇧Z`],
+	[t('Copy / paste', 'Kopieren / Einfügen'), `${MOD}+C / ${MOD}+V`],
+	[t('Duplicate', 'Duplizieren'), `${MOD}+D`],
+	[t('Delete', 'Löschen'), t('Delete', 'Entf')],
+	[t('Edit text', 'Text bearbeiten'), t('Enter / double click', 'Enter / Doppelklick')],
+	[t('Clear selection, put tool away', 'Auswahl aufheben, Werkzeug beenden'), 'Esc'],
+	[t('Turn off snapping', 'Einrasten aus'), t(`${MOD} while dragging`, `${MOD} beim Ziehen`)],
 ]
 
 interface Props {
@@ -93,27 +97,32 @@ export function ShortcutHelp({ tools, onClose }: Props) {
 				className="ui-dialog"
 				role="dialog"
 				aria-modal="true"
-				aria-label="Tastenkürzel"
+				aria-label={t('Keyboard shortcuts', 'Tastenkürzel')}
 				onPointerDown={(e) => e.stopPropagation()}
 			>
 				<header>
-					<h2>Tastenkürzel</h2>
-					<button type="button" className="ui-btn" aria-label="Schließen" onClick={onClose}>
+					<h2>{t('Keyboard shortcuts', 'Tastenkürzel')}</h2>
+					<button
+						type="button"
+						className="ui-btn"
+						aria-label={t('Close', 'Schließen')}
+						onClick={onClose}
+					>
 						<CloseIcon />
 					</button>
 				</header>
 				<div className="ui-dialog-columns">
 					<dl>
-						<dt className="ui-dialog-heading">Werkzeuge</dt>
-						{tools.map((t) => (
-							<div key={t.label}>
-								<dt>{t.label}</dt>
-								<dd>{t.shortcut ? <kbd>{t.shortcut.toUpperCase()}</kbd> : '–'}</dd>
+						<dt className="ui-dialog-heading">{t('Tools', 'Werkzeuge')}</dt>
+						{tools.map((tool) => (
+							<div key={tool.label}>
+								<dt>{tool.label}</dt>
+								<dd>{tool.shortcut ? <kbd>{tool.shortcut.toUpperCase()}</kbd> : '–'}</dd>
 							</div>
 						))}
 					</dl>
 					<dl>
-						<dt className="ui-dialog-heading">Allgemein</dt>
+						<dt className="ui-dialog-heading">{t('General', 'Allgemein')}</dt>
 						{GENERAL.map(([label, keys]) => (
 							<div key={label}>
 								<dt>{label}</dt>

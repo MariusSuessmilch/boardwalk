@@ -3,12 +3,22 @@ import type { BoardLoss, LossReason } from '../../sync'
 import { copyText } from '../copy-text'
 import { CloseIcon } from './icons'
 import type { ConnectionStatus } from './status'
+import { t } from '../../../i18n'
 
 /** Grund der Meldung in einem Satz */
 const LOSS_REASON: Record<LossReason, string> = {
-	reset: 'Das Board wurde zurückgesetzt (vom Trainer oder planmäßig) und ist jetzt leer.',
-	full: 'Das Board ist voll und speichert keine Änderungen mehr; bitte den Trainer informieren.',
-	'too-large': 'Eine Änderung war zu groß und wurde nicht gespeichert; bitte die Seite neu laden.',
+	reset: t(
+		'The board was reset (by your trainer or on schedule) and is now empty.',
+		'Das Board wurde zurückgesetzt (vom Trainer oder planmäßig) und ist jetzt leer.',
+	),
+	full: t(
+		'The board is full and no longer saves changes. Please tell your trainer.',
+		'Das Board ist voll und speichert keine Änderungen mehr; bitte den Trainer informieren.',
+	),
+	'too-large': t(
+		'A change was too large and was not saved. Please reload the page.',
+		'Eine Änderung war zu groß und wurde nicht gespeichert; bitte die Seite neu laden.',
+	),
 }
 
 type CopyState = 'bereit' | 'kopiert' | 'fehler'
@@ -35,12 +45,18 @@ export function ConnectionNotices({ status, unsent, loss, onDismissLoss }: Props
 				<div className="board-conn-notice" data-notice="offline" role="status">
 					<div className="board-conn-notice-body">
 						<p>
-							<strong>Keine Verbindung zum Server.</strong> Änderungen werden erst gespeichert, wenn
-							die Verbindung wieder steht.
+							<strong>{t('No connection to the server.', 'Keine Verbindung zum Server.')}</strong>{' '}
+							{t(
+								'Changes will be saved once the connection is back.',
+								'Änderungen werden erst gespeichert, wenn die Verbindung wieder steht.',
+							)}
 						</p>
 						{unsent && (
 							<p data-notice-unsent="">
-								Es gibt ungespeicherte Änderungen: Seite bitte nicht neu laden oder schließen.
+								{t(
+									'You have unsaved changes: please do not reload or close the page.',
+									'Es gibt ungespeicherte Änderungen: Seite bitte nicht neu laden oder schließen.',
+								)}
 							</p>
 						)}
 					</div>
@@ -59,12 +75,12 @@ function LossNotice({ loss, onDismiss }: { loss: BoardLoss; onDismiss: () => voi
 	const text = loss.texts.join('\n\n')
 	const copyLabel =
 		state === 'kopiert'
-			? 'Kopiert'
+			? t('Copied', 'Kopiert')
 			: state === 'fehler'
-				? 'Bitte von Hand kopieren'
+				? t('Please copy by hand', 'Bitte von Hand kopieren')
 				: count === 1
-					? 'Text kopieren'
-					: 'Texte kopieren'
+					? t('Copy text', 'Text kopieren')
+					: t('Copy texts', 'Texte kopieren')
 
 	const onCopy = () => {
 		copyText(text).then(
@@ -83,15 +99,18 @@ function LossNotice({ loss, onDismiss }: { loss: BoardLoss; onDismiss: () => voi
 					<>
 						<p>
 							{count === 1
-								? 'Ein Text war noch nicht gespeichert.'
-								: `${count} Texte waren noch nicht gespeichert.`}
+								? t('One text had not been saved yet.', 'Ein Text war noch nicht gespeichert.')
+								: t(
+										`${count} texts had not been saved yet.`,
+										`${count} Texte waren noch nicht gespeichert.`,
+									)}
 						</p>
 						{state === 'fehler' && (
 							<textarea
 								className="board-conn-notice-text"
 								readOnly
 								value={text}
-								aria-label="Nicht gespeicherte Texte"
+								aria-label={t('Unsaved texts', 'Nicht gespeicherte Texte')}
 								onFocus={(e) => e.currentTarget.select()}
 							/>
 						)}
@@ -112,8 +131,8 @@ function LossNotice({ loss, onDismiss }: { loss: BoardLoss; onDismiss: () => voi
 				type="button"
 				className="ui-btn"
 				data-notice-close=""
-				aria-label="Meldung schließen"
-				title="Schließen"
+				aria-label={t('Close message', 'Meldung schließen')}
+				title={t('Close', 'Schließen')}
 				onClick={onDismiss}
 			>
 				<CloseIcon />

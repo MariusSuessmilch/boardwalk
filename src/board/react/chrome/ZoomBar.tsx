@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { zoomAt } from '../../core'
 import type { CameraController } from '../camera-controller'
 import { FitIcon, HelpIcon, MinusIcon, PlusIcon } from './icons'
+import { t } from '../../../i18n'
 
 /** Faktor je Klick auf + bzw. − und Dauer der kleinen Kamerafahrt (ms). */
 export const ZOOM_STEP = 1.25
@@ -22,7 +23,8 @@ export function ZoomBar({ controller, onFit, onUserCamera, onHelp }: Props) {
 
 	useEffect(() => {
 		const apply = ({ z }: { z: number }) => {
-			if (levelRef.current) levelRef.current.textContent = `${Math.round(z * 100)} %`
+			if (levelRef.current)
+				levelRef.current.textContent = t(`${Math.round(z * 100)}%`, `${Math.round(z * 100)} %`)
 		}
 		apply(controller.camera)
 		return controller.subscribe(apply)
@@ -43,8 +45,8 @@ export function ZoomBar({ controller, onFit, onUserCamera, onHelp }: Props) {
 				type="button"
 				className="ui-btn"
 				data-zoom-fit=""
-				aria-label="Alles zeigen"
-				title="Alles zeigen (Übersicht)"
+				aria-label={t('Show all', 'Alles zeigen')}
+				title={t('Show all (overview)', 'Alles zeigen (Übersicht)')}
 				onClick={onFit}
 			>
 				<FitIcon />
@@ -53,8 +55,8 @@ export function ZoomBar({ controller, onFit, onUserCamera, onHelp }: Props) {
 				type="button"
 				className="ui-btn"
 				data-zoom-out=""
-				aria-label="Verkleinern"
-				title="Verkleinern"
+				aria-label={t('Zoom out', 'Verkleinern')}
+				title={t('Zoom out', 'Verkleinern')}
 				onClick={() => zoomBy(1 / ZOOM_STEP)}
 			>
 				<MinusIcon />
@@ -65,15 +67,15 @@ export function ZoomBar({ controller, onFit, onUserCamera, onHelp }: Props) {
 				className="board-zoom-level"
 				data-zoom-level=""
 				aria-label="Zoom"
-				title="Auf 100 % zoomen"
+				title={t('Zoom to 100%', 'Auf 100 % zoomen')}
 				onClick={() => zoomBy(1 / controller.camera.z)}
 			/>
 			<button
 				type="button"
 				className="ui-btn"
 				data-zoom-in=""
-				aria-label="Vergrößern"
-				title="Vergrößern"
+				aria-label={t('Zoom in', 'Vergrößern')}
+				title={t('Zoom in', 'Vergrößern')}
 				onClick={() => zoomBy(ZOOM_STEP)}
 			>
 				<PlusIcon />
@@ -83,8 +85,8 @@ export function ZoomBar({ controller, onFit, onUserCamera, onHelp }: Props) {
 				type="button"
 				className="ui-btn"
 				data-help=""
-				aria-label="Tastenkürzel"
-				title="Tastenkürzel"
+				aria-label={t('Keyboard shortcuts', 'Tastenkürzel')}
+				title={t('Keyboard shortcuts', 'Tastenkürzel')}
 				onClick={onHelp}
 			>
 				<HelpIcon />

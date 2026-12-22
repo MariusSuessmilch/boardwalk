@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { gruppenName, titelNenntGruppe } from '../layout'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from './icons'
 import { useDismiss } from './useDismiss'
+import { t } from '../../../i18n'
 
 export interface NavFrame {
 	id: string
@@ -87,14 +88,18 @@ export function FrameNav({
 	})
 
 	return (
-		<nav className="board-nav ui-panel" aria-label="Folien" data-buehne={buehne ? '' : undefined}>
+		<nav
+			className="board-nav ui-panel"
+			aria-label={t('Slides', 'Folien')}
+			data-buehne={buehne ? '' : undefined}
+		>
 			<div ref={ref} className="board-nav-folien">
 				<button
 					type="button"
 					className="ui-btn"
 					data-nav-prev=""
-					aria-label="Zurück"
-					title="Vorherige Folie (←)"
+					aria-label={t('Back', 'Zurück')}
+					title={t('Previous slide (←)', 'Vorherige Folie (←)')}
 					disabled={prevIndex === null}
 					onClick={() => prevIndex !== null && go(prevIndex)}
 				>
@@ -106,7 +111,7 @@ export function FrameNav({
 					data-nav-title=""
 					aria-haspopup="listbox"
 					aria-expanded={open}
-					title="Folie wählen"
+					title={t('Choose a slide', 'Folie wählen')}
 					onClick={() => setOpen((v) => !v)}
 				>
 					{current ? (
@@ -121,7 +126,12 @@ export function FrameNav({
 						</>
 					) : (
 						<>
-							<small>{frames.length} Folien</small>
+							<small>
+								{t(
+									`${frames.length} ${frames.length === 1 ? 'slide' : 'slides'}`,
+									`${frames.length} Folien`,
+								)}
+							</small>
 							<span>{pageName}</span>
 						</>
 					)}
@@ -131,15 +141,15 @@ export function FrameNav({
 					type="button"
 					className="ui-btn"
 					data-nav-next=""
-					aria-label="Weiter"
-					title="Nächste Folie (→)"
+					aria-label={t('Next', 'Weiter')}
+					title={t('Next slide (→)', 'Nächste Folie (→)')}
 					disabled={nextIndex === null}
 					onClick={() => nextIndex !== null && go(nextIndex)}
 				>
 					<ChevronRightIcon />
 				</button>
 				{open && (
-					<div className="ui-menu board-nav-list" role="listbox" aria-label="Folien">
+					<div className="ui-menu board-nav-list" role="listbox" aria-label={t('Slides', 'Folien')}>
 						{items}
 					</div>
 				)}

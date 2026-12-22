@@ -3,6 +3,7 @@ import type { BoardWahl, BoardZiel } from '../../content/modul'
 import { BrandMark, CheckIcon, MenuIcon } from './icons'
 import { STATUS_LABEL, STATUS_TITLE, type ConnectionStatus } from './status'
 import { useDismiss } from './useDismiss'
+import { t } from '../../../i18n'
 
 interface Props {
 	/** Name des Boards (Seite im Manifest), z. B. „Automation Modul“ */
@@ -58,9 +59,13 @@ export function BoardHeader({
 	onCopyGruppenlink,
 }: Props) {
 	const [open, setOpen] = useState(false)
-	// Kurs-Board: „… <Trainer> “ und „Gruppe <Nr>“ getrennt, damit beim Kürzen die Gruppe stehen bleibt; das
+	// Kurs-Board: „… <Trainer> “ und „Gruppe <Nr>“ bzw. „Group <Nr>“ (je nach Sprache beim Anlegen) getrennt, damit
+	// beim Kürzen die Gruppe stehen bleibt; das
 	// Leerzeichen bleibt im ersten Teil, so ergibt der Text beider Teile den vollen Namen
-	const schnitt = art === 'kurs-board' ? boardName.lastIndexOf(' Gruppe ') : -1
+	const schnitt =
+		art === 'kurs-board'
+			? Math.max(boardName.lastIndexOf(' Gruppe '), boardName.lastIndexOf(' Group '))
+			: -1
 	const nameTeile =
 		schnitt > 0 ? ([boardName.slice(0, schnitt + 1), boardName.slice(schnitt + 1)] as const) : null
 	const vorlagenLabel = useId()
@@ -95,16 +100,19 @@ export function BoardHeader({
 				type="button"
 				className="ui-btn"
 				data-board-menu=""
-				aria-label="Menü"
+				aria-label={t('Menu', 'Menü')}
 				aria-haspopup="menu"
 				aria-expanded={open}
-				title="Menü"
+				title={t('Menu', 'Menü')}
 				onClick={() => setOpen((v) => !v)}
 			>
 				<MenuIcon />
 			</button>
 			<BrandMark />
-			<span className="board-header-title" title={raum ? `${boardName} · Raum ${raum}` : boardName}>
+			<span
+				className="board-header-title"
+				title={raum ? t(`${boardName} · Room ${raum}`, `${boardName} · Raum ${raum}`) : boardName}
+			>
 				{nameTeile ? (
 					<>
 						<strong className="board-header-name-anfang">{nameTeile[0]}</strong>
@@ -116,7 +124,7 @@ export function BoardHeader({
 			</span>
 			{staff && art !== 'raum' && (
 				<span className="board-header-marke" data-marke={art}>
-					{art === 'vorlage' ? 'Vorlage' : 'Kurs-Board'}
+					{art === 'vorlage' ? t('Template', 'Vorlage') : t('Course board', 'Kurs-Board')}
 				</span>
 			)}
 			<span
@@ -124,29 +132,29 @@ export function BoardHeader({
 				data-status={status}
 				title={STATUS_TITLE[status]}
 				role="status"
-				aria-label={`Verbindung: ${STATUS_LABEL[status]}`}
+				aria-label={t(`Connection: ${STATUS_LABEL[status]}`, `Verbindung: ${STATUS_LABEL[status]}`)}
 			>
 				<span className="board-status-label">{STATUS_LABEL[status]}</span>
 			</span>
 			<span className="ui-sr-only" role="status" aria-live="polite">
-				{linkStand === 'kopiert' ? 'Gruppenlink kopiert' : ''}
+				{linkStand === 'kopiert' ? t('Group link copied', 'Gruppenlink kopiert') : ''}
 			</span>
 			{linkStand === 'fehler' && (
 				<span className="ui-sr-only" role="alert">
-					Der Gruppenlink konnte nicht kopiert werden.
+					{t('The group link could not be copied.', 'Der Gruppenlink konnte nicht kopiert werden.')}
 				</span>
 			)}
 			{open && (
-				<div className="ui-menu board-header-menu" role="menu" aria-label="Menü">
+				<div className="ui-menu board-header-menu" role="menu" aria-label={t('Menu', 'Menü')}>
 					<button type="button" role="menuitem" data-menu="show-all" onClick={run(onShowAll)}>
-						Alles zeigen
+						{t('Show all', 'Alles zeigen')}
 					</button>
 					<button type="button" role="menuitem" data-menu="help" onClick={run(onHelp)}>
-						Tastenkürzel
+						{t('Keyboard shortcuts', 'Tastenkürzel')}
 						<kbd>?</kbd>
 					</button>
 					<button type="button" role="menuitem" data-menu="settings" onClick={run(onSettings)}>
-						Einstellungen …
+						{t('Settings …', 'Einstellungen …')}
 					</button>
 					{staff && (onOpenKursBoards || (art === 'kurs-board' && onCopyGruppenlink)) && (
 						<span className="ui-menu-sep" />
@@ -163,16 +171,16 @@ export function BoardHeader({
 								onOpenKursBoards()
 							}}
 						>
-							Kurs-Boards …
+							{t('Course boards …', 'Kurs-Boards …')}
 						</button>
 					)}
 					{staff && art === 'kurs-board' && onCopyGruppenlink && (
 						<button type="button" role="menuitem" data-menu="gruppenlink" onClick={kopiereLink}>
 							{linkStand === 'kopiert'
-								? 'Gruppenlink kopiert'
+								? t('Group link copied', 'Gruppenlink kopiert')
 								: linkStand === 'fehler'
-									? 'Kopieren nicht möglich'
-									: 'Gruppenlink kopieren'}
+									? t('Copying not possible', 'Kopieren nicht möglich')
+									: t('Copy group link', 'Gruppenlink kopieren')}
 							{linkStand === 'kopiert' && <CheckIcon />}
 						</button>
 					)}
@@ -181,7 +189,7 @@ export function BoardHeader({
 							<span className="ui-menu-sep" />
 							<div className="ui-menu-group" role="group" aria-labelledby={vorlagenLabel}>
 								<span className="ui-menu-label" id={vorlagenLabel}>
-									Vorlagen
+									{t('Templates', 'Vorlagen')}
 								</span>
 								{vorlagenWahl.map((b) => {
 									const offen = art === 'vorlage' && b.modul === modul
@@ -204,8 +212,15 @@ export function BoardHeader({
 								})}
 								{art === 'vorlage' && (
 									<span className="ui-menu-hinweis" data-menu-hinweis="vorlage">
-										Was hier liegt, kommt in jedes neue Kurs-Board.
-										{nurLesen && ' Nur Trainer bearbeiten die Vorlage.'}
+										{t(
+											'Everything here is added to every new course board.',
+											'Was hier liegt, kommt in jedes neue Kurs-Board.',
+										)}
+										{nurLesen &&
+											t(
+												' Only trainers can edit the template.',
+												' Nur Trainer bearbeiten die Vorlage.',
+											)}
 									</span>
 								)}
 							</div>
@@ -220,7 +235,7 @@ export function BoardHeader({
 							data-kurs-staff=""
 							onClick={run(onOpenAdmin)}
 						>
-							Nutzerverwaltung
+							{t('People and access', 'Nutzerverwaltung')}
 						</button>
 					)}
 				</div>

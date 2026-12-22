@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { API_SCOPES, type ApiScope } from '../../../../server/api-scopes'
 import { copyText } from '../copy-text'
+import { locale, t } from '../../../i18n'
 
 /** What the list route answers (server/api-key-routes.ts); never a secret. */
 interface ListedKey {
@@ -16,24 +17,39 @@ interface ListedKey {
 }
 
 const RIGHTS: Record<ApiScope, { label: string; line: string }> = {
-	read: { label: 'Kurse lesen', line: 'Die Liste der Kurse und ihre Eigenschaften abrufen.' },
+	read: {
+		label: t('Read courses', 'Kurse lesen'),
+		line: t(
+			'Get the list of courses and their details.',
+			'Die Liste der Kurse und ihre Eigenschaften abrufen.',
+		),
+	},
 	'content:write': {
-		label: 'Inhalte schreiben',
-		line: 'Kursinhalte (Folien, Quiz, Dateien) auf den Server laden.',
+		label: t('Write content', 'Inhalte schreiben'),
+		line: t(
+			'Upload course content (slides, quizzes, files) to the server.',
+			'Kursinhalte (Folien, Quiz, Dateien) auf den Server laden.',
+		),
 	},
 	'boards:write': {
-		label: 'Boards schreiben',
-		line: 'Vorlagen und Kurs-Boards anlegen und ändern.',
+		label: t('Write boards', 'Boards schreiben'),
+		line: t(
+			'Create and change templates and course boards.',
+			'Vorlagen und Kurs-Boards anlegen und ändern.',
+		),
 	},
 	'results:read': {
-		label: 'Ergebnisse lesen',
-		line: 'Antworten und Ergebnisse aus Kurs-Boards abrufen.',
+		label: t('Read results', 'Ergebnisse lesen'),
+		line: t(
+			'Get answers and results from course boards.',
+			'Antworten und Ergebnisse aus Kurs-Boards abrufen.',
+		),
 	},
 }
 
 const LIFETIMES = [30, 90, 180, 365]
 
-const date = (iso: string) => new Date(iso).toLocaleDateString('de-DE')
+const date = (iso: string) => new Date(iso).toLocaleDateString(locale)
 
 async function errorOf(res: Response): Promise<string> {
 	try {
@@ -42,7 +58,7 @@ async function errorOf(res: Response): Promise<string> {
 	} catch {
 		// no JSON body
 	}
-	return `Anfrage fehlgeschlagen (HTTP ${res.status})`
+	return t(`Request failed (HTTP ${res.status})`, `Anfrage fehlgeschlagen (HTTP ${res.status})`)
 }
 
 /** The key, shown once. It lives only in the props of this view; the parent drops it on „Fertig“. */
@@ -52,16 +68,18 @@ function ShownOnce({ secret, onDone }: { secret: string; onDone: () => void }) {
 	return (
 		<div className="access-keys-once" data-access-key-once="">
 			<p>
-				<strong>Der Schlüssel ist erstellt.</strong> Er wird nicht noch einmal angezeigt. Kopiere
-				ihn jetzt und bewahre ihn sicher auf, zum Beispiel als Umgebungsvariable BOARDWALK_API_KEY.
-				Geht er verloren, widerrufst du ihn und erstellst einen neuen.
+				<strong>{t('Your key has been created.', 'Der Schlüssel ist erstellt.')}</strong>{' '}
+				{t(
+					'It will not be shown again. Copy it now and keep it safe, for example as the environment variable BOARDWALK_API_KEY. If you lose it, revoke it and create a new one.',
+					'Er wird nicht noch einmal angezeigt. Kopiere ihn jetzt und bewahre ihn sicher auf, zum Beispiel als Umgebungsvariable BOARDWALK_API_KEY. Geht er verloren, widerrufst du ihn und erstellst einen neuen.',
+				)}
 			</p>
 			<input
 				className="access-keys-secret"
 				type="text"
 				readOnly
 				value={secret}
-				aria-label="Neuer Zugangsschlüssel"
+				aria-label={t('New access key', 'Neuer Zugangsschlüssel')}
 				onFocus={(e) => e.currentTarget.select()}
 			/>
 			<div className="access-keys-actions">
@@ -78,13 +96,20 @@ function ShownOnce({ secret, onDone }: { secret: string; onDone: () => void }) {
 						)
 					}}
 				>
-					Kopieren
+					{t('Copy', 'Kopieren')}
 				</button>
 				<button type="button" className="access-keys-btn" onClick={onDone}>
-					Fertig
+					{t('Done', 'Fertig')}
 				</button>
-				{copied && <span className="ui-setting-info">Kopiert.</span>}
-				{failed && <span className="ui-setting-info">Kopieren nicht möglich, bitte von Hand.</span>}
+				{copied && <span className="ui-setting-info">{t('Copied.', 'Kopiert.')}</span>}
+				{failed && (
+					<span className="ui-setting-info">
+						{t(
+							'Copying not possible, please copy it by hand.',
+							'Kopieren nicht möglich, bitte von Hand.',
+						)}
+					</span>
+				)}
 			</div>
 		</div>
 	)
@@ -120,12 +145,12 @@ function CreateForm({
 			}
 			const body = (await res.json()) as { key?: unknown }
 			if (typeof body.key !== 'string') {
-				setError('Unerwartete Antwort des Servers.')
+				setError(t('Unexpected response from the server.', 'Unerwartete Antwort des Servers.'))
 				return
 			}
 			onCreated(body.key)
 		} catch {
-			setError('Der Server ist nicht erreichbar.')
+			setError(t('The server cannot be reached.', 'Der Server ist nicht erreichbar.'))
 		} finally {
 			setBusy(false)
 		}
@@ -145,11 +170,11 @@ function CreateForm({
 				type="text"
 				maxLength={40}
 				value={name}
-				placeholder="z. B. Upload-Agent"
+				placeholder={t('e.g. upload agent', 'z. B. Upload-Agent')}
 				onChange={(e) => setName(e.target.value)}
 			/>
 			<fieldset>
-				<legend>Rechte</legend>
+				<legend>{t('Permissions', 'Rechte')}</legend>
 				{API_SCOPES.map((scope) => (
 					<label key={scope} className="access-keys-right">
 						<input
@@ -170,11 +195,11 @@ function CreateForm({
 					</label>
 				))}
 			</fieldset>
-			<label htmlFor={daysId}>Laufzeit</label>
+			<label htmlFor={daysId}>{t('Valid for', 'Laufzeit')}</label>
 			<select id={daysId} value={days} onChange={(e) => setDays(Number(e.target.value))}>
 				{LIFETIMES.map((d) => (
 					<option key={d} value={d}>
-						{d} Tage
+						{t(`${d} days`, `${d} Tage`)}
 					</option>
 				))}
 			</select>
@@ -189,10 +214,10 @@ function CreateForm({
 					className="access-keys-btn"
 					disabled={busy || name.trim() === '' || scopes.length === 0}
 				>
-					Erstellen
+					{t('Create', 'Erstellen')}
 				</button>
 				<button type="button" className="access-keys-btn" onClick={onCancel}>
-					Abbrechen
+					{t('Cancel', 'Abbrechen')}
 				</button>
 			</div>
 		</form>
@@ -213,49 +238,56 @@ function KeyRow({ k, onRevoked }: { k: ListedKey; onRevoked: () => void }) {
 			}
 			onRevoked()
 		} catch {
-			setError('Der Server ist nicht erreichbar.')
+			setError(t('The server cannot be reached.', 'Der Server ist nicht erreichbar.'))
 		}
 	}
 
 	const state =
 		k.status === 'void'
-			? ' · Konto nicht mehr gültig'
+			? t(' · account no longer valid', ' · Konto nicht mehr gültig')
 			: k.status === 'expired'
-				? ' · abgelaufen'
+				? t(' · expired', ' · abgelaufen')
 				: ''
 	return (
 		<li className={`access-keys-row access-keys-${k.status}`}>
 			<div>
 				<strong>{k.name}</strong>
 				{!k.mine && (
-					<span className="ui-setting-info"> von {k.ownerName ?? 'gelöschtem Konto'}</span>
+					<span className="ui-setting-info">
+						{t(
+							` by ${k.ownerName ?? 'a deleted account'}`,
+							` von ${k.ownerName ?? 'gelöschtem Konto'}`,
+						)}
+					</span>
 				)}
 			</div>
 			<div className="ui-setting-info">{k.scopes.map((s) => RIGHTS[s].label).join(', ')}</div>
 			<div className="ui-setting-info">
-				Erstellt {date(k.createdAt)} ·{' '}
-				{k.lastUsedAt ? `zuletzt benutzt ${date(k.lastUsedAt)}` : 'noch nie benutzt'} · läuft ab{' '}
-				{date(k.expiresAt)}
+				{t(`Created ${date(k.createdAt)}`, `Erstellt ${date(k.createdAt)}`)} ·{' '}
+				{k.lastUsedAt
+					? t(`last used ${date(k.lastUsedAt)}`, `zuletzt benutzt ${date(k.lastUsedAt)}`)
+					: t('never used', 'noch nie benutzt')}{' '}
+				· {t(`expires ${date(k.expiresAt)}`, `läuft ab ${date(k.expiresAt)}`)}
 				{state}
 			</div>
 			{asking ? (
 				<div className="access-keys-actions">
-					<span>Wirklich widerrufen?</span>
+					<span>{t('Revoke this key?', 'Wirklich widerrufen?')}</span>
 					<button
 						type="button"
 						className="access-keys-btn access-keys-danger"
 						onClick={() => void revoke()}
 					>
-						Ja, widerrufen
+						{t('Yes, revoke', 'Ja, widerrufen')}
 					</button>
 					<button type="button" className="access-keys-btn" onClick={() => setAsking(false)}>
-						Abbrechen
+						{t('Cancel', 'Abbrechen')}
 					</button>
 				</div>
 			) : (
 				<div className="access-keys-actions">
 					<button type="button" className="access-keys-btn" onClick={() => setAsking(true)}>
-						Widerrufen
+						{t('Revoke', 'Widerrufen')}
 					</button>
 				</div>
 			)}
@@ -296,7 +328,8 @@ export function AccessKeys() {
 				setError(null)
 			}
 		} catch (err) {
-			if (alive.current) setError(err instanceof Error ? err.message : 'Laden fehlgeschlagen.')
+			if (alive.current)
+				setError(err instanceof Error ? err.message : t('Loading failed.', 'Laden fehlgeschlagen.'))
 		}
 	}, [])
 	useEffect(() => {
@@ -305,10 +338,14 @@ export function AccessKeys() {
 
 	return (
 		<section data-settings-access-keys="">
-			<h3 className="ui-dialog-heading">Zugangsschlüssel für Agenten</h3>
+			<h3 className="ui-dialog-heading">
+				{t('Access keys for agents', 'Zugangsschlüssel für Agenten')}
+			</h3>
 			<p className="ui-setting-info">
-				Ein Schlüssel lässt ein Programm oder einen Coding-Agenten in deinem Namen arbeiten, aber
-				nur mit den Rechten, die du ihm gibst. Du kannst ihn jederzeit widerrufen.
+				{t(
+					'A key lets a program or coding agent work in your name, but only with the permissions you give it. You can revoke it at any time.',
+					'Ein Schlüssel lässt ein Programm oder einen Coding-Agenten in deinem Namen arbeiten, aber nur mit den Rechten, die du ihm gibst. Du kannst ihn jederzeit widerrufen.',
+				)}
 			</p>
 			{error && (
 				<p className="access-keys-error" role="alert">
@@ -334,12 +371,12 @@ export function AccessKeys() {
 			) : (
 				<div className="access-keys-actions">
 					<button type="button" className="access-keys-btn" onClick={() => setCreating(true)}>
-						Neuen Schlüssel erstellen
+						{t('Create new key', 'Neuen Schlüssel erstellen')}
 					</button>
 				</div>
 			)}
 			{keys !== null && keys.length === 0 && secret === null && (
-				<p className="ui-setting-info">Noch keine Schlüssel.</p>
+				<p className="ui-setting-info">{t('No keys yet.', 'Noch keine Schlüssel.')}</p>
 			)}
 			{keys !== null && keys.length > 0 && (
 				<ul className="access-keys-list">
