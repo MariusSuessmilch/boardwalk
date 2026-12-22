@@ -9,7 +9,7 @@ const files = guideFiles()
 
 /** Every address in `html` that is not a page on the internet. */
 const localAddresses = (html: string) =>
-	[...html.matchAll(/(?:href|src|poster)="([^"]+)"/g)]
+	[...html.matchAll(/(?:href|src|srcset|poster)="([^"]+)"/g)]
 		.map(([, address]) => address)
 		.filter((address) => !/^https?:/.test(address))
 
@@ -54,7 +54,9 @@ describe('picture guide', () => {
 		const marks = [...overview.matchAll(/data-from="([^"]+)">([^<]+)</g)]
 		expect(marks.length).toBe(3)
 		for (const [, id, example] of marks)
-			expect(overview).toContain(`<input id="${id}" value="${example}"`)
+			expect(overview).toContain(
+				`<textarea id="${id}" rows="1" autocomplete="off">${example}</textarea>`,
+			)
 		const words = (text: string) =>
 			text
 				.replace(/<[^>]+>|[[\].]/g, '')

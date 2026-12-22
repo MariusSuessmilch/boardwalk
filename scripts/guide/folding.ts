@@ -42,31 +42,45 @@ function drawing(): string {
 }
 
 const FPS = 25
-const SECONDS = 2.5
+/** Length of one fold and of the whole film; the rest after the last fold makes up the difference. */
+const FOLD_SECONDS = 2.35
+const SECONDS = 12
+/**
+ * The picture on the slide is taken from the middle of the film. The first fold starts so that the third side is on its
+ * way over at that moment.
+ */
+const START = SECONDS / 2 - 2 * FOLD_SECONDS - 1.24
 const ease = (t: number) => {
 	const x = Math.min(1, Math.max(0, t))
 	return x * x * (3 - 2 * x)
 }
 const between = (t: number, from: number, to: number) => ease((t - from) / (to - from))
 
-/** One picture of the film; `time` in seconds, a fold takes `SECONDS`. */
+const SHADOW =
+	'<filter id="lifted" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.6" flood-color="#4a3413" flood-opacity="0.38"/></filter>'
+const STEPS = [
+	'Pull one side up',
+	'Fold it over the middle',
+	'Turn the bowl',
+	'Rest for 30 minutes',
+]
+
+/** One picture of the film; `time` in seconds. The text stands at the left, the play button of the board in the middle. */
 function picture(time: number): string {
-	const n = Math.min(3, Math.floor(time / SECONDS))
-	const t = time - n * SECONDS
+	const running = Math.max(0, time - START)
+	const n = Math.min(3, Math.floor(running / FOLD_SECONDS))
+	const t = running - n * FOLD_SECONDS
 	const pulled = between(t, 0.15, 0.75)
 	const over = between(t, 0.75, 1.45)
-	const turned = between(t, 1.75, 2.4)
+	const turned = between(t, 1.7, 2.3)
 	const { rest, flap } = fold(afterFolds(n), 1 - 2 * over, 1 + 0.42 * pulled * (1 - over * 0.7))
 	const layers: Layer[] = rotate([...rest, ...flap], turned * 90)
-	const step = t < 0.75 ? 0 : t < 1.6 ? 1 : 2
-	const steps = ['Pull one side up', 'Fold it over the middle', 'Turn the bowl']
-	const list = steps
-		.map(
-			(text, i) =>
-				`<text x="936" y="${309 + i * 60}" font-size="28" font-weight="${i === step ? 700 : 400}" fill="${i === step ? INK : '#76726b'}">${text}</text>`,
-		)
-		.join('')
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#f2f2f0"/><text x="80" y="404" font-size="136" font-weight="700" fill="${ACCENT}">${n + 1}<tspan font-size="36" font-weight="400" fill="#625f58" dx="18">of 4</tspan></text>${list}<g transform="translate(640 360) scale(2.7)">${bowl((n + turned) * 90, 2)}${path(layers, 1.2)}${step === 0 && pulled > 0 ? `<g opacity="${pulled}">${arrow(-44, -84, 4)}</g>` : ''}</g></svg>`
+	const step = t < 0.75 ? 0 : t < 1.6 ? 1 : t < FOLD_SECONDS ? 2 : 3
+	const list = STEPS.map(
+		(text, i) =>
+			`<text x="72" y="${356 + i * 52}" font-size="31" font-weight="${i === step ? 700 : 400}" fill="${i === step ? INK : '#6b675f'}">${text}</text>`,
+	).join('')
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs>${SHADOW}</defs><rect width="1280" height="720" fill="#f2f2f0"/><text x="66" y="256" font-size="168" font-weight="700" fill="${ACCENT}">${n + 1}<tspan font-size="40" font-weight="400" fill="#625f58" dx="20">of 4</tspan></text>${list}<g transform="translate(985 360) scale(2.75)">${bowl((n + turned) * 90, 2)}${path(layers, 1.1, ' filter="url(#lifted)"')}${step === 0 && pulled > 0 ? `<g opacity="${pulled}">${arrow(-44, -84, 4)}</g>` : ''}</g></svg>`
 }
 
 const slide = join(WORKSHOP, '06-recipe/folie.html')
@@ -90,7 +104,7 @@ try {
 	)
 	await page.goto(pathToFileURL(file).href)
 	await page.evaluate(() => document.fonts.ready)
-	const count = 4 * SECONDS * FPS
+	const count = SECONDS * FPS
 	for (let i = 0; i < count; i++) {
 		await page.evaluate(
 			(svg) => {

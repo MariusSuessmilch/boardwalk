@@ -25,9 +25,9 @@
 </div>
 <form class="worksheet" aria-labelledby="describe">
 <h2 id="describe">Describe your workshop</h2>
-<label for="field-1"><span>Topic</span><input id="field-1" value="baking sourdough bread at home" autocomplete="off"></label>
-<label for="field-2"><span>Group</span><input id="field-2" value="12 beginners, two hours" autocomplete="off"></label>
-<label for="field-3"><span>Afterwards everyone should be able to</span><input id="field-3" value="look after a starter and bake a first loaf alone" autocomplete="off"></label>
+<label for="field-1"><span>Topic</span><textarea id="field-1" rows="1" autocomplete="off">baking sourdough bread at home</textarea></label>
+<label for="field-2"><span>Group</span><textarea id="field-2" rows="1" autocomplete="off">12 beginners, two hours</textarea></label>
+<label for="field-3"><span>Afterwards everyone should be able to</span><textarea id="field-3" rows="1" autocomplete="off">look after a starter and bake a first loaf alone</textarea></label>
 <div class="worksheet__result">
 <h2>Give this to your agent</h2>
 <p>Build a board for my workshop with Boardwalk. Topic: <mark data-from="field-1">baking sourdough bread at home</mark>. Group: <mark data-from="field-2">12 beginners, two hours</mark>. Afterwards everyone should be able to: <mark data-from="field-3">look after a starter and bake a first loaf alone</mark>.  Make about 8 slides. Include a quiz, an exercise where the group puts up sticky notes, and short notes for me as the trainer. Ask me when you need facts that you do not have. When you are done, start the board and give me two links: one for me and one for my group.</p>
@@ -36,7 +36,7 @@
 </form>
 </div>
 <section class="band" aria-label="A quiz on the board and on a phone">
-<figure><a href="quiz.html"><img src="pictures/quiz.webp" alt="A quiz question on the board with the answers of the group" width="1600" height="1000" loading="eager"></a><figcaption>You lead the quiz on the board.</figcaption></figure>
+<figure><a href="quiz.html"><picture><source media="(max-width: 600px)" srcset="pictures/quiz-small.webp" width="1000" height="710"><img src="pictures/quiz.webp" alt="A quiz question on the board with the answers of the group" width="1600" height="1000" loading="eager"></picture></a><figcaption>You lead the quiz on the board.</figcaption></figure>
 <figure class="band__phone"><a href="quiz.html"><img src="pictures/quiz-phone.webp" alt="The same question on a phone" width="780" height="1560" loading="eager" class="phone"></a><figcaption>The group answers on their own devices.</figcaption></figure>
 </section>
 <section class="contents" id="contents">

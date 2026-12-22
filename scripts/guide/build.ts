@@ -12,7 +12,7 @@
  * serve public/), and .github/workflows/guide.yml can publish it. tests/guide/guide.test.ts fails when the
  * written files are older than their source. The Markdown is limited to what the pages use (see `blocks`).
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -55,12 +55,20 @@ function size(src: string): string {
 	return `width="${bytes.readUIntLE(24, 3) + 1}" height="${bytes.readUIntLE(27, 3) + 1}"`
 }
 
-const image = (src: string, alt: string, loading = 'eager') =>
-	`<img src="${src}" alt="${escape(alt)}" ${size(src)} loading="${loading}"${src.endsWith('-phone.webp') ? ' class="phone"' : ''}>`
+/** A picture; when there is a part of it for phones (`SMALL` in pictures.ts), narrow windows get that. */
+function image(src: string, alt: string, loading = 'eager'): string {
+	const img = `<img src="${src}" alt="${escape(alt)}" ${size(src)} loading="${loading}"${src.endsWith('-phone.webp') ? ' class="phone"' : ''}>`
+	const small = src.replace(/\.webp$/, '-small.webp')
+	if (!existsSync(join(SITE, small))) return img
+	return `<picture><source media="(max-width: 600px)" srcset="${small}" ${size(small)}>${img}</picture>`
+}
 
-/** Inline Markdown: bold, code, links. */
+/** Inline Markdown: bold, code, links. What reads as one word stays on one line: “Course boards …”, Ctrl Z, Wi-Fi. */
 function inline(text: string): string {
 	return escape(text)
+		.replace(/ …/g, '&nbsp;…')
+		.replace(/\b(Ctrl|Cmd) (?=\w\b)/g, '$1&nbsp;')
+		.replace(/Wi-Fi/g, '<span class="word">Wi-Fi</span>')
 		.replace(/`([^`]+)`/g, '<code>$1</code>')
 		.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
 		.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_all, label: string, url: string) =>
@@ -253,7 +261,7 @@ function worksheet(pages: Page[]): string {
 ${fields
 	.map(
 		({ id, label, example }) =>
-			`<label for="${id}"><span>${escape(label)}</span><input id="${id}" value="${escape(example)}" autocomplete="off"></label>`,
+			`<label for="${id}"><span>${escape(label)}</span><textarea id="${id}" rows="1" autocomplete="off">${escape(example)}</textarea></label>`,
 	)
 	.join('\n')}
 <div class="worksheet__result">

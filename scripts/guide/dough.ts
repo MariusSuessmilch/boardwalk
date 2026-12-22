@@ -77,10 +77,13 @@ const UNDERSIDE = '#d9c19a'
 export const INK = '#1d1c1a'
 export const ACCENT = '#b23a0e'
 
-export const path = (layers: Layer[], line = 2) =>
+const CRUST = '#8f7044'
+
+/** `look`: further attributes for the layers that were folded over. */
+export const path = (layers: Layer[], line = 2, look = '') =>
 	layers
 		.map(({ outline, flipped }) => {
 			const d = outline.map(([x, y]) => `${+x.toFixed(1)} ${+y.toFixed(1)}`).join('L')
-			return `<path d="M${d}Z" fill="${flipped ? UNDERSIDE : DOUGH}" stroke="${INK}" stroke-width="${line}" stroke-linejoin="round"/>`
+			return `<path d="M${d}Z" fill="${flipped ? UNDERSIDE : DOUGH}" stroke="${CRUST}" stroke-width="${line}" stroke-linejoin="round"${flipped ? look : ''}/>`
 		})
 		.join('')

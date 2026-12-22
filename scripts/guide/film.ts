@@ -13,14 +13,18 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import type { Browser, Page } from 'playwright'
+import { createCourseBoard, createStaff, openBoardWith, type Account } from '../board-e2e/lib/board'
 import {
-	createCourseBoard,
-	createStaff,
-	joinAsGuest,
-	openBoardWith,
-	type Account,
-} from '../board-e2e/lib/board'
-import { composedPage, COURSE, note, openStage, pause, PICTURES, ROOT, type Point } from './stage'
+	composedPage,
+	COURSE,
+	joinAll,
+	note,
+	openStage,
+	pause,
+	PICTURES,
+	ROOT,
+	type Point,
+} from './stage'
 
 const run = promisify(execFile)
 const FPS = 25
@@ -163,7 +167,7 @@ try {
 	const anna = await createStaff(stack, 'trainer', 'Anna')
 	const board = await createCourseBoard(stack, anna, { course: COURSE, group: 'Tuesday evening' })
 	const names = ['Chloe', 'David', 'Emma', 'Femi']
-	const accounts = await Promise.all(names.map((name) => joinAsGuest(stack, board, name)))
+	const accounts = await joinAll(stack, board, anna, names)
 	const [trainer, chloe, david, emma] = await Promise.all([
 		open(anna, board.id),
 		...accounts.slice(0, 3).map((account) => open(account)),

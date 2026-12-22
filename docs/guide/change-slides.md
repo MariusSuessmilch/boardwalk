@@ -7,7 +7,7 @@ You notice a mistake, or the group asks for an example. Tell your agent. The boa
 ## Say this to your agent
 
 ```text
-Change the slide [“Your baking plan”]: [the loaf goes into the oven at 9 am, not at 10 am]. Look at the slide afterwards and update the boards of my groups.
+Change the slide [“Your baking plan”]: [the loaf goes into the oven at 10 am, not at 9 am]. Look at the slide afterwards and update the boards of my groups.
 ```
 
 ## What happens

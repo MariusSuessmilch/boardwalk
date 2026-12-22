@@ -23,7 +23,6 @@ import type { Locator, Page } from 'playwright'
 import {
 	createCourseBoard,
 	createStaff,
-	joinAsGuest,
 	openBoardWith,
 	printUrl,
 	type Account,
@@ -33,6 +32,7 @@ import {
 	composedPage,
 	COURSE,
 	EXAMPLE,
+	joinAll,
 	note,
 	onScreen,
 	openStage,
@@ -40,6 +40,7 @@ import {
 	PICTURES,
 	replaceIn,
 	type Color,
+	type Crop,
 	type DevWindow,
 } from './stage'
 
@@ -54,9 +55,29 @@ const stage = await openStage({ port: 8471, syncPort: 3471 })
 const { stack, browser, go, place, frameOf } = stage
 mkdirSync(PICTURES, { recursive: true })
 
+/**
+ * The part of a picture that matters, for readers on a phone: a whole board is unreadable there. In pixels of the window
+ * (left, top, width, height); written as `<name>-small.webp`.
+ */
+const SMALL: Record<string, Crop> = {
+	quiz: [250, 133, 780, 554],
+	timer: [780, 8, 492, 250],
+	download: [215, 440, 450, 270],
+	'trainer-notes': [910, 0, 370, 590],
+	'invite-list': [280, 130, 720, 540],
+	'next-group': [280, 130, 720, 540],
+	language: [380, 110, 520, 590],
+	invite: [170, 120, 520, 290],
+}
+
 /** Writes a screenshot as WebP, 1600 pixels wide (a phone 780). */
 async function save(name: string, png: Buffer, width = 1600) {
 	writeFileSync(join(PICTURES, `${name}.webp`), await stage.webp(png, width))
+	if (SMALL[name]) {
+		// The screenshots have two pixels per pixel of the window
+		const crop = SMALL[name].map((n) => n * 2) as Crop
+		writeFileSync(join(PICTURES, `${name}-small.webp`), await stage.webp(png, 1000, crop))
+	}
 	console.log(`${name}.webp`)
 }
 
@@ -64,6 +85,16 @@ const shot = async (name: string, page: Page, width?: number) => {
 	if (!wanted(name)) return
 	await pause(350)
 	await save(name, await page.screenshot(), width)
+}
+
+/** The top of the board on a phone as `<name>-small.webp`, where a notice of the board has a readable size. */
+async function phoneShot(name: string, page: Page) {
+	await pause(350)
+	await save(
+		`${name}-small`,
+		await page.screenshot({ clip: { x: 0, y: 0, width: PHONE.width, height: 400 } }),
+		1000,
+	)
 }
 
 async function open(account: Account, board?: string, touch = false): Promise<Page> {
@@ -176,7 +207,7 @@ try {
 	for (const group of ['Thursday evening', 'Weekend class'])
 		await createCourseBoard(stack, anna, { course: COURSE, group })
 	const names = ['Ben', 'Chloe', 'David', 'Emma', 'Femi']
-	const accounts = await Promise.all(names.map((name) => joinAsGuest(stack, board, name)))
+	const accounts = await joinAll(stack, board, anna, names)
 	const [trainer, ben, chloe, david, emma] = await Promise.all([
 		open(anna, board.id),
 		...accounts.slice(0, 4).map((account) => open(account)),
@@ -242,6 +273,14 @@ try {
 		const form = trainer.locator('.kb-form, form').first()
 		await form.waitFor()
 		await form.locator('input').last().fill('Friday afternoon')
+		// A date field follows the language of the computer, not of the page: show it as an English browser does
+		await form.locator('input[type="date"]').evaluateAll((fields) => {
+			for (const field of fields as HTMLInputElement[]) {
+				const date = field.value.split('-').reverse().join('/')
+				field.type = 'text'
+				field.value = date
+			}
+		})
 		await shot('next-group', trainer)
 		await trainer.keyboard.press('Escape')
 		await trainer.keyboard.press('Escape')
@@ -291,7 +330,7 @@ try {
 		await ben.mouse.move(5, 5)
 		await ben.evaluate((box) => (window as unknown as DevWindow).__board.fitBox(box, false), {
 			x: slide.x - slide.w * 0.08,
-			y: slide.y + slide.h * 0.42,
+			y: slide.y + slide.h * 0.32,
 			w: slide.w * 0.86,
 			h: slide.h * 0.94,
 		})
@@ -337,7 +376,12 @@ try {
 		await trainer.mouse.move(5, 5)
 		await pause(700)
 		await shot('quiz', trainer)
+		// The board asks once more; after that the phone goes back to the board by itself
 		await click(trainer, trainer.getByRole('button', { name: 'Reset' }))
+		await trainer.getByRole('button', { name: 'Cancel' }).waitFor()
+		await click(trainer, trainer.getByRole('button', { name: 'Reset' }))
+		await trainer.getByRole('button', { name: 'Start quiz' }).waitFor()
+		await phone.getByRole('button', { name: 'Back to the board' }).waitFor({ state: 'hidden' })
 	}
 
 	// In the workshop
@@ -408,11 +452,13 @@ try {
 		await drag(
 			david,
 			'd',
-			Array.from({ length: 41 }, (_, i) => {
-				const angle = (i / 39) * Math.PI * 2 - 1.8
+			// Two strokes under the title in one go, as a hand draws them
+			Array.from({ length: 49 }, (_, i) => {
+				const way = i / 24
+				const x = way < 1 ? way : 2 - way
 				return [
-					0.83 + Math.cos(angle) * (0.135 + i * 0.0004),
-					0.47 + Math.sin(angle) * 0.19,
+					0.055 + x * 0.255,
+					0.178 + way * 0.012 + Math.sin(i * 0.9) * 0.0022 - Math.sin(x * Math.PI) * 0.006,
 				] as const
 			}),
 		)
@@ -438,7 +484,7 @@ try {
 	}
 	if (wanted('files')) {
 		const last = frameOf('12-next')
-		const area = { x: last.x, y: last.y + last.h + 700, w: last.w * 1.4, h: last.h * 1.2 }
+		const area = { x: last.x, y: last.y + last.h + 1000, w: last.w * 1.4, h: last.h * 1.2 }
 		await david.evaluate((box) => (window as unknown as DevWindow).__board.fitBox(box, false), area)
 		const at = (x: number, y: number) => onScreen(david, area.x + area.w * x, area.y + area.h * y)
 		await drop(david, ['loaf.jpg'], await at(0.18, 0.5))
@@ -494,6 +540,7 @@ try {
 	}
 	if (wanted('change-slides')) {
 		await go(ben, '10-plan')
+		await go(phone, '10-plan')
 		await ben.keyboard.press('n')
 		const at = await place(ben, '10-plan', 0.8, 0.75)
 		await ben.mouse.click(at.x, at.y)
@@ -509,6 +556,8 @@ try {
 		if (!((await answer.json()) as { updated?: boolean }).updated) throw new Error('No new slides')
 		await ben.getByText('The slides were updated.').waitFor()
 		await shot('change-slides', ben)
+		await phone.getByText('The slides were updated.').waitFor()
+		await phoneShot('change-slides', phone)
 	}
 	if (wanted('help')) {
 		// The page loads the new slides of the step before by itself
@@ -516,6 +565,8 @@ try {
 		stack.processes[0].kill('SIGTERM')
 		await emma.locator('[data-notice="offline"]').first().waitFor({ timeout: 30_000 })
 		await shot('help', emma)
+		await phone.locator('[data-notice="offline"]').first().waitFor()
+		await phoneShot('help', phone)
 	}
 } finally {
 	await stage.close()

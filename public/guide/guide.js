@@ -33,14 +33,23 @@ async function copy(text) {
 for (const mark of document.querySelectorAll('[data-from]')) {
 	const field = document.getElementById(mark.dataset.from)
 	const example = field.value
-	const show = () => (mark.textContent = field.value.trim().replace(/\.$/, '') || '…')
+	const show = () => {
+		mark.textContent = field.value.trim().replace(/\s+/g, ' ').replace(/\.$/, '') || '…'
+		// A long answer gets a second line
+		field.style.height = 'auto'
+		field.style.height = `${field.scrollHeight + 2}px`
+	}
 	field.addEventListener('input', show)
 	field.addEventListener('focus', () => {
 		mark.classList.add('is-edited')
 		if (field.value === example) field.select()
 	})
 	field.addEventListener('blur', () => mark.classList.remove('is-edited'))
-	show()
+	field.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter') event.preventDefault()
+	})
+	addEventListener('resize', show)
+	document.fonts.ready.then(show)
 }
 for (const form of document.querySelectorAll('form')) {
 	form.addEventListener('submit', (event) => event.preventDefault())
@@ -74,7 +83,7 @@ for (const button of document.querySelectorAll('[data-say]')) {
 	button.addEventListener('click', () => copy(button.textContent.trim()))
 }
 document.addEventListener('keydown', (event) => {
-	if (event.target.closest('input, video, [contenteditable]')) return
+	if (event.target.closest('textarea, video, [contenteditable]')) return
 	if (event.metaKey || event.ctrlKey || event.altKey) return
 	const key = { ArrowLeft: 'left', ArrowRight: 'right' }[event.key]
 	if (key) document.querySelector(`[data-key="${key}"]`)?.click()

@@ -12,8 +12,16 @@ import { promisify } from 'node:util'
 import type { Page } from 'playwright'
 import type { BoardContentManifest } from '../../src/board/content/types'
 import type { BoardDevHandle } from '../../src/board/react/BoardPage'
+import { colorForUser } from '../../src/board/sync/presence'
 import { startBrowser } from '../board-content/render'
-import { startStack, stopStack } from '../board-e2e/lib/board'
+import {
+	joinAsGuest,
+	startStack,
+	stopStack,
+	type Account,
+	type CourseBoard,
+	type Stack,
+} from '../board-e2e/lib/board'
 
 export const ROOT = resolve(import.meta.dirname, '../..')
 export const EXAMPLE = join(ROOT, 'docs/guide/example')
@@ -77,6 +85,30 @@ export const composedPage = (css: string) => {
 	return `<!doctype html><meta charset="utf-8"><style>${fonts.join('')}${base}${css}</style>`
 }
 
+/** Left, top, width, height. */
+export type Crop = [number, number, number, number]
+
+/**
+ * Lets people join the board. The colour of a person comes from a random id, so whoever gets a colour that is taken
+ * joins again: in a picture everyone has their own.
+ */
+export async function joinAll(stack: Stack, board: CourseBoard, staff: Account, names: string[]) {
+	// server/auth.ts reads AUTH_DATA_DIR when it loads, which startStack has set by now
+	const { validateSessionToken } = await import('../../server/auth.js')
+	const { boardUserId } = await import('../../server/board/auth.js')
+	const colour = ({ token }: Account) =>
+		colorForUser(boardUserId(validateSessionToken(token)?.email ?? ''))
+	const taken = new Set([colour(staff)])
+	const people: Account[] = []
+	for (const name of names) {
+		let person = await joinAsGuest(stack, board, name)
+		while (taken.has(colour(person))) person = await joinAsGuest(stack, board, name)
+		taken.add(colour(person))
+		people.push(person)
+	}
+	return people
+}
+
 /** Point of the window for a point of the board. */
 export const onScreen = (page: Page, x: number, y: number): Promise<Point> =>
 	page.evaluate((p) => (window as unknown as DevWindow).__board.editor.pageToScreen(p), { x, y })
@@ -122,12 +154,13 @@ export async function openStage(ports: { port: number; syncPort: number }) {
 		browser,
 		frames,
 		frameOf,
-		/** A PNG as WebP of this width. */
-		async webp(png: Buffer, width: number): Promise<Buffer> {
+		/** A PNG as WebP of this width; `crop`: only this part of it, in pixels of the PNG. */
+		async webp(png: Buffer, width: number, crop?: Crop): Promise<Buffer> {
 			const base64 = await converter.evaluate(
-				async ({ png, width }) => {
+				async ({ png, width, crop }) => {
 					const bytes = Uint8Array.from(atob(png), (char) => char.charCodeAt(0))
-					const picture = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+					const blob = new Blob([bytes], { type: 'image/png' })
+					const picture = await (crop ? createImageBitmap(blob, ...crop) : createImageBitmap(blob))
 					const canvas = document.createElement('canvas')
 					canvas.width = width
 					canvas.height = Math.round((picture.height / picture.width) * width)
@@ -136,7 +169,7 @@ export async function openStage(ports: { port: number; syncPort: number }) {
 					context.drawImage(picture, 0, 0, canvas.width, canvas.height)
 					return canvas.toDataURL('image/webp', 0.86).split(',')[1]
 				},
-				{ png: png.toString('base64'), width },
+				{ png: png.toString('base64'), width, crop },
 			)
 			return Buffer.from(base64, 'base64')
 		},
