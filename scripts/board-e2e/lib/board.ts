@@ -169,7 +169,7 @@ export async function startStack(options: StackOptions): Promise<Stack> {
 		await waitReachable(`${syncUrl}/auth/status`, sync.proc, sync.log)
 		const vite = spawnLogged(
 			join(ROOT, 'node_modules/.bin/vite'),
-			['--port', String(port), '--strictPort'],
+			['--port', String(port), '--strictPort', '--bypass-lock'],
 			{ ...env, ...viteEnv, SYNC_PORT: String(syncPort) },
 			ROOT,
 		)

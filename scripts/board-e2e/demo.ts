@@ -240,7 +240,7 @@ async function main() {
 		if (!(await reachable(`${base}/`))) {
 			const v = start(
 				join(ROOT, 'node_modules/.bin/vite'),
-				['--port', String(args.port), '--strictPort'],
+				['--port', String(args.port), '--strictPort', '--bypass-lock'],
 				{ ...process.env, SYNC_PORT: String(args.syncPort) },
 			)
 			vite = v.proc

@@ -95,7 +95,7 @@ async function ensureServer(port: number): Promise<ChildProcess | null> {
 	if (await reachable(url)) return null
 	const vite = spawn(
 		join(ROOT, 'node_modules/.bin/vite'),
-		['--port', String(port), '--strictPort'],
+		['--port', String(port), '--strictPort', '--bypass-lock'],
 		{
 			cwd: ROOT,
 			stdio: ['ignore', 'pipe', 'pipe'],

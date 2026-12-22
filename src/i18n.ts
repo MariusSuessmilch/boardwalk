@@ -31,7 +31,8 @@ export function pickLanguage(cookie: string, installationDefault: unknown): Lang
 
 export const language: Language = pickLanguage(
 	typeof document === 'undefined' ? '' : document.cookie,
-	import.meta.env.VITE_BOARD_LANGUAGE,
+	// `env` is missing when a script runs this in Node
+	import.meta.env?.VITE_BOARD_LANGUAGE,
 )
 
 /** Locale for dates and numbers of the interface. */
