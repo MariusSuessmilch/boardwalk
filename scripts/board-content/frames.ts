@@ -127,6 +127,18 @@ function ordnerNummer(folie: string): number {
 	return nummer ? Number(nummer[1]) : Number.MAX_SAFE_INTEGER
 }
 
+/** Reihenfolge innerhalb einer Gruppe: optionale Folien ans Ende, sonst Ordnernummer (`02-`, dann `02b-`, dann `03-`). */
+export function vergleicheInGruppe(
+	a: Pick<QuellFrame, 'folie' | 'optional'>,
+	b: Pick<QuellFrame, 'folie' | 'optional'>,
+): number {
+	return (
+		Number(a.optional === true) - Number(b.optional === true) ||
+		ordnerNummer(a.folie) - ordnerNummer(b.folie) ||
+		a.folie.localeCompare(b.folie)
+	)
+}
+
 /**
  * Frames der Kursgruppen, sortiert nach Gruppe, in der Gruppe nach Ordnernummer: Sie ist die
  * Kursreihenfolge. Die Lage auf dem Board taugt dafür nicht (Theke über der Zeile, gestapelte Paare).
@@ -136,13 +148,7 @@ export function kursFrames(board: BoardJson, gruppen: string[]): QuellFrame[] {
 	const rang = new Map(gruppen.map((g, i) => [g, i]))
 	const frames = board.frames
 		.filter((f) => rang.has(f.gruppe))
-		.sort(
-			(a, b) =>
-				rang.get(a.gruppe)! - rang.get(b.gruppe)! ||
-				Number(a.optional === true) - Number(b.optional === true) ||
-				ordnerNummer(a.folie) - ordnerNummer(b.folie) ||
-				a.folie.localeCompare(b.folie),
-		)
+		.sort((a, b) => rang.get(a.gruppe)! - rang.get(b.gruppe)! || vergleicheInGruppe(a, b))
 	const slugs = new Set<string>()
 	for (const f of frames) {
 		const slug = slugVon(f.folie)

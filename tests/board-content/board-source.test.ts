@@ -6,9 +6,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
 	boardHints,
 	checkCourseId,
+	counterHint,
 	readBoard,
 	styleHints,
 } from '../../scripts/board-content/board-source'
+import { kursFrames } from '../../scripts/board-content/frames'
 import { leseNotiz } from '../../scripts/board-content/leitfaden-notizen'
 
 let dir: string
@@ -40,6 +42,30 @@ describe('readBoard', () => {
 			['end-01-c', 'end', 0, 4600],
 		])
 		expect(boardHints(dir, read.frames)).toEqual([])
+	})
+	it('puts an inserted slide where its folder number belongs, wherever it stands in the list', () => {
+		mkdirSync(join(dir, 'start/01b-new'), { recursive: true })
+		writeFileSync(join(dir, 'start/01b-new/folie.html'), '')
+		const read = board({
+			frames: [{ folie: 'start/01-a' }, { folie: 'start/02-b' }, { folie: 'start/01b-new' }],
+		})()
+		expect(kursFrames(read, ['start']).map(({ frame, x }) => [frame, x])).toEqual([
+			['start-01-a', 0],
+			['start-01b-new', 4567],
+			['start-02-b', 9134],
+		])
+		rmSync(join(dir, 'start/01b-new'), { recursive: true })
+	})
+	it('says when a counter on a slide no longer fits', () => {
+		const { frames } = board({
+			frames: [{ folie: 'start/01-a' }, { folie: 'start/02-b' }, { folie: 'end/01-c' }],
+		})()
+		expect(counterHint(frames[1], '2 / 3', frames)).toEqual([])
+		expect(counterHint(frames[1], ' 2 / 2 ', frames)).toEqual([])
+		expect(counterHint(frames[1], 'Extra', frames)).toEqual([])
+		expect(counterHint(frames[1], '2 / 17', frames)).toEqual([
+			'start/02-b: the slide says "2 / 17" but it is slide 2 of 3. Correct the number or leave it out, the board shows it below the slide',
+		])
 	})
 	it('lists every mistake with slide and field', () => {
 		expect(

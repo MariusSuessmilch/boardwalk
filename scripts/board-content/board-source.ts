@@ -5,7 +5,7 @@
  *   { "folie": "start/01-welcome" }
  *
  * `frame` (the id) comes from the folder, `gruppe` from its first part, `titel` from the slide's `<title>`, and the
- * position from the order: one row per group, left to right. Positions are given for all slides or for none.
+ * position from the number of the folder: one row per group, left to right. Positions are given for all slides or for none.
  *
  * `"optional": true` marks a slide that needs files which are not part of the course folder (its
  * `data-interaktiv-dateien`, built under `build/`): it is left out as long as one of them is missing, and it is shown
@@ -14,7 +14,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { JSDOM } from 'jsdom'
-import type { BoardJson, QuellFrame } from './frames'
+import { vergleicheInGruppe, type BoardJson, type QuellFrame } from './frames'
 
 /** Size of a slide on the board and the distances between slides and rows, in board units. */
 const WIDTH = 4267
@@ -105,7 +105,6 @@ export function readBoard(
 			...new Set(entries.map((e) => (typeof e.gruppe === 'string' ? e.gruppe : firstPart(e)))),
 		]
 	const withPosition = entries.filter((e) => POSITION.some((k) => e[k] !== undefined)).length
-	const placed = new Map<string, number>()
 
 	const frames = entries.map((e, i): QuellFrame => {
 		const folie = folderOf(e)
@@ -135,8 +134,6 @@ export function readBoard(
 				`${at}: "gruppe" ${JSON.stringify(gruppe)} is not in "gruppen" (${groups.join(', ')})`,
 			)
 		}
-		const nr = placed.get(String(gruppe)) ?? 0
-		placed.set(String(gruppe), nr + 1)
 		if (withPosition > 0) {
 			const missing = POSITION.filter((k) => typeof e[k] !== 'number' || !Number.isFinite(e[k]))
 			if (missing.length) {
@@ -154,7 +151,7 @@ export function readBoard(
 			...(withPosition > 0
 				? {}
 				: {
-						x: nr * (WIDTH + GAP_X),
+						x: 0,
 						y: Math.max(0, groups.indexOf(String(gruppe))) * ROW,
 						breite: WIDTH,
 						höhe: HEIGHT,
@@ -162,6 +159,15 @@ export function readBoard(
 		} as QuellFrame
 	})
 	if (problems.length) throw new Error(`${file}:\n  ${problems.join('\n  ')}`)
+	if (withPosition === 0) {
+		// The order in the row is the order of the course, wherever the slide stands in the list
+		const placed = new Map<string, number>()
+		for (const frame of [...frames].sort(vergleicheInGruppe)) {
+			const place = placed.get(frame.gruppe) ?? 0
+			placed.set(frame.gruppe, place + 1)
+			frame.x = place * (WIDTH + GAP_X)
+		}
+	}
 	for (const [i, path] of (board.wege ?? []).entries()) {
 		if (!Array.isArray(path?.oben?.frames) || !Array.isArray(path?.unten?.frames)) {
 			throw new Error(
@@ -206,6 +212,24 @@ export function boardHints(
 		}
 	}
 	return hints
+}
+
+/** A counter written on the slide ("3 / 12") that no longer fits after slides were added or removed. */
+export function counterHint(
+	slide: QuellFrame,
+	counter: string | null | undefined,
+	frames: readonly QuellFrame[],
+): string[] {
+	const [, place, total] = /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(counter ?? '') ?? []
+	if (!place) return []
+	const row = frames.filter((f) => f.gruppe === slide.gruppe)
+	const fits = [frames, row].some(
+		(list) => list.indexOf(slide) + 1 === Number(place) && list.length === Number(total),
+	)
+	if (fits) return []
+	return [
+		`${slide.folie}: the slide says "${place} / ${total}" but it is slide ${frames.indexOf(slide) + 1} of ${frames.length}. Correct the number or leave it out, the board shows it below the slide`,
+	]
 }
 
 /** Hints on the text of a slide's stylesheets: what depends on the window of the viewer looks different for everyone. */

@@ -158,7 +158,7 @@ import {
 	zeichneQuizBereiche,
 	type QuizGelesen,
 } from './quiz'
-import { boardHints, readBoard, styleHints } from './board-source'
+import { boardHints, counterHint, readBoard, styleHints } from './board-source'
 import { cutTextHints } from './cut-text'
 import { applyDrawnAreas, type DrawnArea } from './drawn-areas'
 import {
@@ -279,6 +279,8 @@ interface Folienstand {
 	quiz: { nr: number; gelesen: QuizGelesen }[]
 	/** Videos auf der Folie (data-video), nummeriert von readSlideVideos. */
 	videos: SlideVideoSource[]
+	/** Zähler im Titelbalken („3 / 12“), falls die Folie einen hat. */
+	zaehler?: string | null
 	/** Leere Quiz- und Video-Bereiche, die der Import selbst gezeichnet hat. */
 	gezeichnet: DrawnArea[]
 }
@@ -468,6 +470,7 @@ function baueFragmente(
 			interaktiv,
 			quiz,
 			videos,
+			zaehler: folie.doc.querySelector('.bw-slide__meta')?.textContent,
 			gezeichnet,
 		}
 	})
@@ -921,7 +924,11 @@ async function nurLokaleFolien(diffOrdner: string | null): Promise<number> {
 	for (const f of folien) schreibe(join(AUSGABE, 'slides', `${f.slug}.html`), f.fragment)
 	schreibeQuiz(folien)
 	for (const f of folien) writeSlideVideos(f.videos, f.slug, AUSGABE)
-	const renderer = await Renderer.start(join(REPO, 'public'), vorhanden.schriften)
+	const renderer = await Renderer.start(
+		join(REPO, 'public'),
+		vorhanden.schriften,
+		join(AUSGABE_WURZEL, 'public'),
+	)
 	let gerendert: Awaited<ReturnType<typeof rendere>>
 	try {
 		gerendert = await rendere(renderer, folien, diffOrdner)
@@ -1101,9 +1108,11 @@ async function vollerImport(quelle: string, diffOrdner: string | null): Promise<
 
 	const standbilder = await filmStandbilder(quellFrames, modulOrdner)
 	const folien = baueFragmente(quellFrames, modulOrdner, assets, dateienQuelle, standbilder)
+	const kursFolien = quellFrames.filter((f) => !f.lokal)
 	for (const f of folien) {
 		const css = /<style>([\s\S]*?)<\/style>/.exec(f.fragment)?.[1] ?? ''
 		hinweise.push(...styleHints(css, f.quellFrame.folie))
+		if (!f.quellFrame.lokal) hinweise.push(...counterHint(f.quellFrame, f.zaehler, kursFolien))
 	}
 	const { anzahl: interaktivAnzahl, meldungen: interaktivMeldungen } = schreibeInteraktiv(folien)
 	hinweise.push(...interaktivMeldungen)
@@ -1113,7 +1122,11 @@ async function vollerImport(quelle: string, diffOrdner: string | null): Promise<
 		mkdirSync(dirname(join(AUSGABE, 'assets', ziel)), { recursive: true })
 		copyFileSync(datei, join(AUSGABE, 'assets', ziel))
 	}
-	const renderer = await Renderer.start(join(REPO, 'public'), aussehen.schriften)
+	const renderer = await Renderer.start(
+		join(REPO, 'public'),
+		aussehen.schriften,
+		join(AUSGABE_WURZEL, 'public'),
+	)
 	let bilder: BildBericht[]
 	let gerendert: Awaited<ReturnType<typeof rendere>>
 	try {

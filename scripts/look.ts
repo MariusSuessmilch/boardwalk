@@ -4,13 +4,14 @@
  *   npm run look -- --course <id> --group "<name>" --to <folder> [--port 8400]
  *
  * It opens the links that `npm start` printed in a browser without a window: the trainer's link (`trainer.png`) and the
- * link of the group on a laptop (`guest-01.png` and so on, one per slide) and on a phone (`phone.png`). It joins under
- * the name "Preview", changes nothing on the board and leaves again.
+ * link of the group on a laptop (`guest-01.png` and so on, one per slide, `guest-08-open.png` with the exercise of the
+ * slide running) and on a phone (`phone.png`). It joins under the name "Preview", changes nothing on the board and
+ * leaves again.
  */
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import type { BrowserContextOptions, Page } from 'playwright'
+import type { BrowserContextOptions, Locator, Page } from 'playwright'
 import { createSessionToken, listUsers } from '../server/auth.js'
 import { startBrowser } from './board-content/render'
 
@@ -66,6 +67,13 @@ async function joinGroup(options: BrowserContextOptions): Promise<Page> {
 	return page
 }
 
+/** On the slide in the middle, not on a neighbour that is only half in the window. */
+async function inWindow(button: Locator): Promise<boolean> {
+	const box = await button.boundingBox()
+	const width = button.page().viewportSize()?.width ?? 0
+	return !!box && box.x > width * 0.1 && box.x + box.width < width * 0.9
+}
+
 try {
 	const laptop = { viewport: { width: 1440, height: 900 } }
 	const next = encodeURIComponent(`/?board=${board.id}`)
@@ -97,9 +105,14 @@ try {
 			for (let n = 1; await button.isEnabled(); n++) {
 				await button.click()
 				await page.waitForTimeout(n === 1 ? 1500 : 700)
-				await page.screenshot({
-					path: join(folder, `guest-${String(n).padStart(2, '0')}.png`),
-				})
+				const picture = join(folder, `guest-${String(n).padStart(2, '0')}`)
+				await page.screenshot({ path: `${picture}.png` })
+				const start = page.locator('[data-interaktiv-start]:visible').first()
+				if (!(await start.isVisible()) || !(await inWindow(start))) continue
+				await start.click()
+				await page.waitForTimeout(700)
+				await page.screenshot({ path: `${picture}-open.png` })
+				await page.keyboard.press('Escape')
 			}
 		})(),
 	])

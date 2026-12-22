@@ -187,11 +187,13 @@ export class Renderer {
 	 * Startet Chromium. `publicOrdner` wird unter http://board.test/ ausgeliefert. `schriften`: eigene Schriften des
 	 * Moduls (Manifest `schriften`). Die Prüfseite deklariert dieselben Schriften wie das Board: die des Moduls, sonst die
 	 * des Installations-Themes (`public/theme/fonts.json`), sonst die der Engine. Das Original bekommt dieselben Regeln
-	 * zusätzlich, sodass beide unter denselben Schriften verglichen werden.
+	 * zusätzlich, sodass beide unter denselben Schriften verglichen werden. `ausgabeOrdner`: Ordner `public/` der Ausgabe
+	 * (`BOARD_CONTENT_DIR`), aus dem alles unter `/board-content/` kommt.
 	 */
 	static async start(
 		publicOrdner: string,
 		schriften: readonly ContentSchrift[] = [],
+		ausgabeOrdner: string = publicOrdner,
 	): Promise<Renderer> {
 		const browser = await startBrowser()
 		const kontext = await browser.newContext({ deviceScaleFactor: 1 })
@@ -206,12 +208,9 @@ export class Renderer {
 			if (seite !== undefined) {
 				return route.fulfill({ status: 200, contentType: TYPEN['.html'], body: seite })
 			}
-			const datei = normalize(join(publicOrdner, pfad))
-			if (
-				!datei.startsWith(publicOrdner + sep) ||
-				!existsSync(datei) ||
-				!statSync(datei).isFile()
-			) {
+			const ordner = pfad.startsWith('/board-content/') ? ausgabeOrdner : publicOrdner
+			const datei = normalize(join(ordner, pfad))
+			if (!datei.startsWith(ordner + sep) || !existsSync(datei) || !statSync(datei).isFile()) {
 				return route.fulfill({ status: 404, body: '' })
 			}
 			const typ = TYPEN[extname(datei).toLowerCase()] ?? 'application/octet-stream'

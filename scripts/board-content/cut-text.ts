@@ -1,13 +1,14 @@
 /**
- * Finds text that is not completely visible on the slide: below or beside its edge, or cut off by a box that hides
- * what does not fit. Runs in the browser on the rendered slide; the import turns the result into hints.
+ * Finds what does not fit on the slide: text below or beside its edge, text cut off by a box that hides what does not
+ * fit, text that runs over the edge of its card, and a video, quiz or exercise that reaches the edge of the slide. Runs in the browser on the rendered slide; the import turns the result into hints.
  */
 import type { Page } from 'playwright'
 
 export interface CutText {
+	/** the text; for `area` the kind of area */
 	text: string
-	/** what cuts it off */
-	by: 'slide' | 'box'
+	/** what cuts it off or what it runs over; `area`: an area at the edge of the slide */
+	by: 'slide' | 'box' | 'card' | 'area'
 	/** missing pixels */
 	px: number
 }
@@ -55,9 +56,46 @@ function findCutText(tolerance: number): CutText[] {
 				px = beyond(e.getBoundingClientRect())
 			}
 		}
+		// The nearest visible card: its text belongs inside the padding. A badge placed by hand may overlap.
+		const room = Math.max(tolerance, parseFloat(getComputedStyle(parent).fontSize) / 4)
+		for (let e: Element | null = parent; e && e !== document.body && px <= tolerance;) {
+			const style = getComputedStyle(e)
+			if (style.position === 'absolute' || style.position === 'fixed') break
+			const visible =
+				parseFloat(style.borderBottomWidth) > 0 ||
+				style.backgroundImage !== 'none' ||
+				!/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor)
+			if (visible && !style.display.startsWith('inline')) {
+				const card = e.getBoundingClientRect()
+				const over = beyond({
+					left: card.left + parseFloat(style.paddingLeft),
+					top: card.top + parseFloat(style.paddingTop),
+					right: card.right - parseFloat(style.paddingRight),
+					bottom: card.bottom - parseFloat(style.paddingBottom),
+				})
+				if (over > room) {
+					by = 'card'
+					px = over
+				}
+				break
+			}
+			e = e.parentElement
+		}
 		if (px <= tolerance) continue
 		seen.add(parent)
 		found.push({ text: text.slice(0, 60), by, px: Math.round(px) })
+	}
+	for (const [kind, selector] of [
+		['video', '[data-video]'],
+		['quiz', '[data-quiz]'],
+		['exercise', '[data-interaktiv]'],
+	] as const) {
+		for (const area of document.querySelectorAll(selector)) {
+			const box = area.getBoundingClientRect()
+			// An area that fills the slide from top to bottom is meant that way
+			if (box.top > tolerance && box.bottom > height - tolerance)
+				found.push({ text: kind, by: 'area', px: Math.round(box.bottom - height) })
+		}
 	}
 	return found
 }
@@ -70,13 +108,16 @@ export async function cutTexts(page: Page): Promise<CutText[]> {
 }
 
 export function cutTextHints(slide: string, found: readonly CutText[]): string[] {
-	const more = found.length > 3 ? [`${slide}: ${found.length - 3} more texts are cut off`] : []
+	const more = found.length > 3 ? [`${slide}: ${found.length - 3} more texts do not fit`] : []
 	return [
 		...found
 			.slice(0, 3)
-			.map(
-				({ text, by, px }) =>
-					`${slide}: the text "${text}" is cut off by ${by === 'slide' ? 'the edge of the slide' : 'the box around it'} (${px} px too long). Shorten it or make room`,
+			.map(({ text, by, px }) =>
+				by === 'area'
+					? `${slide}: the ${text} reaches the lower edge of the slide. Make it smaller, so that the slide keeps its margin`
+					: by === 'card'
+						? `${slide}: the text "${text}" runs over the edge of its card (${px} px too long). Shorten it or make the card larger`
+						: `${slide}: the text "${text}" is cut off by ${by === 'slide' ? 'the edge of the slide' : 'the box around it'} (${px} px too long). Shorten it or make room`,
 			),
 		...more,
 	]

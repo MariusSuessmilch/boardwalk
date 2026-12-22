@@ -73,6 +73,8 @@ The import reads this folder and writes the finished course, called the pack, to
 
 The import derives everything else for each slide: the id from the folder (`start-01-welcome`), the title from the `<title>` of the slide, the group from the first folder (`start`) and the position on the board, one row per group from left to right. Slides are shown group by group and, inside a group, in the order of the number at the start of the folder name (`01-`, `02-`).
 
+To put a slide between `02-…` and `03-…` later, name its folder `02b-…` and add it to `frames`. Nothing has to be renamed, so the notes on running boards stay with their slides. To take a slide out, remove its entry and its folder. Do not write "3 / 12" on your slides: the board shows the number below the slide, and a written one is wrong as soon as you add a slide.
+
 | Field          | Meaning                                                                                                                                |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`         | The course name shown in the menus. Required.                                                                                          |
@@ -115,7 +117,7 @@ Choose a colour that fits the topic and set `--module-accent` and `--module-acce
 
 ### A slide the group works on
 
-For sticky notes, photos or drawings the slide needs an empty area with a clear label. Everything the group adds lies on top of the slide. A sticky note is about 100 by 100 pixels on a 1600 slide, so for 12 people plan an area of at least 1000 by 500 pixels.
+For sticky notes, photos or drawings the slide needs an empty area with a clear label. Everything the group adds lies on top of the slide. A sticky note is about 150 by 150 pixels on a 1600 slide, so for 12 people plan an area of at least 1200 by 500 pixels.
 
 ```html
 <main class="bw-slide__body">
@@ -223,6 +225,31 @@ To give a course its own look, change the tokens at the top of `content-quellen/
 - `--module-accent` and `--module-accent-dark`: the course colour. The dark one is used for text and needs a contrast of 4.5 to 1 on white.
 - `--color-brand`, `--font-sans`, `--radius-base` and the logo files `theme/logo.svg` and `theme/icon.svg`.
 
+To put the logo on the slides, copy the file into the course folder (`content-quellen/<id>/logo.svg`, SVG, PNG or WebP) and add it to every slide, right before `</body>`:
+
+```html
+<img class="logo" src="../../logo.svg" alt="Name of the organisation" />
+```
+
+Its place belongs into one shared stylesheet of the course that every slide links after the theme, for example `content-quellen/<id>/course.css`. Keep the content out of its way:
+
+```css
+.bw-slide {
+	position: relative;
+}
+.bw-slide .logo {
+	position: absolute;
+	right: 36px;
+	bottom: 16px;
+	height: 44px;
+}
+.bw-slide .bw-slide__body {
+	padding-bottom: 80px;
+}
+```
+
+The background of the slides and the title bar take their colours from variables further down in `theme.css` (`--slide-bg`, `--slide-card-bg`, `--slide-card-border`) and from `.bw-slide__titlebar`. Set them in the same shared stylesheet.
+
 For your own font, put the font files (`.woff2` or `.woff`) into `public/fonts-ofl/<font-name>/`, add `@font-face` rules for them to `content-quellen/<id>/schriften.css` (the URLs are relative to that file, `../../public/fonts-ofl/<font-name>/<file>.woff2`) and put the family first in `--font-sans`. Only open-licence fonts belong into the repository, and the content check accepts font files only in that folder.
 
 ## The ready-made elements
@@ -304,9 +331,9 @@ An element with `data-video` marks the area in which a video plays:
 ></div>
 ```
 
-The value is an MP4 file in the slide folder (50 MB at most) or a link to a YouTube video or a Google Drive file. `data-video-title` and `data-video-subtitles` are optional, and subtitles (`.vtt`) work only with a file. The area must be at least 320 by 180 pixels. Leave it empty, then the import draws a picture with a play sign. Do not put a link, a quiz, a copy text or an interactive area inside it.
+The value is an MP4 file in the slide folder (50 MB at most) or a link to a YouTube video or a Google Drive file. `data-video-title` and `data-video-subtitles` are optional, and subtitles (`.vtt`) work only with a file. The area must be at least 320 by 180 pixels. Leave it empty, then the import draws a picture with a play sign: for a file a still from the film, for a link a dark area. Do not put a link, a quiz, a copy text or an interactive area inside it.
 
-Git ignores the built MP4 files (`public/board-content/<id>/videos/`, except the demo). A server that is built from a clone therefore needs the file copied there by hand. `npm start` on this computer and `npm run push` take it along. A YouTube link avoids this.
+Git ignores the built MP4 files (`public/board-content/<id>/videos/`, except the demo). A server that is built from a clone therefore needs the file copied there by hand. `npm start` on this computer and `npm run push` take it along. After a `git checkout` of an older version, run the import again, then the film is there. A YouTube link avoids all this.
 
 ### Interactive area
 
@@ -326,6 +353,7 @@ The file `page.html` lies in the slide folder. Its rules:
 
 - It is one self-contained page. Everything is inline: styles, scripts, images as `data:` addresses. The import refuses `src`, `href`, `url()` to anything except `#…` and `data:`, and refuses `<link>`, `<base>` and frames.
 - It runs sealed off from the board, without network, in a frame that only allows scripts.
+- Its window is as large as the area on the slide, in slide pixels (for example 1400 by 500), and is scaled down together with the slide. Design it for that size with fixed sizes: text of at least 28 pixels, buttons at least 64 pixels high. `vw`, `vh` and `clamp()` make the text too small. The fonts of the course are available under their names, for example `font-family: "Atkinson Hyperlegible Next"`.
 - Leave about 140 by 60 pixels free at the top right: the board puts a "Done" button there. Esc or a click beside the area also closes it.
 - Only the person who clicks sees it. Nothing is saved or shared.
 
@@ -398,7 +426,9 @@ To see the difference, add `--diff-ordner <folder>`. For each failing slide the 
 
 A line that starts with `Hinweis:` does not stop the import and the exit code stays 0. It is almost always a mistake that the person would see. Fix every one and import again. The hints name:
 
-- text that is cut off by the edge of the slide or by the box around it,
+- text that is cut off by the edge of the slide or by the box around it, or that runs over the edge of its card,
+- a video, quiz or exercise that reaches the lower edge of the slide,
+- a counter on the slide ("3 / 12") that no longer fits,
 - two slides on top of each other on the board,
 - a folder with a `folie.html` that `board.json` does not list, so it is not on the board,
 - a unit like `vw` or `vh`, or an `@media` rule, that depends on the window of the viewer,
@@ -533,7 +563,7 @@ This is the way to hand over a course. Finish in this order:
    npm run look -- --course mini --group "Team" --to <folder outside the clone>
    ```
 
-   It writes `trainer.png`, `phone.png` and one `guest-….png` per slide, joins under the name "Preview" and changes nothing on the board.
+   It writes `trainer.png`, `phone.png` and one `guest-….png` per slide, for a slide with an exercise also `guest-…-open.png` with the exercise running. It joins under the name "Preview" and changes nothing on the board.
 
 6. Hand over both links in plain words. The trainer's link opens the board of this group directly, so copy it completely. For example:
 
