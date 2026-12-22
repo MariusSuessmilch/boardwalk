@@ -177,16 +177,16 @@ describe('Auswahl-Werkzeug', () => {
 		const { editor, store } = setup()
 		placeNote(editor, 500, 500)
 		const b = placeNote(editor, 1200, 500)
-		// B soll mit der linken Kante 3,33 px neben die rechte Kante von A (633,33) landen.
-		drag(editor, [1200, 520], [770, 520], {}, { release: false })
+		// B soll mit der linken Kante 3 px neben der rechten Kante von A landen.
+		drag(editor, [1200, 520], [500 + SIDE + 3, 520], {}, { release: false })
 		expect(editor.state.snapLines.length).toBeGreaterThan(0)
-		editor.pointerUp(ptr(770, 520))
+		editor.pointerUp(ptr(500 + SIDE + 3, 520))
 		expect(store.get(b)!.x).toBeCloseTo(500 + SIDE / 2)
 		expect(store.get(b)!.y).toBeCloseTo(500 - SIDE / 2)
 		expect(editor.state.snapLines).toEqual([])
 
 		const before = store.get(b)!.x
-		drag(editor, [700, 500], [690, 503], { metaKey: true })
+		drag(editor, [500 + SIDE, 500], [490 + SIDE, 503], { metaKey: true })
 		expect(store.get(b)!.x).toBeCloseTo(before - 10)
 		expect(store.get(b)!.y).toBeCloseTo(500 - SIDE / 2 + 3)
 	})

@@ -5,11 +5,10 @@ import type { ShapeDef } from './defs'
 export const NOTE_SIZE = 200
 
 /**
- * Startgröße: Im alten Board hatte eine neue Note scale 0,5 auf einer 1200 px breiten Folie (src/App.tsx).
- * Das neue Board rechnet in Miro-Koordinaten, eine Folie ist dort 3200 Einheiten breit. Damit eine Note im
- * Verhältnis zur Folie so groß bleibt wie heute, wird scale 0,5 mit 3200 / 1200 multipliziert.
+ * Startgröße: 400 Einheiten, knapp ein Zehntel der Breite einer Folie (4267). Füllt die Folie das Fenster eines Laptops,
+ * ist die Schrift der Note damit etwa 13 px groß und ohne Heranzoomen lesbar. Eine schon liegende Note behält ihre Größe.
  */
-export const NOTE_SCALE = 0.5 * (3200 / 1200)
+export const NOTE_SCALE = 2
 
 /** Kleinste und größte Skalierung über die Griffe. */
 export const NOTE_MIN_SCALE = 0.1

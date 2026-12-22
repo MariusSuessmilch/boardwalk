@@ -49,7 +49,7 @@ export type GeoKind = (typeof GEO_KINDS)[number]
 /**
  * Seiten-Einheiten je px des alten Boards: Eine Folie ist dort 1200 px breit, hier (Miro-Koordinaten) 3200 Einheiten.
  * Schrift- und Strichgrößen werden damit umgerechnet, damit Text, Zeichnungen und Formen im Verhältnis zur Folie so
- * groß sind wie heute (wie `NOTE_SCALE` für Notes).
+ * groß sind wie heute.
  */
 export const PAGE_UNIT = 3200 / 1200
 
