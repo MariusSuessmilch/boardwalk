@@ -45,3 +45,4 @@ export {
 	isArrowBinding,
 	unbindArrows,
 } from './arrows'
+export type { LostText } from './lost-text'

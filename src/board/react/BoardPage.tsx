@@ -188,6 +188,23 @@ export default function BoardPage() {
 }
 
 // Eigener Chunk: Teilnehmende laden ihn nie, Staff erst beim Öffnen des Panels.
+/** So lange (ms) dürfen eigene Änderungen unbestätigt sein, bevor die Verbindung als hängend gilt. */
+const HAENGT_MS = 2500
+
+/** `true`, sobald `an` ohne Unterbrechung `ms` lang gilt. */
+function useAnhaltend(an: boolean, ms: number): boolean {
+	const [lange, setLange] = useState(false)
+	useEffect(() => {
+		if (!an) return
+		const id = window.setTimeout(() => setLange(true), ms)
+		return () => {
+			window.clearTimeout(id)
+			setLange(false)
+		}
+	}, [an, ms])
+	return an && lange
+}
+
 const KursBoardsPanel = lazy(() => import('./kurs-boards/KursBoardsPanel'))
 
 /**
@@ -647,11 +664,12 @@ function BoardView({
 	// Quiz: Kontext für die Karten (liegen tief in FrameView) und Hinweis „Quiz läuft“ auf anderen Folien.
 	const dev = user === null
 	const schreibbar = kurs ? !kurs.readOnly : false
+	const haengt = useAnhaltend(unsent, HAENGT_MS)
 	const quizKontext = useMemo(
-		() => baueQuizKontext({ kurs, kanal: quiz, me, status, dev, ziel }),
+		() => baueQuizKontext({ kurs, kanal: quiz, me, status, haengt, dev, ziel }),
 		// `kurs.readOnly` ändert sich ohne eigenes Ereignis; Status und Identität kommen danach ohnehin
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[kurs, quiz, me, status, dev, ziel, schreibbar],
+		[kurs, quiz, me, status, haengt, dev, ziel, schreibbar],
 	)
 	const quizSteuerungen = useQuizSteuerungen(kurs)
 	const quizHinweis = useMemo(
@@ -665,7 +683,7 @@ function BoardView({
 		[phone, quizSteuerungen, frames, current, hidden, staff],
 	)
 	// Genau eine TimerControl (sie trägt den Alarm): oben rechts, auf der Bühne in der Bühnenleiste.
-	const timer = <TimerControl kurs={kurs} staff={staff} synced={kursSynced} />
+	const timer = <TimerControl kurs={kurs} staff={staff} synced={kursSynced} local={dev} />
 
 	return (
 		<BoardEditorProvider editor={editor}>

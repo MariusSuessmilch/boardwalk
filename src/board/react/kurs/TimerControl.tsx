@@ -16,10 +16,12 @@ const MIN_S = 60
 
 interface Props {
 	kurs: KursState | null
-	/** Staff (Rolle aus whoami): Steuerung und Ablauf; alle anderen sehen nur die Anzeige */
+	/** Staff (Rolle aus whoami): Steuerung; alle anderen sehen nur die Anzeige */
 	staff: boolean
 	/** Kurs-Dokument abgeglichen: ab dann lösen Änderungen von `alarmAt` den Alarm aus */
 	synced: boolean
+	/** Lokale Vorschau ohne Server: Dieses Fenster schreibt den Ablauf selbst */
+	local?: boolean
 }
 
 /** Restzeit als Text; tickt nur, solange der Timer läuft, und rendert nur bei geänderter Sekunde. */
@@ -65,11 +67,12 @@ export function TimerAbbild({ kurs }: { kurs: KursState | null }) {
  * sonst sieht Staff nur das Uhr-Symbol und Teilnehmer gar nichts (`data-idle` blendet den Teil aus; er bleibt
  * eingehängt, damit der Alarm scharf bleibt). Ein Klick (Staff) öffnet darunter das Timer-Fenster: Dauer mit − / + je
  * Minute oder per Klick auf die Zeit („5“, „45“, „530“ oder „05:30“, Enter startet), Voreinstellungen, Start/Pause und
- * Zurücksetzen; Starten schließt das Fenster. Staff schreibt den Ablauf. Den Alarm spielt jeder Client selbst, sobald
+ * Zurücksetzen; Starten schließt das Fenster. Den Ablauf schreibt der Server (server/board/timer.ts), nur in der lokalen
+ * Vorschau ohne Server dieses Fenster (`local`). Den Alarm spielt jeder Client selbst, sobald
  * sich `alarmAt` nach dem ersten Abgleich ändert und der Ablauf frisch ist. Alle Zeitpunkte in Serverzeit
  * (`serverNow`); die Messung des Uhrversatzes läuft, solange die TimerControl eingehängt ist (genau eine je Seite).
  */
-export function TimerControl({ kurs, staff, synced }: Props) {
+export function TimerControl({ kurs, staff, synced, local = false }: Props) {
 	const { timer } = useSession(kurs)
 	const [flashing, setFlashing] = useState(false)
 	const [alarms, setAlarms] = useState(0)
@@ -112,9 +115,9 @@ export function TimerControl({ kurs, staff, synced }: Props) {
 	}, [kurs, synced])
 	useEffect(() => () => window.clearTimeout(flashTimer.current), [])
 
-	// Ablauf schreibt nur Staff: im Sekundentakt und genau zur Endzeit.
+	// Lokale Vorschau: Ablauf im Sekundentakt und genau zur Endzeit.
 	useEffect(() => {
-		if (!staff || !kurs || !timer.running) return
+		if (!local || !kurs || !timer.running) return
 		const expire = () => {
 			if (!kurs.readOnly) kursWrite(() => kurs.expireTimerIfDue())
 		}
@@ -125,7 +128,7 @@ export function TimerControl({ kurs, staff, synced }: Props) {
 			window.clearInterval(interval)
 			window.clearTimeout(exact)
 		}
-	}, [staff, kurs, timer.running, timer.endsAt])
+	}, [local, kurs, timer.running, timer.endsAt])
 
 	useEffect(() => {
 		if (editing) inputRef.current?.select()

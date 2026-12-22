@@ -10,7 +10,10 @@ import BoardPage from './BoardPage'
 type Reply = 'netz' | { status: number; body?: unknown }
 
 const USER = { email: 'anna@example.com', name: 'Anna', role: 'teilnehmer', courseId: '001' }
-const ANGEMELDET: Reply = { status: 200, body: { authenticated: true, rootFolder: 'primary', defaultModul: 'primary', user: USER } }
+const ANGEMELDET: Reply = {
+	status: 200,
+	body: { authenticated: true, rootFolder: 'primary', defaultModul: 'primary', user: USER },
+}
 const ABGEMELDET: Reply = { status: 200, body: { authenticated: false } }
 
 let replies: Record<'auth' | 'manifest', Reply[]>

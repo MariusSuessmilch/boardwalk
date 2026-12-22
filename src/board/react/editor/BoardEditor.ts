@@ -25,6 +25,7 @@ import {
 	unbindArrows,
 	unionBoxes,
 	updateParents,
+	type LostText,
 } from '../../core'
 import type {
 	AnyShape,
@@ -294,7 +295,12 @@ export class BoardEditor {
 			shapes: { get: (id) => this.getShape(id) },
 			textHeights: this.textHeights,
 		}
-		this.unsubscribeStore = store.subscribe(this.handleStoreChange)
+		const offChange = store.subscribe(this.handleStoreChange)
+		const offLost = store.subscribeLostText((lost) => this.keepLostText(lost))
+		this.unsubscribeStore = () => {
+			offChange()
+			offLost()
+		}
 		this.textEditor = null
 		this.pendingText = ''
 		if (this.live.draw) this.setLive({ draw: null })
@@ -1363,6 +1369,41 @@ export class BoardEditor {
 		)
 	}
 
+	/**
+	 * Zwei Personen haben denselben Text geändert, ohne die Fassung der anderen zu sehen (eine war ohne Verbindung): Eine
+	 * Fassung bleibt stehen, die andere kommt als Kopie daneben, statt still zu verschwinden. Das übernimmt das Gerät,
+	 * dessen Fassung wegfiel; ist es nicht mehr da, nach kurzem Warten das andere. Bearbeite ich die Shape noch, legt
+	 * `checkEditConflict` meine Fassung selbst als Kopie an.
+	 */
+	private keepLostText({ id, richText, whose }: LostText) {
+		if (whose === 'mine' && this.editSession?.id === id && this.editSession.props) return
+		const text = plainText(richText)
+		const store = this.store
+		const keep = () => {
+			const shape = store.get(id)
+			if (!text || store !== this.store || !shape || !this.canEdit()) return
+			const exists = store
+				.getAll()
+				.some((s) => 'richText' in s.props && plainText(s.props.richText).includes(text))
+			if (exists) return
+			const [copy] = toClipboardShapes([shape], this.ctx)
+			const gap = DUPLICATE_OFFSET_PX / this.zoom
+			this.insertShapes([{ ...copy, props: { ...copy.props, richText: richText as RichText } }], {
+				x: this.getPageBounds(shape).w + gap,
+				y: 0,
+			})
+			this.showNotice(
+				t(
+					'Someone else changed the same text at the same time. Both versions are now next to each other.',
+					'Jemand anderes hat denselben Text gleichzeitig geändert. Beide Fassungen liegen jetzt nebeneinander.',
+				),
+			)
+		}
+		// erst nach der laufenden Transaktion schreiben
+		if (whose === 'mine') queueMicrotask(keep)
+		else setTimeout(keep, LOST_TEXT_WAIT_MS)
+	}
+
 	/** Kopie der Shape rechts daneben mit meinen Änderungen (ein Undo-Schritt); die Bearbeitung geht dort weiter. */
 	private forkEdit(shape: AnyShape, props: Record<string, unknown>) {
 		this.history.markStop()
@@ -1374,6 +1415,16 @@ export class BoardEditor {
 		})
 		this.startEditing(copyId, { markStop: false })
 	}
+}
+
+/** So lange (ms) hat das Gerät der anderen Person Zeit, ihre weggefallene Fassung selbst als Kopie anzulegen. */
+const LOST_TEXT_WAIT_MS = 1500
+
+/** Reiner Text eines TipTap-Dokuments, Blöcke durch Leerzeichen getrennt. */
+function plainText(node: unknown): string {
+	const { text, content } = (node ?? {}) as { text?: unknown; content?: unknown }
+	if (typeof text === 'string') return text
+	return Array.isArray(content) ? content.map(plainText).join(' ').trim() : ''
 }
 
 const isVec = (v: unknown): v is Vec =>

@@ -29,10 +29,7 @@ describe('parseCsv', () => {
 	})
 
 	it('Trenner in Anführungszeichen der ersten Zeile zählen nicht, CRLF geht', () => {
-		expect(parseCsv('"a;b;c";d,e\r\n1,2\r\n', 8, 6)).toEqual([
-			['a;b;c', 'd,e'],
-			['1,2'],
-		])
+		expect(parseCsv('"a;b;c";d,e\r\n1,2\r\n', 8, 6)).toEqual([['a;b;c', 'd,e'], ['1,2']])
 	})
 
 	it('begrenzt Zeilen und Spalten', () => {

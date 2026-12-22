@@ -19,6 +19,8 @@ export interface QuizKontextWert {
 	/** Kurs-Dokument beschreibbar (Trainer; Freelancer nicht in der Vorlage) */
 	schreibbar: boolean
 	status: ConnectionStatus
+	/** Eigene Änderungen kommen seit Sekunden nicht an (die Verbindung hängt, gilt aber noch als offen) */
+	haengt: boolean
 	/** Dev ohne Anmeldung: lokaler Kurs-Zustand und lokaler Lauf (`lokal.ts`) */
 	dev: boolean
 	/** Vorlage: Staff spielt mit (Probelauf); der Server nimmt die Antworten nur dort an */
@@ -34,6 +36,7 @@ export const STANDARD_QUIZ_KONTEXT: QuizKontextWert = {
 	staff: false,
 	schreibbar: false,
 	status: 'connecting',
+	haengt: false,
 	dev: false,
 	vorlage: false,
 	nurLesenHinweis: t('You can only view the quiz here.', 'Du kannst das Quiz hier nur ansehen.'),
@@ -47,6 +50,7 @@ export function baueQuizKontext(e: {
 	kanal: QuizKanal | null
 	me: BoardIdentity | null
 	status: ConnectionStatus
+	haengt?: boolean
 	/** Dev ohne Anmeldung: lokaler Kurs-Zustand */
 	dev: boolean
 	ziel: { art: 'raum' | 'vorlage' | 'kurs-board'; nurLesen?: boolean }
@@ -59,6 +63,7 @@ export function baueQuizKontext(e: {
 		staff,
 		schreibbar: e.kurs ? !e.kurs.readOnly && !e.ziel.nurLesen : false,
 		status: e.status,
+		haengt: e.haengt ?? false,
 		dev: e.dev,
 		vorlage: e.ziel.art === 'vorlage',
 		nurLesenHinweis:

@@ -109,10 +109,7 @@ export interface QuizStaffNachricht {
 	personen: QuizStaffPerson[]
 }
 export type QuizAnClient =
-	| QuizOkNachricht
-	| QuizFehlerNachricht
-	| QuizMeineNachricht
-	| QuizStaffNachricht
+	QuizOkNachricht | QuizFehlerNachricht | QuizMeineNachricht | QuizStaffNachricht
 
 const FEHLER_GRUENDE: readonly string[] = [
 	'ungueltig',

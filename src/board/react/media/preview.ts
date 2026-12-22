@@ -76,9 +76,7 @@ export function leereVorschauCache() {
 }
 
 export type VorschauZustand =
-	| { zustand: 'laedt' }
-	| { zustand: 'fehler' }
-	| ({ zustand: 'fertig' } & Vorschau)
+	{ zustand: 'laedt' } | { zustand: 'fehler' } | ({ zustand: 'fertig' } & Vorschau)
 
 /**
  * Anfang einer Textdatei für die Vorschau der Karte. Holt nur, wenn `aktiv` und die Quelle gültig ist (`null` ergibt

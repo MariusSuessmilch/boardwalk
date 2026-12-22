@@ -10,6 +10,7 @@ import { BoardStore, type RichText } from '../core'
 import { KursState } from './kurs'
 import { Presence } from './presence'
 import { erzeugeQuizKanal, type QuizKanal } from './quiz-kanal'
+import { steadyInterval } from './steady-tick'
 
 /**
  * Verbindung zum Board-Sync-Server (server/board, Pfad /board-ws): eine
@@ -170,18 +171,24 @@ const FINAL_DENIALS: ReadonlySet<string> = new Set([
 const RETRY_MIN_MS = 1000
 const RETRY_MAX_MS = 30_000
 
+/** Anwesenheit erneuern, wenn sie älter ist als dies (andere streichen eine Person nach 30 s); so oft wird nachgesehen. */
+const PRESENCE_RENEW_MS = 14_000
+const PRESENCE_TICK_MS = 5_000
+
 /** Folge, wenn der Server ein Dokument schließt (Grund der CLOSE-Nachricht, server/board/limits.ts). */
-export type CloseAction = 'offline' | 'reconnect' | 'too-large' | 'full'
+export type CloseAction = 'offline' | 'reconnect' | 'again' | 'too-large' | 'full'
 
 /**
  * - `update-too-large` (Update > 2 MiB): einmal neu verbinden; die Änderung geht dann im SyncStep2 mit (bis 8 MiB
  *   erlaubt). Kommt es vor dem nächsten Abgleich wieder (`retried`), aufgeben statt endlos neu zu verbinden.
  * - `document-too-large` (Arbeitsdokument > 100 MB): `full`.
+ * - `Reset Connection` (Gruppenlink erneuert, Board gelöscht): `again`, sofort neu anmelden.
  * - sonst (Socket zu, Server beendet): `offline`, der Provider verbindet selbst neu.
  */
 export function closeAction(reason: string | undefined, retried: boolean): CloseAction {
 	if (reason === 'document-too-large') return 'full'
 	if (reason === 'update-too-large') return retried ? 'too-large' : 'reconnect'
+	if (reason === 'Reset Connection') return 'again'
 	return 'offline'
 }
 
@@ -331,6 +338,18 @@ export function connectBoard(options: ConnectBoardOptions): BoardConnection {
 	let arbeit = createArbeit()
 	const arbeitListeners = new Set<() => void>()
 
+	// y-protocols erneuert die eigene Anwesenheit alle 15 s, und die anderen streichen eine Person nach 30 s ohne
+	// Lebenszeichen. In einem Tab im Hintergrund bremst der Browser diesen Takt auf einmal je Minute, die Person
+	// verschwände immer wieder aus der Liste. Deshalb erneuert hier ein Takt, der nicht gebremst wird.
+	const stopTick = withPresence
+		? steadyInterval(() => {
+				const { awareness } = arbeit
+				const state = awareness.getLocalState()
+				const seen = awareness.meta.get(awareness.clientID)?.lastUpdated ?? 0
+				if (state && Date.now() - seen > PRESENCE_RENEW_MS) awareness.setLocalState(state)
+			}, PRESENCE_TICK_MS)
+		: () => {}
+
 	// --- Verworfene Arbeit ---
 	const lossListeners = new Set<(loss: BoardLoss) => void>()
 	const reportLoss = (loss: BoardLoss) => {
@@ -407,7 +426,10 @@ export function connectBoard(options: ConnectBoardOptions): BoardConnection {
 	const onDocClose = (reason: string | undefined, target: Arbeit | null) => {
 		if (destroyed) return
 		const action = closeAction(reason, oversizeRetried)
-		if (action === 'reconnect') {
+		if (action === 'again') {
+			setStatus('connecting')
+			restart(0)
+		} else if (action === 'reconnect') {
 			oversizeRetried = true
 			setStatus('connecting')
 			restart(0)
@@ -617,6 +639,7 @@ export function connectBoard(options: ConnectBoardOptions): BoardConnection {
 		destroy: () => {
 			if (destroyed) return
 			destroyed = true
+			stopTick()
 			if (restartTimer) clearTimeout(restartTimer)
 			statusListeners.clear()
 			arbeitListeners.clear()

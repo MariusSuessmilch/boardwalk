@@ -19,7 +19,10 @@ export function kursOptionen(): KursOption[] {
 }
 
 /** Anzeigename; ohne Angabe gilt der Standardkurs, Unbekanntes erscheint mit seiner ID. */
-export function kursName(modul: string | undefined, optionen: KursOption[] = kursOptionen()): string {
+export function kursName(
+	modul: string | undefined,
+	optionen: KursOption[] = kursOptionen(),
+): string {
 	const id = modul ?? standardModul()
 	return optionen.find((k) => k.id === id)?.name ?? id
 }

@@ -109,7 +109,10 @@ export function createBoardCleanup(options: {
 				if (istReservierterRaum(courseId)) return removed
 				// ohne den Kurs `rootFolder` gäbe es kein Archiv im Raumordner, dann stünde er nicht im Index
 				const root = registry.rootFolderCourse()
-				const moduls = [...(root === null ? [] : [root]), ...(await persistence.boardModules(courseId))]
+				const moduls = [
+					...(root === null ? [] : [root]),
+					...(await persistence.boardModules(courseId)),
+				]
 				for (const modul of moduls) {
 					removed.push(...(await persistence.pruneBackups(courseId, backupCutoff, modul)))
 				}

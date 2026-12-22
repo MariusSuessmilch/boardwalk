@@ -115,7 +115,10 @@ describe('cleanup over the courses of the index', () => {
 		const result = await server.hocuspocus.cleanup.run(now)
 
 		expect(readdirSync(file('r1', 'assets')).sort()).toEqual(
-			['a', 'b', 'c', 'd'].map((c) => `${hex(c)}.png`).concat('.upload-1.tmp').sort(),
+			['a', 'b', 'c', 'd']
+				.map((c) => `${hex(c)}.png`)
+				.concat('.upload-1.tmp')
+				.sort(),
 		)
 		expect(existsSync(file('r1', 'gamma', 'backups', old))).toBe(true)
 		expect(existsSync(file('r2', 'assets', `${hex('d')}.png`))).toBe(false)

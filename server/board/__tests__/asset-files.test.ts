@@ -10,7 +10,8 @@ const hex = (c: string) => c.repeat(64)
 
 describe('ASSET_FILE_PATTERN', () => {
 	it('nimmt jede Speicherendung an', () => {
-		for (const e of SPEICHER_ENDUNGEN) expect(ASSET_FILE_PATTERN.test(`${hex('a')}.${e}`), e).toBe(true)
+		for (const e of SPEICHER_ENDUNGEN)
+			expect(ASSET_FILE_PATTERN.test(`${hex('a')}.${e}`), e).toBe(true)
 	})
 	it('lehnt jpeg, fremde Endungen, Großbuchstaben und kurze Hashes ab', () => {
 		expect(ASSET_FILE_PATTERN.test(`${hex('a')}.jpeg`)).toBe(false)
@@ -24,10 +25,16 @@ describe('ASSET_FILE_PATTERN', () => {
 describe('referencedAssetFiles', () => {
 	const text = (datei: string) => `{"src":"/board/assets/k1/${datei}"}`
 	it('findet die längere Endung, nicht die kürzere (json/js, html/htm)', () => {
-		expect(referencedAssetFiles(text(`${hex('a')}.json`), 'k1')).toEqual(new Set([`${hex('a')}.json`]))
-		expect(referencedAssetFiles(text(`${hex('a')}.html`), 'k1')).toEqual(new Set([`${hex('a')}.html`]))
+		expect(referencedAssetFiles(text(`${hex('a')}.json`), 'k1')).toEqual(
+			new Set([`${hex('a')}.json`]),
+		)
+		expect(referencedAssetFiles(text(`${hex('a')}.html`), 'k1')).toEqual(
+			new Set([`${hex('a')}.html`]),
+		)
 		expect(referencedAssetFiles(text(`${hex('a')}.js`), 'k1')).toEqual(new Set([`${hex('a')}.js`]))
-		expect(referencedAssetFiles(text(`${hex('a')}.htm`), 'k1')).toEqual(new Set([`${hex('a')}.htm`]))
+		expect(referencedAssetFiles(text(`${hex('a')}.htm`), 'k1')).toEqual(
+			new Set([`${hex('a')}.htm`]),
+		)
 	})
 	it('findet Dateien aller Arten, auch mehrere', () => {
 		const alle = ['mp4', 'webm', 'mov', 'docx', 'xlsx', 'pptx', 'csv', 'yaml', 'yml', 'svg'].map(

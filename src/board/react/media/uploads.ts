@@ -36,7 +36,8 @@ function create(): Uploads {
 		for (const fn of [...listeners]) fn()
 	}
 	const patch = (id: string, change: Partial<Upload>) => {
-		if (items.some((u) => u.id === id)) set(items.map((u) => (u.id === id ? { ...u, ...change } : u)))
+		if (items.some((u) => u.id === id))
+			set(items.map((u) => (u.id === id ? { ...u, ...change } : u)))
 	}
 	return {
 		list: () => items,
@@ -49,7 +50,8 @@ function create(): Uploads {
 			set([...items, { id, ...upload, zustand: 'vorbereiten', anteil: 0 }])
 			return id
 		},
-		fortschritt: (id, anteil) => patch(id, { zustand: 'laedt', anteil: Math.min(1, Math.max(0, anteil)) }),
+		fortschritt: (id, anteil) =>
+			patch(id, { zustand: 'laedt', anteil: Math.min(1, Math.max(0, anteil)) }),
 		fehler: (id, meldung) => patch(id, { zustand: 'fehler', meldung }),
 		entferne: (id) => set(items.filter((u) => u.id !== id)),
 	}

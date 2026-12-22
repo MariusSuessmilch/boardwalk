@@ -473,13 +473,21 @@ describe('Neue Arten über ?endung=', () => {
 			const buf = Buffer.from(body)
 			const res = await roh(body, `?endung=${endung}`)
 			expect(res.status, endung).toBe(201)
-			expect(res.body, endung).toEqual({ url: `/board/assets/k1/${sha(buf)}.${ext}`, bytes: buf.length })
-			expect(readFileSync(join(neuDir, 'k1', 'assets', `${sha(buf)}.${ext}`)).equals(buf)).toBe(true)
+			expect(res.body, endung).toEqual({
+				url: `/board/assets/k1/${sha(buf)}.${ext}`,
+				bytes: buf.length,
+			})
+			expect(readFileSync(join(neuDir, 'k1', 'assets', `${sha(buf)}.${ext}`)).equals(buf)).toBe(
+				true,
+			)
 		}
 	})
 
 	it('Text mit BOM ist erlaubt', async () => {
-		const res = await roh(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('a;b')]), '?endung=csv')
+		const res = await roh(
+			Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('a;b')]),
+			'?endung=csv',
+		)
 		expect(res.status).toBe(201)
 	})
 
@@ -527,7 +535,11 @@ describe('Neue Arten über ?endung=', () => {
 	})
 
 	it('415 inhalt-passt-nicht: Text mit NUL oder ungültigem UTF-8, tmp-Datei weg', async () => {
-		for (const body of [Buffer.from('ab\u0000cd'), Buffer.from([0xff, 0xfe, 0x41]), Buffer.from([0x61, 0xe2, 0x82])]) {
+		for (const body of [
+			Buffer.from('ab\u0000cd'),
+			Buffer.from([0xff, 0xfe, 0x41]),
+			Buffer.from([0x61, 0xe2, 0x82]),
+		]) {
 			const res = await roh(body, '?endung=txt')
 			expect(res.status).toBe(415)
 			expect(res.body.grund).toBe('inhalt-passt-nicht')
@@ -623,7 +635,10 @@ describe('Neue Arten über ?endung=', () => {
 				req.end()
 			})
 			expect(result.status).toBe(413)
-			expect(JSON.parse(result.body)).toMatchObject({ grund: 'zu-gross', grenzeBytes: 5 * 1024 * 1024 })
+			expect(JSON.parse(result.body)).toMatchObject({
+				grund: 'zu-gross',
+				grenzeBytes: 5 * 1024 * 1024,
+			})
 		} finally {
 			server.closeAllConnections()
 			await new Promise((r) => server.close(r))
@@ -713,7 +728,10 @@ describe('Auslieferung: Typen, Anhang, Sicherheitskopfzeilen, Download, Range', 
 		)
 	})
 	afterAll(() => rmSync(neuDir, { recursive: true, force: true }))
-	const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom-video-0123456789')])
+	const MP4 = Buffer.concat([
+		Buffer.from([0, 0, 0, 0x18]),
+		Buffer.from('ftypisom-video-0123456789'),
+	])
 	const ZIP = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from('office')])
 	const ablegen = async (body: Buffer | string, endung: string) => {
 		const res = await request(neu)
@@ -725,14 +743,24 @@ describe('Auslieferung: Typen, Anhang, Sicherheitskopfzeilen, Download, Range', 
 		return res.body.url as string
 	}
 	const holen = (url: string, key: keyof AuthFixture['tokens'] = 'teilnehmer2') =>
-		request(neu).get(url).set(auth(key)).buffer(true).parse((r, cb) => {
-			const chunks: Buffer[] = []
-			r.on('data', (c: Buffer) => chunks.push(c))
-			r.on('end', () => cb(null, Buffer.concat(chunks)))
-		})
+		request(neu)
+			.get(url)
+			.set(auth(key))
+			.buffer(true)
+			.parse((r, cb) => {
+				const chunks: Buffer[] = []
+				r.on('data', (c: Buffer) => chunks.push(c))
+				r.on('end', () => cb(null, Buffer.concat(chunks)))
+			})
 
 	it('alle Antworten: nosniff, CSP sandbox, Cache-Control', async () => {
-		for (const [body, endung] of [[PNG, 'png'], [PDF, 'pdf'], [MP4, 'mp4'], ['a', 'txt'], [ZIP, 'docx']] as const) {
+		for (const [body, endung] of [
+			[PNG, 'png'],
+			[PDF, 'pdf'],
+			[MP4, 'mp4'],
+			['a', 'txt'],
+			[ZIP, 'docx'],
+		] as const) {
 			const res = await holen(await ablegen(body, endung))
 			expect(res.status, endung).toBe(200)
 			expect(res.headers['x-content-type-options'], endung).toBe('nosniff')
@@ -756,7 +784,12 @@ describe('Auslieferung: Typen, Anhang, Sicherheitskopfzeilen, Download, Range', 
 	})
 
 	it('Text und Code nie als HTML oder SVG, immer als Anhang', async () => {
-		for (const [body, endung] of [['<script>alert(1)</script>', 'html'], ['<svg onload=alert(1)/>', 'svg'], ['{"a":1}', 'json'], ['x = 1', 'py']] as const) {
+		for (const [body, endung] of [
+			['<script>alert(1)</script>', 'html'],
+			['<svg onload=alert(1)/>', 'svg'],
+			['{"a":1}', 'json'],
+			['x = 1', 'py'],
+		] as const) {
 			const res = await holen(await ablegen(body, endung))
 			expect(res.headers['content-type'], endung).toBe('text/plain; charset=utf-8')
 			expect(res.headers['content-disposition'], endung).toMatch(/^attachment/)
@@ -808,7 +841,8 @@ describe('Auslieferung: Typen, Anhang, Sicherheitskopfzeilen, Download, Range', 
 
 	it('Fehler tragen grund: 401, 403, 404, 400 Pfad', async () => {
 		const url = await ablegen('grund', 'txt')
-		const grund = async (r: Promise<request.Response>) => JSON.parse(Buffer.from((await r).body).toString()).grund
+		const grund = async (r: Promise<request.Response>) =>
+			JSON.parse(Buffer.from((await r).body).toString()).grund
 		expect(await grund(holen(url, 'fremd'))).toBe('keine-berechtigung')
 		const anon = await request(neu).get(url)
 		expect(anon.status).toBe(401)

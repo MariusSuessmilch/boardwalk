@@ -44,7 +44,13 @@ beforeEach(async () => {
 				})
 			const abweichend = antworten[`${method} ${url}`]
 			if (abweichend) return json(abweichend.status, abweichend.body)
-			if (url === '/auth/status') return json(200, { authenticated: true, rootFolder: 'primary', defaultModul: 'primary', user: ich })
+			if (url === '/auth/status')
+				return json(200, {
+					authenticated: true,
+					rootFolder: 'primary',
+					defaultModul: 'primary',
+					user: ich,
+				})
 			if (url === '/auth/users') return json(200, { users: [anna] })
 			if (url === '/auth/users/anna%40example.com/invite') {
 				return json(reissueResponse.status, reissueResponse.body)

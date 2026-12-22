@@ -353,3 +353,37 @@ describe('Fangnetz bei gleichzeitiger Bearbeitung', () => {
 		expect(textOf(bea.store, id)).toBe(JSON.stringify(textDoc('Anna schreibt weiter')))
 	})
 })
+
+describe('Text ohne Verbindung geändert', () => {
+	/** Beide ändern den Text, ohne einander zu sehen, und beenden die Bearbeitung; dann treffen sich die Stände. */
+	async function apart(present: 'beide' | 'nur-anna') {
+		const { anna, bea, id } = pair({ linked: false })
+		for (const [p, text] of [
+			[anna, 'Anna ohne Netz'],
+			[bea, 'Bea fertig'],
+		] as const) {
+			p.editor.startEditing(id)
+			type(p, text)
+			p.editor.stopEditing()
+		}
+		if (present === 'nur-anna') Y.applyUpdate(anna.doc, Y.encodeStateAsUpdate(bea.doc), 'remote')
+		else syncDocs(anna.doc, bea.doc)
+		await vi.advanceTimersByTimeAsync(0)
+		if (present === 'beide') syncDocs(anna.doc, bea.doc)
+		await vi.advanceTimersByTimeAsync(2000)
+		if (present === 'beide') syncDocs(anna.doc, bea.doc)
+		return { anna, bea }
+	}
+
+	it('beide Fassungen bleiben, genau einmal', async () => {
+		const { anna, bea } = await apart('beide')
+		expect(noteTexts(anna.store)).toEqual(['Anna ohne Netz', 'Bea fertig'])
+		expect(noteTexts(bea.store)).toEqual(['Anna ohne Netz', 'Bea fertig'])
+		expect([...anna.notices, ...bea.notices]).toHaveLength(1)
+	})
+
+	it('auch wenn die andere Person schon gegangen ist', async () => {
+		const { anna } = await apart('nur-anna')
+		expect(noteTexts(anna.store)).toEqual(['Anna ohne Netz', 'Bea fertig'])
+	})
+})

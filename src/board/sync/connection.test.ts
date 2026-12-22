@@ -346,12 +346,15 @@ describe('connectBoard', () => {
 		expect(teilSeen.laser).toBeUndefined()
 	})
 
-	it('Server schließt die Dokumente → offline', async () => {
+	it('Server beendet die Verbindung bewusst (Gruppenlink erneuert) → meldet sich sofort neu an', async () => {
 		server = await startBoardTestServer()
 		const c = connectAs('teilnehmer')
 		await synced(c)
+		const verlauf: string[] = []
+		c.status.subscribe((status) => verlauf.push(status))
 		server.hocuspocus.closeConnections()
-		await waitFor(() => c.status.get() === 'offline', { label: 'offline' })
+		await waitFor(() => verlauf.at(-1) === 'synced', { label: 'wieder verbunden' })
+		expect(verlauf[0]).toBe('connecting')
 	})
 })
 

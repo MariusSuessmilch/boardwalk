@@ -69,7 +69,10 @@ describe('production-shaped data with the committed index', () => {
 		const { captureLogger } = await import('./helpers.js')
 		// the names that production data has
 		expect(rooms.parseBoardDocName('001/kurs')).toMatchObject({ modul: 'primary' })
-		expect(rooms.parseBoardDocName('001/arbeit@4')).toMatchObject({ modul: 'primary', generation: 4 })
+		expect(rooms.parseBoardDocName('001/arbeit@4')).toMatchObject({
+			modul: 'primary',
+			generation: 4,
+		})
 		expect(rooms.parseBoardDocName('001/trail/kurs')).toMatchObject({ modul: 'trail' })
 		expect(rooms.parseBoardDocName('001/primary/kurs')).toBeNull()
 		expect(rooms.boardDocName('001', 'kurs')).toBe('001/kurs')
@@ -77,7 +80,9 @@ describe('production-shaped data with the committed index', () => {
 		expect(rooms.boardPrefix({ courseId: '001', modul: 'lab' })).toBe('001/lab')
 
 		// files on disk: the primary board in the room folder, trail in a subfolder
-		writeDoc(join(server.dataDir, '001', 'kurs.bin'), (d) => d.getMap('session').set('arbeitGeneration', 4))
+		writeDoc(join(server.dataDir, '001', 'kurs.bin'), (d) =>
+			d.getMap('session').set('arbeitGeneration', 4),
+		)
 		writeDoc(join(server.dataDir, '001', 'arbeit@4.bin'), (d) =>
 			d.getMap('shapes').set('shape:a', { src: `/board/assets/001/${hex('a')}.png` }),
 		)

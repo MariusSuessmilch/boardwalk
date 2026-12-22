@@ -131,7 +131,10 @@ export function createBoardGenerations(options: BoardGenerationsOptions): BoardG
 	const known = new Map<string, number>()
 	const locks = new Map<string, Promise<unknown>>()
 
-	async function current(courseId: string, modul: BoardModul = defaultCourseOrThrow()): Promise<number> {
+	async function current(
+		courseId: string,
+		modul: BoardModul = defaultCourseOrThrow(),
+	): Promise<number> {
 		const key = boardPrefix({ courseId, modul })
 		const cached = known.get(key)
 		if (cached !== undefined) return cached
@@ -203,7 +206,8 @@ export function createBoardGenerations(options: BoardGenerationsOptions): BoardG
 	async function referencedAssets(courseId: string, ohne?: string): Promise<Set<string>> {
 		// Ein Ordner im Raum, den der Index nicht erklärt (oder ein kaputter Index): Seine Verweise ließen sich nicht
 		// mitzählen, also gibt es keinen Stand. Reset und Aufräumen lassen die Dateien dann liegen (cleanup.ts).
-		if (!courses().ok) throw new Error('Kursindex fehlt oder ist ungültig: Verweise nicht ermittelbar')
+		if (!courses().ok)
+			throw new Error('Kursindex fehlt oder ist ungültig: Verweise nicht ermittelbar')
 		const unknown = await persistence.unknownBoardFolders(courseId)
 		if (unknown.length > 0) {
 			throw new Error(

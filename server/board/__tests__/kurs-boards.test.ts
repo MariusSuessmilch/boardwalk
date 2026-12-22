@@ -99,8 +99,7 @@ describe('Eingaben (Trainer, Gruppe, Gastname, Datum)', () => {
 	})
 
 	it('nur Zeichenketten', () => {
-		for (const w of [undefined, null, 3, ['Mara'], { name: 'x' }])
-			expect(kb.textFeld(w)).toBeNull()
+		for (const w of [undefined, null, 3, ['Mara'], { name: 'x' }]) expect(kb.textFeld(w)).toBeNull()
 	})
 
 	it('Datum YYYY-MM-DD als echtes Kalenderdatum', () => {

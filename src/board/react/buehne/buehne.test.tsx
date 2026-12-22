@@ -156,7 +156,7 @@ function Verdrahtung({
 }) {
 	const session = useSession(kurs)
 	const buehne = useBuehne(session.followUserId === me.userId)
-	const timer = <TimerControl kurs={kurs} staff synced />
+	const timer = <TimerControl kurs={kurs} staff synced local />
 	return (
 		<BoardEditorProvider editor={editor}>
 			<TopRightPanel

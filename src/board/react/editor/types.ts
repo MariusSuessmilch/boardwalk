@@ -60,14 +60,7 @@ export interface Tool {
 export type ToolFactory = (editor: BoardEditor) => Tool
 
 export type ResizeHandle =
-	| 'top_left'
-	| 'top'
-	| 'top_right'
-	| 'right'
-	| 'bottom_right'
-	| 'bottom'
-	| 'bottom_left'
-	| 'left'
+	'top_left' | 'top' | 'top_right' | 'right' | 'bottom_right' | 'bottom' | 'bottom_left' | 'left'
 
 /** UI-Zustand des Editors; wird bei jeder Änderung als neues Objekt ersetzt (für useSyncExternalStore). */
 export interface EditorState {

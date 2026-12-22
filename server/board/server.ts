@@ -46,6 +46,7 @@ import type { BoardModul } from './module.js'
 import { VORLAGE_RAUM } from './module.js'
 import type { VorlageZugriff } from './kopie.js'
 import { parseBoardDocName } from './rooms.js'
+import { endTimerOnTime } from './timer.js'
 import { istRaumVerworfen, markiereRaumVerworfen } from './verworfene-raeume.js'
 
 export const BOARD_WS_PATH = '/board-ws'
@@ -139,6 +140,9 @@ export function createBoardServer(options: BoardServerOptions): BoardServer {
 		flushDelay: BOARD_FLUSH_DELAY_MS,
 		debounce: options.debounce ?? 2000,
 		maxDebounce: options.maxDebounce ?? 30_000,
+		// Ein Gerät im Ruhezustand oder ohne Netz gilt nach spätestens einer Minute als weg (Pings alle PING_MS halten jede
+		// lebende Verbindung wach, auch Tabs im Hintergrund, deren Timer der Browser bremst).
+		timeout: 30_000,
 
 		async onAuthenticate({ token, documentName, connectionConfig, context }) {
 			const requestId = context.requestId
@@ -241,6 +245,7 @@ export function createBoardServer(options: BoardServerOptions): BoardServer {
 			if (kind === 'kurs') {
 				guardGenerationField(document, log)
 				guardSlideTexts(document, log.child({ documentName }))
+				endTimerOnTime(document)
 				await quiz.dokumentGeladen(documentName, document)
 				if (ref && istRaumVerworfen(ref.courseId)) {
 					// gelöscht während das Quiz lud
@@ -473,16 +478,30 @@ function toUint8Array(data: RawData): Uint8Array {
 	return data instanceof ArrayBuffer ? new Uint8Array(data) : data
 }
 
+/** Abstand der WebSocket-Pings; der Browser antwortet von selbst, ohne JavaScript. */
+const PING_MS = 10_000
+
+export interface BoardUpgradeHandler {
+	(req: IncomingMessage, socket: Duplex, head: Buffer): void
+	/** Nimmt ab jetzt keine Nachrichten mehr an (vor dem letzten Speichern: danach wird nichts mehr bestätigt). */
+	pause: () => void
+}
+
 /** Liefert einen `upgrade`-Handler, der den Socket an Hocuspocus übergibt. */
 export function createBoardUpgradeHandler(
 	hocuspocus: Hocuspocus<BoardConnectionContext>,
 	logger: Logger,
-): (req: IncomingMessage, socket: Duplex, head: Buffer) => void {
+): BoardUpgradeHandler {
 	// Grenze je Nachricht schon auf WebSocket-Ebene (Default von ws: 100 MiB, auch vor der Anmeldung)
 	const wss = new WebSocketServer({ noServer: true, maxPayload: BOARD_MAX_PAYLOAD_BYTES })
 	const log = logger.child({ channel: 'board' })
 
-	return (req, socket, head) => {
+	const pings = setInterval(() => {
+		for (const ws of wss.clients) if (ws.readyState === ws.OPEN) ws.ping()
+	}, PING_MS)
+	pings.unref()
+
+	const upgrade = (req: IncomingMessage, socket: Duplex, head: Buffer) => {
 		wss.handleUpgrade(req, socket, head, (ws) => {
 			const rawReqId = req.headers['x-request-id']
 			const requestId =
@@ -501,4 +520,9 @@ export function createBoardUpgradeHandler(
 			})
 		})
 	}
+	return Object.assign(upgrade, {
+		pause: () => {
+			for (const ws of wss.clients) ws.pause()
+		},
+	})
 }

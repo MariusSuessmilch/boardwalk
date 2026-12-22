@@ -28,7 +28,9 @@ export function prepareVideo(file: Blob): Promise<PreparedVideo> {
 		el.preload = 'metadata'
 		el.muted = true
 		el.onloadedmetadata = () =>
-			fertig(el.videoWidth > 0 && el.videoHeight > 0 ? { w: el.videoWidth, h: el.videoHeight } : null)
+			fertig(
+				el.videoWidth > 0 && el.videoHeight > 0 ? { w: el.videoWidth, h: el.videoHeight } : null,
+			)
 		el.onerror = () => fertig(null)
 		el.src = url
 	})

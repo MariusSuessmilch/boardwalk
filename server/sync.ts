@@ -151,13 +151,22 @@ server.on('upgrade', (req, socket, head) => {
 })
 
 // --- Graceful Shutdown ---
+let stopping = false
 function gracefulShutdown(signal: string) {
 	logger.info(`${signal} received — saving board documents...`)
-	// Board-Dokumente sofort speichern statt nach Debounce (bis zu 30 s)
-	void Promise.allSettled([flushBoardStores(board), board.quiz.flush()]).finally(() =>
-		process.exit(0),
-	)
+	if (stopping) return
+	stopping = true
+	// Erst nichts mehr annehmen (sonst ginge verloren, was nach dem Speichern noch bestätigt wird), kurz warten, bis
+	// Angenommenes verarbeitet ist, dann sofort speichern statt nach Debounce (bis zu 30 s)
+	handleBoardUpgrade.pause()
+	setTimeout(() => {
+		void Promise.allSettled([flushBoardStores(board), board.quiz.flush()]).finally(() =>
+			process.exit(0),
+		)
+	}, 100)
 }
 
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'))
 process.on('SIGINT', () => gracefulShutdown('SIGINT'))
+// Das Fenster von `npm start` wird geschlossen
+process.on('SIGHUP', () => gracefulShutdown('SIGHUP'))

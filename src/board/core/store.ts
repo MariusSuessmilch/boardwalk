@@ -1,5 +1,6 @@
 import * as Y from 'yjs'
 import { compareByIndex } from './ordering'
+import { lostText, type LostText } from './lost-text'
 import type { AnyProps, AnyShape, BoardShape, ShapeMeta } from './types'
 import { readPosition, readShape, type ShapePosition } from './validate'
 
@@ -17,6 +18,7 @@ export type ShapePatch<P = AnyProps> = Partial<
 }
 
 export type StoreListener = (changedIds: ReadonlySet<string>, origin: unknown) => void
+export type LostTextListener = (lost: LostText) => void
 
 const BASE_KEYS = ['type', 'pageId', 'index'] as const
 const PATCH_KEYS = ['pageId', 'index'] as const
@@ -42,6 +44,7 @@ export class BoardStore {
 	private readonly cache = new Map<string, AnyShape | null>()
 	private sorted: AnyShape[] | null = null
 	private readonly listeners = new Set<StoreListener>()
+	private readonly lostTextListeners = new Set<LostTextListener>()
 
 	constructor(doc: Y.Doc) {
 		this.doc = doc
@@ -148,9 +151,19 @@ export class BoardStore {
 		return () => this.listeners.delete(listener)
 	}
 
+	/**
+	 * Ein Text ging verloren, weil zwei Personen ihn ohne Verbindung zueinander geändert haben (lost-text.ts). Kommt vor
+	 * den Listenern von `subscribe`; schreiben darf der Listener erst nach der Transaktion.
+	 */
+	subscribeLostText(listener: LostTextListener): () => void {
+		this.lostTextListeners.add(listener)
+		return () => this.lostTextListeners.delete(listener)
+	}
+
 	destroy() {
 		this.shapes.unobserveDeep(this.handleEvents)
 		this.listeners.clear()
+		this.lostTextListeners.clear()
 	}
 
 	private invalidate(id: string) {
@@ -165,6 +178,11 @@ export class BoardStore {
 			else ids.add(String(event.path[0]))
 		}
 		for (const id of ids) this.invalidate(id)
+		for (const event of events) {
+			if (!(event instanceof Y.YMapEvent) || !event.keysChanged.has('richText')) continue
+			const lost = lostText(String(event.path[0]), event.target as Y.Map<unknown>, tr)
+			if (lost) for (const listener of this.lostTextListeners) listener(lost)
+		}
 		for (const listener of this.listeners) listener(ids, tr.origin)
 	}
 }

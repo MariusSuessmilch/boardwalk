@@ -38,9 +38,27 @@ interface Props {
  * gespeicherten Texten zum Kopieren.
  */
 export function ConnectionNotices({ status, unsent, loss, onDismissLoss }: Props) {
-	if (status !== 'offline' && !loss) return null
+	if (status !== 'offline' && status !== 'denied' && !loss) return null
 	return (
 		<div className="board-conn-notices">
+			{status === 'denied' && (
+				<div className="board-conn-notice" data-notice="denied" role="alert">
+					<div className="board-conn-notice-body">
+						<p>
+							<strong>
+								{t(
+									'You can no longer write on this board.',
+									'Du kannst hier nicht mehr schreiben.',
+								)}
+							</strong>{' '}
+							{t(
+								'Your link was replaced or your access ended. Please ask your trainer for the current link.',
+								'Dein Link wurde ersetzt oder dein Zugang beendet. Bitte frag im Kurs nach dem aktuellen Link.',
+							)}
+						</p>
+					</div>
+				</div>
+			)}
 			{status === 'offline' && (
 				<div className="board-conn-notice" data-notice="offline" role="status">
 					<div className="board-conn-notice-body">

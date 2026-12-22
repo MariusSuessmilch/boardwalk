@@ -37,7 +37,7 @@ describe('TimerControl', () => {
 
 	it('Staff startet, die Anzeige läuft; Ablauf löst den Alarm genau einmal aus', async () => {
 		const kurs = localKurs()
-		const { container } = render(<TimerControl kurs={kurs} staff synced />)
+		const { container } = render(<TimerControl kurs={kurs} staff synced local />)
 		expect(container.querySelectorAll('[data-kurs-staff]').length).toBeGreaterThan(0)
 		act(() => kurs.setTimer(1200))
 		fireEvent.click(container.querySelector('[data-kurs-timer]')!)
@@ -48,12 +48,20 @@ describe('TimerControl', () => {
 		// Starten schließt das Timer-Fenster, die Restzeit steht im Panel
 		expect(container.querySelector('.kurs-timer-pop')).toBeNull()
 		expect(container.querySelector('.kurs-timer-time')?.textContent).toMatch(/^00:0[12]$/)
-		// Staff schreibt den Ablauf (Sekundentakt bzw. zur Endzeit)
+		// Ohne Server (lokale Vorschau) schreibt das Fenster den Ablauf (Sekundentakt bzw. zur Endzeit)
 		await act(() => new Promise((r) => setTimeout(r, 1400)))
 		expect(kurs.getTimer().running).toBe(false)
 		expect(kurs.getTimer().alarmAt).toBeGreaterThan(0)
 		expect(timer.getAttribute('data-alarms')).toBe('1')
 		expect(timer.hasAttribute('data-flashing')).toBe(true)
+	})
+
+	it('mit Server schreibt kein Gerät den Ablauf, auch nicht das von Staff', async () => {
+		const kurs = localKurs()
+		kurs.setTimer(1000, { start: true, now: Date.now() - 5000 })
+		render(<TimerControl kurs={kurs} staff synced />)
+		await act(() => new Promise((r) => setTimeout(r, 100)))
+		expect(kurs.getTimer().running).toBe(true)
 	})
 
 	it('kein Alarm für einen beim Betreten schon gesetzten alarmAt', () => {

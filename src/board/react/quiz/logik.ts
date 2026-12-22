@@ -14,6 +14,7 @@ import { quizFarben } from './farben'
 import { useKanalStand, useQuizStand, useQuizSteuerung } from './hooks'
 import { QuizKontext } from './kontext'
 import { lokaleSumme, lokalerStaffStand } from './lokal'
+import { t } from '../../../i18n'
 
 /** Wie lange (ms) ein Knopf nach einem Klick gesperrt bleibt: zwei Trainer, doppelte Klicks. */
 const SPERRE_MS = 300
@@ -64,6 +65,9 @@ export function useQuizLogik(frame: Pick<ContentFrame, 'id'>, quiz: ContentQuiz)
 	const zustand = steuerung ? `${steuerung.lauf}/${steuerung.phase}` : ''
 	const rueckfrage = rueckfrageBei === zustand
 	const setRueckfrage = (an: boolean) => setRueckfrageBei(an ? zustand : null)
+	// Ohne Verbindung steuert niemand das Quiz: Der Klick käme erst nach dem Wiederverbinden an und würfe alle zurück,
+	// wenn inzwischen jemand anderes weitergemacht hat.
+	const getrennt = !k.dev && (k.status === 'offline' || k.haengt)
 	const ansicht = quizAnsicht({
 		datei,
 		dateiFehler,
@@ -72,7 +76,7 @@ export function useQuizLogik(frame: Pick<ContentFrame, 'id'>, quiz: ContentQuiz)
 		// Lokaler Lauf (Dev): Summe und Staff-Stand aus der eigenen Antwort statt vom Server
 		stand: k.dev ? lokaleSumme(steuerung, kanal.meine) : stand,
 		rolle,
-		schreibbar: k.dev || k.schreibbar,
+		schreibbar: k.dev || (k.schreibbar && !getrennt),
 		verbunden: kanal.verbunden,
 		dev: k.dev,
 		vorlage: k.vorlage,
@@ -83,7 +87,13 @@ export function useQuizLogik(frame: Pick<ContentFrame, 'id'>, quiz: ContentQuiz)
 		jetzt,
 		namenZeigen,
 		rueckfrage,
-		nurLesenHinweis: k.nurLesenHinweis,
+		nurLesenHinweis:
+			getrennt && k.schreibbar
+				? t(
+						'No connection. You can go on as soon as it is back.',
+						'Keine Verbindung. Es geht weiter, sobald sie wieder steht.',
+					)
+				: k.nurLesenHinweis,
 	})
 
 	// Eine unbestätigte Antwort gilt nach BESTAETIGUNG_MS als nicht gesendet: dann neu zeichnen.
