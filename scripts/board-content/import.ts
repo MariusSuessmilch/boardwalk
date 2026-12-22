@@ -1022,7 +1022,9 @@ async function main(): Promise<number> {
 
 async function vollerImport(quelle: string, diffOrdner: string | null): Promise<number> {
 	const modulOrdner = join(quelle, KONFIG.ordner)
-	const board = readBoard(modulOrdner, KONFIG.gruppen)
+	// Dateien aus data-interaktiv-dateien: build/ des Modulordners, wenn die Quelle dieses Repo ist, sonst build/ der Quelle
+	const dateienQuelle = KONFIG.standardQuelle === 'repo' ? modulOrdner : quelle
+	const board = readBoard(modulOrdner, KONFIG.gruppen, dateienQuelle)
 	const oeffentlich = istOeffentlich(board)
 	const fehlerOeffentlich = oeffentlichFehler(MODUL, KONFIG.leitfaden, oeffentlich)
 	if (fehlerOeffentlich) {
@@ -1037,7 +1039,7 @@ async function vollerImport(quelle: string, diffOrdner: string | null): Promise<
 	const gruppen = gruppenVon(KONFIG, board)
 	const aussehen = aussehenVon(board, gruppen, modulOrdner)
 	const assetOrdner = assetRootsOf(ADAPTER, quelle)
-	const hinweise: string[] = boardHints(modulOrdner, board.frames)
+	const hinweise: string[] = boardHints(modulOrdner, board.frames, board.leftOut)
 	// Ohne git (als ZIP heruntergeladen, eigener Ordner) geht der Import genauso, nur ohne Angabe des Commits.
 	let repo = basename(quelle)
 	let commit = ''
@@ -1068,8 +1070,6 @@ async function vollerImport(quelle: string, diffOrdner: string | null): Promise<
 	})
 	mkdirSync(AUSGABE, { recursive: true })
 
-	// Dateien aus data-interaktiv-dateien: build/ des Modulordners, wenn die Quelle dieses Repo ist, sonst build/ der Quelle
-	const dateienQuelle = KONFIG.standardQuelle === 'repo' ? modulOrdner : quelle
 	const folien = baueFragmente(quellFrames, modulOrdner, assets, dateienQuelle)
 	for (const f of folien) {
 		const css = /<style>([\s\S]*?)<\/style>/.exec(f.fragment)?.[1] ?? ''

@@ -6,9 +6,14 @@
  *
  * `frame` (the id) comes from the folder, `gruppe` from its first part, `titel` from the slide's `<title>`, and the
  * position from the order: one row per group, left to right. Positions are given for all slides or for none.
+ *
+ * `"optional": true` marks a slide that needs files which are not part of the course folder (its
+ * `data-interaktiv-dateien`, built under `build/`): it is left out as long as one of them is missing, and it is shown
+ * at the end of its row.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative, resolve } from 'node:path'
+import { JSDOM } from 'jsdom'
 import type { BoardJson, QuellFrame } from './frames'
 
 /** Size of a slide on the board and the distances between slides and rows, in board units. */
@@ -43,12 +48,41 @@ export function readJson(file: string): unknown {
 
 type Entry = Partial<Record<keyof QuellFrame, unknown>>
 
-/** The checked and completed content of `board.json`; throws one error that lists every problem. */
-export function readBoard(folder: string, defaultGroups?: string[]): BoardJson {
+/** The files of `data-interaktiv-dateien` on a slide that do not exist below `filesRoot`. */
+function missingFiles(slide: string, filesRoot: string): string[] {
+	const { document } = new JSDOM(readFileSync(slide, 'utf8')).window
+	return Array.from(document.querySelectorAll('[data-interaktiv-dateien]'))
+		.flatMap((el) => el.getAttribute('data-interaktiv-dateien')!.split(/\s+/))
+		.filter((file) => file && !existsSync(resolve(filesRoot, file)))
+}
+
+/** One hint per left-out slide. By convention, `tools/<name>/build.sh` of the course builds `build/<name>/`. */
+function leftOutHint(folder: string, folie: string, missing: string[]): string {
+	const name = /^build\/([^/]+)\//.exec(missing[0]!)?.[1]
+	const script = name ? join(folder, 'tools', name, 'build.sh') : ''
+	const how =
+		script && existsSync(script) ? `run ${relative(process.cwd(), script)}` : 'create these files'
+	return `${folie} is left out: it is optional and ${missing.join(', ')} ${missing.length > 1 ? 'are' : 'is'} missing. To get the slide, ${how} and import again`
+}
+
+export interface ReadBoard extends BoardJson {
+	/** Folders of the optional slides that are not on the board, each with its hint for the import output. */
+	leftOut: { folie: string; hint: string }[]
+}
+
+/**
+ * The checked and completed content of `board.json`; throws one error that lists every problem. `filesRoot` is where
+ * the paths in `data-interaktiv-dateien` start.
+ */
+export function readBoard(
+	folder: string,
+	defaultGroups?: string[],
+	filesRoot: string = folder,
+): ReadBoard {
 	const file = join(folder, 'board.json')
 	const board = readJson(file) as Partial<BoardJson>
-	const entries = board.frames as Entry[] | undefined
-	if (!Array.isArray(entries) || entries.length === 0) {
+	const listedEntries = board.frames as Entry[] | undefined
+	if (!Array.isArray(listedEntries) || listedEntries.length === 0) {
 		throw new Error(
 			`${file}: "frames" must list at least one slide: "frames": [{ "folie": "start/01-welcome" }]`,
 		)
@@ -56,6 +90,16 @@ export function readBoard(folder: string, defaultGroups?: string[]): BoardJson {
 	const problems: string[] = []
 	const folderOf = (e: Entry) => (typeof e.folie === 'string' ? e.folie : '')
 	const firstPart = (e: Entry) => folderOf(e).split('/')[0] ?? ''
+	const leftOut: ReadBoard['leftOut'] = []
+	const entries = listedEntries.filter((e) => {
+		const folie = folderOf(e)
+		const slide = join(folder, folie, 'folie.html')
+		if (e.optional !== true || !folie || !existsSync(slide)) return true
+		const missing = missingFiles(slide, filesRoot)
+		if (!missing.length) return true
+		leftOut.push({ folie, hint: leftOutHint(folder, folie, missing) })
+		return false
+	})
 	const groups = board.gruppen ??
 		defaultGroups ?? [
 			...new Set(entries.map((e) => (typeof e.gruppe === 'string' ? e.gruppe : firstPart(e)))),
@@ -81,6 +125,9 @@ export function readBoard(folder: string, defaultGroups?: string[]): BoardJson {
 		}
 		if (e.titel !== undefined && (typeof e.titel !== 'string' || e.titel.length > 300)) {
 			problems.push(`${at}: "titel" must be a text of at most 300 characters`)
+		}
+		if (e.optional !== undefined && typeof e.optional !== 'boolean') {
+			problems.push(`${at}: "optional" must be true or false`)
 		}
 		const gruppe = e.gruppe === undefined ? firstPart(e) : e.gruppe
 		if (typeof gruppe !== 'string' || !groups.includes(gruppe)) {
@@ -122,12 +169,16 @@ export function readBoard(folder: string, defaultGroups?: string[]): BoardJson {
 			)
 		}
 	}
-	return { ...(board as BoardJson), gruppen: groups, frames }
+	return { ...(board as BoardJson), gruppen: groups, frames, leftOut }
 }
 
 /** What does not stop the import but is probably a mistake: slides on top of each other, folders nobody listed. */
-export function boardHints(folder: string, frames: QuellFrame[]): string[] {
-	const hints: string[] = []
+export function boardHints(
+	folder: string,
+	frames: QuellFrame[],
+	leftOut: ReadBoard['leftOut'] = [],
+): string[] {
+	const hints: string[] = leftOut.map((s) => s.hint)
 	frames.forEach((a, i) => {
 		for (const b of frames.slice(i + 1)) {
 			if (
@@ -142,7 +193,7 @@ export function boardHints(folder: string, frames: QuellFrame[]): string[] {
 			}
 		}
 	})
-	const listed = new Set(frames.map((f) => f.folie))
+	const listed = new Set([...frames, ...leftOut].map((f) => f.folie))
 	const groups = new Set(frames.map((f) => f.folie.split('/')[0]!))
 	for (const group of groups) {
 		for (const entry of existsSync(join(folder, group)) ? readdirSync(join(folder, group)) : []) {
