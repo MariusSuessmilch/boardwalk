@@ -1,20 +1,19 @@
 {
-	"erzeugtAm": "2026-11-22T14:08:37.360Z",
+	"erzeugtAm": "2026-12-22T10:30:49.898Z",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "6cd6ad0bf49a773a745df300ca48808448705728",
+		"commit": "94d87cd685c84b3977d4d697c59c66e7356cc557",
 		"sauber": false
 	},
 	"frames": 17,
 	"assets": 2,
 	"docs": {
 		"quelle": 3,
-		"miro": 0,
-		"dateien": 3
+		"dateien": 2
 	},
 	"verbinder": 0,
 	"wege": 0,
-	"interaktiv": 2,
+	"interaktiv": 1,
 	"quiz": 1,
 	"videos": {
 		"uebernommen": [],
@@ -79,7 +78,7 @@
 				"fehlend": []
 			},
 			{
-				"slug": "tour-09-doom",
+				"slug": "tour-09-video",
 				"anteil": 0,
 				"fehlend": []
 			},
@@ -126,13 +125,12 @@
 		]
 	},
 	"lokal": {
-		"erzeugtAm": "2026-11-22T14:08:37.360Z",
+		"erzeugtAm": "2026-12-22T10:30:49.898Z",
 		"ordner": "content-lokal/demo",
 		"folien": []
 	},
 	"hinweise": [
-		"Quelle hat nicht committete Änderungen, commit 6cd6ad0 beschreibt den Stand nicht genau:\nM content-quellen/demo/tour/09-doom/LICENSES.md\n M content-quellen/demo/tour/09-doom/folie.html\n M content-quellen/demo/tour/09-doom/leitfaden.md\n?? content-quellen/demo/tour/09-doom/source-and-licences.md",
-		"Kein Miro-Abzug unter scripts/board-content/miro-elemente.demo.json: nur Inhalte der Quelle"
+		"tour/09-doom is left out: it is optional and build/doom/doom.js, build/doom/doom.wasm, build/doom/freedoom1.wad are missing. To get the slide, run content-quellen/demo/tools/doom/build.sh and import again"
 	],
-	"bytes": 31912797
+	"bytes": 733838
 }

@@ -15,6 +15,8 @@ export interface QuellFrame {
 	folie: string
 	/** Board-lokale Zusatzfolie (lokal.ts), nicht aus board.json. */
 	lokal?: true
+	/** true: left out while its `data-interaktiv-dateien` are missing (board-source.ts), last in its row. */
+	optional?: boolean
 	/** false: Die Folie hat bewusst keinen Trainer-Leitfaden (nur bei Leitfaden aus Trainer-Notizen). */
 	leitfaden?: false
 }
@@ -128,6 +130,7 @@ function ordnerNummer(folie: string): number {
 /**
  * Frames der Kursgruppen, sortiert nach Gruppe, in der Gruppe nach Ordnernummer: Sie ist die
  * Kursreihenfolge. Die Lage auf dem Board taugt dafür nicht (Theke über der Zeile, gestapelte Paare).
+ * Optionale Folien (`optional: true`) stehen am Ende ihrer Gruppe.
  */
 export function kursFrames(board: BoardJson, gruppen: string[]): QuellFrame[] {
 	const rang = new Map(gruppen.map((g, i) => [g, i]))
@@ -136,6 +139,7 @@ export function kursFrames(board: BoardJson, gruppen: string[]): QuellFrame[] {
 		.sort(
 			(a, b) =>
 				rang.get(a.gruppe)! - rang.get(b.gruppe)! ||
+				Number(a.optional === true) - Number(b.optional === true) ||
 				ordnerNummer(a.folie) - ordnerNummer(b.folie) ||
 				a.folie.localeCompare(b.folie),
 		)

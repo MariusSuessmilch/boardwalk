@@ -3,9 +3,9 @@
 	"modul": "demo",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "6cd6ad0bf49a773a745df300ca48808448705728",
+		"commit": "94d87cd685c84b3977d4d697c59c66e7356cc557",
 		"boardAbgeglichenAm": "2026-11-22",
-		"importiertAm": "2026-11-22T14:08:37.360Z"
+		"importiertAm": "2026-12-22T10:30:49.898Z"
 	},
 	"page": {
 		"id": "page:demo",
@@ -190,7 +190,7 @@
 					"nr": 1,
 					"titel": "How well do you know Boardwalk?",
 					"url": "/board-content/demo/quiz/tour-07-quiz-1.json",
-					"hash": "e867016163ba",
+					"hash": "a8e2c1609729",
 					"anzahl": 6,
 					"box": {
 						"x": 1280,
@@ -233,58 +233,37 @@
 			]
 		},
 		{
-			"id": "frame:demo-09-doom",
-			"miroFrameId": "demo-09-doom",
-			"folie": "tour/09-doom",
-			"slug": "tour-09-doom",
+			"id": "frame:demo-09-video",
+			"miroFrameId": "demo-09-video",
+			"folie": "tour/09-video",
+			"slug": "tour-09-video",
 			"gruppe": "tour",
-			"titel": "Does it run Doom?",
+			"titel": "A video on the slide",
 			"x": 36536,
 			"y": 0,
 			"w": 4267,
 			"h": 2400,
 			"slide": {
-				"html": "/board-content/demo/slides/tour-09-doom.html",
-				"thumb": "/board-content/demo/thumbs/tour-09-doom.webp",
-				"thumbSmall": "/board-content/demo/thumbs-s/tour-09-doom.webp",
+				"html": "/board-content/demo/slides/tour-09-video.html",
+				"thumb": "/board-content/demo/thumbs/tour-09-video.webp",
+				"thumbSmall": "/board-content/demo/thumbs-s/tour-09-video.webp",
 				"width": 1600,
 				"height": 900
 			},
 			"links": [],
-			"kopiertexte": [
-				{
-					"titel": "Source and licences",
-					"url": "/board-content/demo/docs/tour-09-doom-1.md",
-					"herkunft": "quelle",
-					"art": "datei",
-					"dateiname": "source-and-licences.md",
-					"bytes": 55798
-				}
-			],
+			"kopiertexte": [],
 			"elemente": [],
-			"interaktiv": [
+			"slideVideos": [
 				{
 					"nr": 1,
-					"titel": "Freedoom",
-					"url": "/board-content/demo/interaktiv/tour-09-doom-1.html",
-					"dateien": [
-						{
-							"name": "doom.js",
-							"url": "/board-content/demo/interaktiv/tour-09-doom-1/doom.js",
-							"bytes": 164153
-						},
-						{
-							"name": "doom.wasm",
-							"url": "/board-content/demo/interaktiv/tour-09-doom-1/doom.wasm",
-							"bytes": 2150272
-						},
-						{
-							"name": "freedoom1.wad",
-							"url": "/board-content/demo/interaktiv/tour-09-doom-1/freedoom1.wad",
-							"bytes": 28795076
-						}
-					],
-					"escImSpiel": true
+					"title": "Boardwalk in 40 seconds",
+					"url": "/board-content/demo/videos/tour-09-video-1.mp4",
+					"box": {
+						"x": 213,
+						"y": 646,
+						"w": 2774,
+						"h": 1560
+					}
 				}
 			]
 		},

@@ -106,3 +106,57 @@ describe('trainer notes', () => {
 		expect(note('| a | b |\n|---|---|').fehler[0]).toMatch(/Tabellen gehen/)
 	})
 })
+
+describe('optional slides', () => {
+	const frames = [
+		{ folie: 'start/01-a' },
+		{ folie: 'start/02-game', optional: true },
+		{ folie: 'start/03-c' },
+	]
+	let dir: string
+	const board = (content: unknown) => {
+		writeFileSync(join(dir, 'board.json'), JSON.stringify(content))
+		return () => readBoard(dir)
+	}
+	afterAll(() => rmSync(dir, { recursive: true, force: true }))
+	beforeAll(() => {
+		dir = mkdtempSync(join(tmpdir(), 'board-optional-'))
+		for (const [slide, html] of [
+			['start/01-a', ''],
+			['start/02-game', '<div data-interaktiv-dateien="build/game/a.js build/game/b.wasm"></div>'],
+			['start/03-c', ''],
+		] as const) {
+			mkdirSync(join(dir, slide), { recursive: true })
+			writeFileSync(join(dir, slide, 'folie.html'), html)
+		}
+		mkdirSync(join(dir, 'tools', 'game'), { recursive: true })
+		writeFileSync(join(dir, 'tools', 'game', 'build.sh'), '')
+	})
+
+	it('leaves the slide out while a file is missing, and says how to get it', () => {
+		const read = board({ frames })()
+		expect(read.frames.map((f) => [f.folie, f.x])).toEqual([
+			['start/01-a', 0],
+			['start/03-c', 4567],
+		])
+		const hints = boardHints(dir, read.frames, read.leftOut)
+		expect(hints[0]).toMatch(
+			/^start\/02-game is left out.*build\/game\/a\.js, build\/game\/b\.wasm are missing.*tools\/game\/build\.sh/,
+		)
+		expect(hints.filter((h) => h.includes('not listed') && h.includes('02-game'))).toEqual([])
+	})
+
+	it('keeps the slide when every file exists', () => {
+		mkdirSync(join(dir, 'build', 'game'), { recursive: true })
+		for (const file of ['a.js', 'b.wasm']) writeFileSync(join(dir, 'build', 'game', file), '')
+		const read = board({ frames })()
+		expect(read.frames).toHaveLength(3)
+		expect(read.leftOut).toEqual([])
+	})
+
+	it('"optional" is true or false', () => {
+		expect(board({ frames: [{ folie: 'start/01-a', optional: 'yes' }] })).toThrow(
+			/"optional" must be true or false/,
+		)
+	})
+})

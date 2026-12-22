@@ -28,6 +28,16 @@ describe('slugVon', () => {
 const GRUPPEN = ['tag01', 'tag02', 'tag03', 'cowork']
 
 describe('kursFrames', () => {
+	it('puts an optional slide at the end of its row, whatever its folder number is', () => {
+		const frames = board.frames.map((f) => (f.frame === '100' ? { ...f, optional: true } : f))
+		expect(kursFrames({ ...board, frames }, GRUPPEN).map((f) => f.frame)).toEqual([
+			'101',
+			'100',
+			'200',
+			'300',
+		])
+	})
+
 	it('nimmt nur die Frames der übergebenen Gruppen, sortiert nach Gruppe und Ordnernummer', () => {
 		expect(kursFrames(board, GRUPPEN).map((f) => f.frame)).toEqual(['100', '101', '200', '300'])
 	})

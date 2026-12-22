@@ -5,7 +5,7 @@ duration: 3min
 
 # Show
 
-- The eye icon („Folie für Teilnehmer ausblenden“, hide slide for participants) and the clock („Timer“) are for trainers and freelancers. Visitors of this demo do not get them, so describe them.
+- The eye icon (**Hide slide for participants**) and the clock (**Timer**) are for trainers and freelancers. Participants who joined with a group link do not see them.
 - Point at the panel you are reading: in a normal course only trainers and freelancers see it. Here everyone can open it.
 
 # Ask or try

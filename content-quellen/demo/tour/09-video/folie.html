@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="folie-mass" content="1600x900" />
+		<title>A video on the slide</title>
+		<link rel="stylesheet" href="../../schriften.css" />
+		<link rel="stylesheet" href="../../theme/theme.css" />
+		<link rel="stylesheet" href="../../theme/slide-theme.css" />
+		<link rel="stylesheet" href="../../demo.css" />
+		<style>
+			/* 16:9, as wide as the body allows beside the text */
+			.film {
+				flex: none;
+				align-self: center;
+				width: 1040px;
+				height: 585px;
+			}
+			.about {
+				flex: 1;
+				justify-content: center;
+			}
+		</style>
+	</head>
+	<body class="bw-slide">
+		<header class="bw-slide__titlebar">
+			<div class="bw-slide__heading">
+				<span class="bw-slide__section">Tour</span>
+				<h1 class="bw-slide__title">A video on the slide</h1>
+			</div>
+			<span class="bw-slide__meta">9 / 17</span>
+		</header>
+		<main class="bw-slide__body">
+			<div class="film" data-video="film.mp4" data-video-title="Boardwalk in 40 seconds"></div>
+			<div class="demo-col about">
+				<p class="bw-slide__lead">A click plays the video right on the slide.</p>
+				<p>It plays only for the person who clicked.</p>
+				<p class="bw-slide__muted">Put an MP4 file on a slide, or name a YouTube or Google Drive link.</p>
+			</div>
+		</main>
+	</body>
+</html>

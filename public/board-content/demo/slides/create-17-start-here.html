@@ -701,24 +701,6 @@
 	line-height: 1;
 }
 
-/* ---------- Tag: a word in a pill, for states such as "Planned" (never colour alone) ---------- */
-.demo-tag {
-	display: inline-flex;
-	align-items: center;
-	height: 34px;
-	padding: 0 14px;
-	border: 2px solid var(--color-warning);
-	border-radius: var(--radius-full);
-	background: var(--color-warning-subtle);
-	color: var(--color-warning);
-	font-size: 20px;
-	font-weight: 700;
-	letter-spacing: var(--tracking-label);
-	line-height: 1;
-	text-transform: uppercase;
-	white-space: nowrap;
-}
-
 /* ---------- Plain list with a marker in the accent colour ---------- */
 .demo-list {
 	display: flex;
@@ -813,27 +795,13 @@
 				height: 44px;
 				font-size: 24px;
 			}
-			.planned {
+			.next {
 				display: flex;
 				flex-direction: column;
-				gap: 12px;
-				margin: 0;
-				padding: 0;
-				list-style: none;
+				gap: 18px;
 			}
-			.planned li {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 16px;
-				padding-bottom: 12px;
-				border-bottom: 2px solid var(--color-border);
-				font-size: 24px;
-				line-height: 1.3;
-			}
-			.planned li:last-child {
-				padding-bottom: 0;
-				border-bottom: 0;
+			.next .demo-say {
+				font-size: 26px;
 			}
 			.spacer {
 				margin-top: 12px;
@@ -856,7 +824,7 @@
 My course is about: [describe it in two sentences].
 The first slides should show: [what the group sees first].
 
-Use the rules and the example slides in this project. Ask me before you invent any content. Before you finish a slide, look at a picture of it and fix what looks wrong. In the end, tell me what I still have to do so the slides appear on my board.</pre>
+Use the rules and the example slides in this project. Ask me before you invent any content. Before you finish a slide, look at a picture of it and fix what looks wrong. At the end, start the board and give me my link as the trainer and the link for my group.</pre>
 					<p class="demo-caption">Replace the two parts in square brackets with your own words.</p>
 				</div>
 				<div class="right">
@@ -864,14 +832,14 @@ Use the rules and the example slides in this project. Ask me before you invent a
 					<ol class="does">
 						<li><span class="demo-step">1</span><span>Reads the rules and the slides of this demo</span></li>
 						<li><span class="demo-step">2</span><span>Builds your slides and checks a picture of each</span></li>
-						<li><span class="demo-step">3</span><span>Tells you what is left to put them on your board</span></li>
+						<li><span class="demo-step">3</span><span>Starts the board and gives you the links</span></li>
 					</ol>
-					<span class="demo-label spacer">Not there yet</span>
-					<ul class="planned">
-						<li>Slides on a running board, without a server update <span class="demo-tag">Planned</span></li>
-						<li>A connection for agents (API and MCP) <span class="demo-tag">Planned</span></li>
-						<li>An English interface <span class="demo-tag">Planned</span></li>
-					</ul>
+					<span class="demo-label spacer">What you can say next</span>
+					<div class="next">
+						<p class="demo-say">Slide 3 is too full, split it.</p>
+						<p class="demo-say">Add a quiz with five questions after slide 4.</p>
+						<p class="demo-say">Start the board and give me the link for my group.</p>
+					</div>
 				</div>
 			</div>
 		</main>

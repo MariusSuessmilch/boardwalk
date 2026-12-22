@@ -7,6 +7,7 @@ duration: 2min
 
 - Drag a PDF into the frame and page through it, then drop an image.
 - Paste a screenshot with **Ctrl V** (Mac: **Cmd V**).
+- Copy a YouTube link and paste it: it becomes a video player.
 
 # Ask or try
 

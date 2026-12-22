@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { JSDOM } from 'jsdom'
 import { describe, expect, it } from 'vitest'
+import { readBoard } from '../../scripts/board-content/board-source'
 import { baueFragment, ladeFolie } from '../../scripts/board-content/fragment'
 import type { BoardJson } from '../../scripts/board-content/frames'
 import { leseKopf } from '../../scripts/board-content/marken'
@@ -31,16 +32,38 @@ function visibleText(folder: string): string {
 }
 
 describe('demo module source', () => {
-	it('has two rows with names and 17 slides, each with folie.html and leitfaden.md', () => {
+	it('has two rows with names, 17 slides and the optional Doom slide, each with folie.html and leitfaden.md', () => {
 		expect(board.gruppen).toEqual(['tour', 'create'])
 		expect(board.gruppenNamen).toEqual({ tour: 'Tour', create: 'Build with your agent' })
 		expect(board.leitfadenOeffentlich).toBe(true)
 		expect(board.schriften).toBe('schriften.css')
-		expect(board.frames).toHaveLength(17)
-		expect(board.frames.filter((f) => f.gruppe === 'tour')).toHaveLength(11)
+		expect(board.frames).toHaveLength(18)
+		expect(board.frames.filter((f) => f.optional).map((f) => f.folie)).toEqual(['tour/09-doom'])
+		const read = readBoard(DEMO)
+		expect(read.frames.filter((f) => f.gruppe === 'tour' && !f.optional)).toHaveLength(11)
 		for (const f of board.frames) {
 			expect(existsSync(join(DEMO, f.folie, 'folie.html')), f.folie).toBe(true)
 			expect(existsSync(join(DEMO, f.folie, 'leitfaden.md')), f.folie).toBe(true)
+		}
+	})
+
+	it('every entry of board.json is minimal', () => {
+		for (const f of board.frames) {
+			const fields = Object.keys(f).filter((k) => k !== 'optional')
+			expect(fields, f.folie).toEqual(['frame', 'titel', 'folie'])
+		}
+	})
+
+	it('the quiz area is empty, the import draws it in English', () => {
+		const html = readFileSync(join(DEMO, 'tour/07-quiz/folie.html'), 'utf8')
+		expect(html).toContain('<section data-quiz="quiz.json"></section>')
+	})
+
+	it('no text uses German quotation marks around interface names', () => {
+		for (const f of board.frames) {
+			for (const file of ['folie.html', 'leitfaden.md']) {
+				expect(readFileSync(join(DEMO, f.folie, file), 'utf8'), f.folie).not.toContain('„')
+			}
 		}
 	})
 
@@ -65,13 +88,14 @@ describe('demo module source', () => {
 		for (const f of board.frames) {
 			const html = readFileSync(join(DEMO, f.folie, 'folie.html'), 'utf8')
 			expect(html, f.folie).not.toMatch(/\d+ \/ 19/)
-			if (f.folie !== 'tour/01-cover') expect(html, f.folie).toMatch(/\d+ \/ 17/)
+			if (f.optional) expect(html, f.folie).toContain('<span class="bw-slide__meta">Extra</span>')
+			else if (f.folie !== 'tour/01-cover') expect(html, f.folie).toMatch(/\d+ \/ 17/)
 			else expect(html).toContain('slides 12 to 17')
 		}
 	})
 
 	it('the row "Build with your agent" shows no code, no file names and no commands', () => {
-		const rows = board.frames.filter((f) => f.gruppe === 'create')
+		const rows = readBoard(DEMO).frames.filter((f) => f.gruppe === 'create')
 		expect(rows).toHaveLength(6)
 		for (const f of rows) {
 			const html = readFileSync(join(DEMO, f.folie, 'folie.html'), 'utf8')
@@ -89,7 +113,7 @@ describe('demo module source', () => {
 
 	it('trainer notes: two sections each and about 30 minutes in all', () => {
 		let minutes = 0
-		for (const f of board.frames) {
+		for (const f of board.frames.filter((f) => !f.optional)) {
 			const notes = readFileSync(join(DEMO, f.folie, 'leitfaden.md'), 'utf8')
 			expect(notes, f.folie).toMatch(/^# Show$/m)
 			expect(notes, f.folie).toMatch(/^# Ask or try$/m)
@@ -102,10 +126,12 @@ describe('demo module source', () => {
 
 describe('demo module import', () => {
 	const frame = (folder: string) => manifest().frames.find((f) => f.folie === folder)
+	// The committed build has no Doom files; a local build with them has one slide more
+	const withDoom = () => frame('tour/09-doom') !== undefined
 
 	it('lists the 17 slides in two rows', () => {
 		const m = manifest()
-		expect(m.frames).toHaveLength(17)
+		expect(m.frames).toHaveLength(withDoom() ? 18 : 17)
 		expect(m.frames.filter((f) => f.gruppe === 'create')).toHaveLength(6)
 	})
 
@@ -122,7 +148,14 @@ describe('demo module import', () => {
 		)
 	})
 
-	it('the Doom slide offers source and licences as a download and keeps its three engine files', () => {
+	it('the video slide has its player and the video file', () => {
+		const video = frame('tour/09-video')!.slideVideos![0]!
+		expect(video.title).toBe('Boardwalk in 40 seconds')
+		expect(existsSync(join(ROOT, 'public', video.url!))).toBe(true)
+	})
+
+	it('the Doom slide, if it was built, offers source and licences as a download and keeps its three engine files', (context) => {
+		if (!withDoom()) context.skip()
 		const doom = frame('tour/09-doom')!
 		const file = doom.kopiertexte.find((d) => d.art === 'datei')
 		expect(file?.dateiname).toBe('source-and-licences.md')
