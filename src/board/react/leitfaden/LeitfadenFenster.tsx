@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
 import { initAuth, isStaff } from '../../../auth'
-import { boardModul, gemerktesModul, gueltigesModul, ladeKursIndex, standardModul } from '../../content/modul'
+import {
+	boardModul,
+	gemerktesModul,
+	gueltigesModul,
+	ladeKursIndex,
+	standardModul,
+} from '../../content/modul'
 import { useLeitfaden } from './daten'
 import { oeffneKanal } from './kanal'
 import { LeitfadenAnsicht } from './LeitfadenAnsicht'
+import { t } from '../../../i18n'
 
 /**
  * Route /leitfaden (eigener Chunk): der Leitfaden allein in einem Fenster, für einen zweiten Bildschirm, der beim
@@ -56,12 +63,18 @@ export default function LeitfadenFenster() {
 	}, [])
 
 	useEffect(() => {
-		document.title = folie ? `Leitfaden · ${folie.titel}` : 'Leitfaden'
+		document.title = folie
+			? t(`Trainer guide · ${folie.titel}`, `Leitfaden · ${folie.titel}`)
+			: t('Trainer guide', 'Leitfaden')
 	}, [folie])
 
 	return (
 		<div className="lf-fenster">
-			<main className="lf-panel" data-leitfaden-panel="" aria-label="Leitfaden">
+			<main
+				className="lf-panel"
+				data-leitfaden-panel=""
+				aria-label={t('Trainer guide', 'Leitfaden')}
+			>
 				<LeitfadenAnsicht
 					stand={stand}
 					frameId={frameId}
