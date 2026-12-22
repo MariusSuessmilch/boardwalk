@@ -13,7 +13,7 @@ Add a slide with the question [“What went wrong with your last bread?”] and 
 ## What happens
 
 - The agent builds the slide with empty columns. The columns belong to the slide, so nobody can move them by accident.
-- Your group presses **N** or chooses the note on the left, clicks into a column and types.
+- Your group presses **N** or chooses the note among the tools, clicks into a column and types.
 
 ## Good to know
 

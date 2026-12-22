@@ -1,6 +1,6 @@
 # Write and draw together
 
-The tools are on the left of the board. Everyone can use them at the same time, and nobody can move or delete a slide by accident.
+The tools are on the left of the board, on a phone at the bottom. Everyone can use them at the same time, and nobody can move or delete a slide by accident.
 
 ![The tools on the left and work of several people on the board, with their names at the pointers](../../public/guide/pictures/tools.webp)
 

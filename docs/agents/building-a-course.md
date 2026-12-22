@@ -108,7 +108,7 @@ A course that works for a group is more than text on slides. Plan it in this ord
 1. **What the group can do afterwards.** Every slide serves this. Leave out what does not.
 2. **A rhythm of input and activity.** After two or three slides that explain, the group does something: a quiz, sticky notes, an exercise, a question to discuss.
 3. **One idea per slide.** The title says what the slide shows. Around 40 words are plenty; what the trainer says goes into the trainer notes.
-4. **Something to look at.** Draw an inline SVG for a process, a comparison, a timeline or an object. A slide with only bullet points is the exception.
+4. **Something to look at.** Draw an inline SVG for a process, a comparison, a timeline or an object. A slide with only bullet points is the exception. The theme draws every SVG as an outline (`fill: none`, line in the text color), so give a filled shape its own `style="fill: …"`.
 5. **A first slide** with the title and what the group will do, and **a last slide** with what everyone takes home or tries next.
 
 Then keep the slides readable: body text of at least 26 pixels, captions of at least 22, one accent colour, the same margins on every slide (the theme has them), and no more than one highlighted element per slide.
@@ -218,7 +218,7 @@ The paths `../../` lead from `start/01-welcome/` up to the course folder. A slid
 </main>
 ```
 
-The cards fill the height of the slide, and their text starts at the top. A card with a fixed width, as in `content-quellen/demo/tour/02-slide-and-canvas/`, gets `flex: none; width: 640px;` in the `<style>` of the slide.
+The cards fill the height of the slide, and their text starts at the top. With only a few lines in it, the lower half of a card stays empty, and the import says so. Then put the space to use: larger text (`font-size: 34px` for the text of the card), a drawing or a large number at the top, or `justify-content: center` on the card. A card with a fixed width, as in `content-quellen/demo/tour/02-slide-and-canvas/`, gets `flex: none; width: 640px;` in the `<style>` of the slide.
 
 To give a course its own look, change the tokens at the top of `content-quellen/<id>/theme/theme.css`, in the block "Rebrand tokens":
 
@@ -515,7 +515,7 @@ Open `/tmp/mini/start-02-copy.png` and the others (images can be read like any f
 npm run dev
 ```
 
-Open `http://localhost:5173/?dev=1&modul=mini` (use your course id). `dev=1` skips the sign-in. You see the overview. Press the right arrow to go to the next slide, the left arrow to go back. If port 5173 is busy, start with `npm run dev -- --port 5180`. Vite allows one dev server per folder, so use the one that already runs, or add `--bypass-lock`.
+Open `http://localhost:5173/?dev=1&modul=mini` (use your course id). `dev=1` skips the sign-in. You see the first slide. Press the right arrow to go to the next one, the left arrow to go back. If port 5173 is busy, start with `npm run dev -- --port 5180`. Vite allows one dev server per folder, so use the one that already runs, or add `--bypass-lock`.
 
 In the preview you see the slides, the copy icon, the download card, the interactive area, videos and the quiz card, which runs for you alone. You do not see other people, saved notes or the trainer guide of a course with `guide: staff`. The trainer guide button is available when the guide is public.
 
@@ -560,10 +560,10 @@ This is the way to hand over a course. Finish in this order:
 5. Look at the running board the way the trainer and the group will see it, and open the pictures:
 
    ```bash
-   npm run look -- --course mini --group "Team" --to <folder outside the clone>
+   npm run look -- --course mini --group "Team" --to reports/look
    ```
 
-   It writes `trainer.png`, `phone.png` and one `guest-….png` per slide, for a slide with an exercise also `guest-…-open.png` with the exercise running. It joins under the name "Preview" and changes nothing on the board.
+   (Git ignores `reports/`.) It writes `trainer.png`, `phone.png` and one `guest-….png` per slide, for a slide with an exercise also `guest-…-open.png` with the exercise running. It joins under the name "Preview" and changes nothing on the board.
 
 6. Hand over both links in plain words. The trainer's link opens the board of this group directly, so copy it completely. For example:
 
