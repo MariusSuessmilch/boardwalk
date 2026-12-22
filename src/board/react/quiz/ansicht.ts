@@ -13,6 +13,7 @@ import type {
 } from '../../../../server/board/quiz-protokoll'
 import type { QuizDatei } from '../../content/types'
 import type { QuizAusstehend, QuizKanalFehler } from '../../sync'
+import { locale, t } from '../../../i18n'
 
 export type QuizArt =
 	| 'laedt'
@@ -137,27 +138,43 @@ export interface Ansicht {
 	hinweis: string | null
 }
 
-const MEINE_LAEDT = 'Deine Antworten werden geladen …'
+const MEINE_LAEDT = t('Loading your answers …', 'Deine Antworten werden geladen …')
 
 const BUCHSTABEN = ['A', 'B', 'C', 'D'] as const
 const INDIZES = [0, 1, 2, 3] as const
 
 /** Zeile auf der Karte, wenn Staff mitspielt: lokaler Lauf im Dev-Server bzw. Probelauf in der Vorlage. */
-export const HINWEIS_LOKAL = 'Lokale Vorschau. Antworten bleiben nur in diesem Browser-Tab.'
-export const HINWEIS_PROBELAUF =
-	'Probelauf in der Vorlage. Kurs-Boards starten ohne diese Antworten.'
+export const HINWEIS_LOKAL = t(
+	'Local preview. Answers stay in this browser tab only.',
+	'Lokale Vorschau. Antworten bleiben nur in diesem Browser-Tab.',
+)
+export const HINWEIS_PROBELAUF = t(
+	'Trial run in the template. Course boards start without these answers.',
+	'Probelauf in der Vorlage. Kurs-Boards starten ohne diese Antworten.',
+)
 
-const NICHT_GESENDET = 'Nicht gesendet. Tippe deine Antwort noch einmal an.'
-const NICHT_GESPEICHERT =
-	'Die Antwort ließ sich nicht speichern. Lade die Seite neu und versuche es noch einmal.'
+const NICHT_GESENDET = t(
+	'Not sent. Tap your answer again.',
+	'Nicht gesendet. Tippe deine Antwort noch einmal an.',
+)
+const NICHT_GESPEICHERT = t(
+	'Your answer could not be saved. Reload the page and try again.',
+	'Die Antwort ließ sich nicht speichern. Lade die Seite neu und versuche es noch einmal.',
+)
 
 /** Text zu einer Ablehnung des Servers während die Frage läuft. */
 function fehlerText(grund: QuizKanalFehler['grund']): string {
 	switch (grund) {
 		case 'zu-schnell':
-			return 'Zu viele Antworten kurz hintereinander. Warte einen Moment und tippe dann noch einmal.'
+			return t(
+				'Too many answers in a short time. Wait a moment, then tap again.',
+				'Zu viele Antworten kurz hintereinander. Warte einen Moment und tippe dann noch einmal.',
+			)
 		case 'voll':
-			return 'Dieses Quiz nimmt keine weiteren Teilnehmenden an. Sag der Kursleitung Bescheid.'
+			return t(
+				'This quiz cannot take any more participants. Please tell your trainer.',
+				'Dieses Quiz nimmt keine weiteren Teilnehmenden an. Sag der Kursleitung Bescheid.',
+			)
 		case 'ungueltig':
 		case 'server':
 			return NICHT_GESPEICHERT
@@ -166,7 +183,7 @@ function fehlerText(grund: QuizKanalFehler['grund']): string {
 	}
 }
 
-const de = (a: string, b: string) => a.localeCompare(b, 'de')
+const de = (a: string, b: string) => a.localeCompare(b, locale)
 
 /** Eigenes Ergebnis aus meinen Antworten (Index = Frage). */
 export function eigenesErgebnis(datei: QuizDatei, antworten: readonly QuizAntwortwert[]) {
@@ -212,6 +229,11 @@ export function uebersichtJePerson(datei: QuizDatei, personen: readonly QuizStaf
 	return { zeilen: alle.slice(0, MAX_PERSONEN), weitere: Math.max(0, alle.length - MAX_PERSONEN) }
 }
 
+const geantwortet = (n: number) =>
+	n === 1
+		? t('1 person has answered', '1 hat geantwortet')
+		: t(`${n} people have answered`, `${n} haben geantwortet`)
+
 const antwortWert = (p: QuizStaffPerson, frage: number) => p.antworten[frage] ?? null
 
 function leer(art: QuizArt, e: AnsichtEingabe): Ansicht {
@@ -242,7 +264,10 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 		if (!e.dateiFehler) return leer('laedt', e)
 		return {
 			...leer('fehler', e),
-			fuss: 'Die Fragen lassen sich gerade nicht laden.',
+			fuss: t(
+				'The questions cannot be loaded right now.',
+				'Die Fragen lassen sich gerade nicht laden.',
+			),
 			aktionen: ['nochmal'],
 		}
 	}
@@ -265,7 +290,10 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 					rueckfrage: true,
 					aktionen: ['abbrechen', 'bestaetigen'],
 					hauptAktion: null,
-					fuss: 'Alle Antworten dieses Durchlaufs löschen und neu beginnen?',
+					fuss: t(
+						'Delete all answers from this round and start again?',
+						'Alle Antworten dieses Durchlaufs löschen und neu beginnen?',
+					),
 				}
 			: a
 
@@ -275,8 +303,15 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 			...leer('geaendert', e),
 			ueberzeile: 'QUIZ',
 			fuss: kannSteuern
-				? 'Die Fragen haben sich geändert. Lade die Seite neu. Oder setz das Quiz zurück, dann gilt der neue Stand.'
-				: (nurLesen ?? 'Die Fragen haben sich geändert. Lade die Seite neu.'),
+				? t(
+						'The questions have changed. Reload the page. Or reset the quiz to use the new questions.',
+						'Die Fragen haben sich geändert. Lade die Seite neu. Oder setz das Quiz zurück, dann gilt der neue Stand.',
+					)
+				: (nurLesen ??
+					t(
+						'The questions have changed. Reload the page.',
+						'Die Fragen haben sich geändert. Lade die Seite neu.',
+					)),
 			aktionen: kannSteuern ? ['zuruecksetzen'] : [],
 			hinweis,
 		})
@@ -285,11 +320,16 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 	if (!s || s.phase === 'bereit') {
 		return {
 			...leer('bereit', e),
-			ueberzeile: `QUIZ · ${n} ${n === 1 ? 'FRAGE' : 'FRAGEN'}`,
+			ueberzeile: t(
+				`QUIZ · ${n} ${n === 1 ? 'QUESTION' : 'QUESTIONS'}`,
+				`QUIZ · ${n} ${n === 1 ? 'FRAGE' : 'FRAGEN'}`,
+			),
 			punkte: datei.fragen.map(() => 'offen'),
 			aktionen: kannSteuern ? ['starten'] : [],
 			hauptAktion: kannSteuern ? 'starten' : null,
-			fuss: kannSteuern ? null : (nurLesen ?? 'Die Kursleitung startet das Quiz.'),
+			fuss: kannSteuern
+				? null
+				: (nurLesen ?? t('Your trainer will start the quiz.', 'Die Kursleitung startet das Quiz.')),
 			hinweis,
 		}
 	}
@@ -305,7 +345,7 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 	if (s.phase === 'beendet') {
 		const basis: Ansicht = {
 			...leer('beendet', e),
-			ueberzeile: 'QUIZ · BEENDET',
+			ueberzeile: t('QUIZ · ENDED', 'QUIZ · BEENDET'),
 			punkte: datei.fragen.map(() => 'fertig'),
 			hinweis,
 		}
@@ -313,7 +353,12 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 			const mit = personen?.filter((p) => p.antworten.some((a) => a !== null)) ?? []
 			return mitRueckfrage({
 				...basis,
-				ueberzeile: personen ? `QUIZ · BEENDET · ${mit.length} TEILNEHMENDE` : basis.ueberzeile,
+				ueberzeile: personen
+					? t(
+							`QUIZ · ENDED · ${mit.length} ${mit.length === 1 ? 'PARTICIPANT' : 'PARTICIPANTS'}`,
+							`QUIZ · BEENDET · ${mit.length} TEILNEHMENDE`,
+						)
+					: basis.ueberzeile,
 				uebersicht: personen
 					? {
 							jeFrage: uebersichtJeFrage(datei, personen),
@@ -333,11 +378,17 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 				richtig: erg.richtig,
 				gesamt: erg.gesamt,
 				jeFrage: erg.jeFrage,
-				text: `${erg.richtig} von ${erg.gesamt} richtig`,
+				text: t(
+					`${erg.richtig} of ${erg.gesamt} correct`,
+					`${erg.richtig} von ${erg.gesamt} richtig`,
+				),
 			},
 			fuss: erg.beantwortet
-				? 'Danke fürs Mitmachen.'
-				: 'Du hast in diesem Durchlauf keine Frage beantwortet.',
+				? t('Thanks for taking part.', 'Danke fürs Mitmachen.')
+				: t(
+						'You did not answer any question in this round.',
+						'Du hast in diesem Durchlauf keine Frage beantwortet.',
+					),
 		}
 	}
 
@@ -378,7 +429,13 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 			gewaehlt: wahl,
 			richtig,
 			eigene,
-			marke: richtig ? 'Richtig' : eigene ? 'Deine Antwort' : wahl ? 'Deine Wahl' : null,
+			marke: richtig
+				? t('Correct', 'Richtig')
+				: eigene
+					? t('Your answer', 'Deine Antwort')
+					: wahl
+						? t('Your choice', 'Deine Wahl')
+						: null,
 			anzahl,
 			prozent:
 				anzahl !== null ? (summeAntworten ? Math.round((anzahl / summeAntworten) * 100) : 0) : null,
@@ -389,7 +446,10 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 
 	const basis: Ansicht = {
 		...leer(aufgeloest ? 'aufgeloest' : 'frage', e),
-		ueberzeile: `QUIZ · FRAGE ${f + 1} VON ${n}${aufgeloest ? ' · AUFGELÖST' : ''}`,
+		ueberzeile: t(
+			`QUIZ · QUESTION ${f + 1} OF ${n}${aufgeloest ? ' · ANSWER SHOWN' : ''}`,
+			`QUIZ · FRAGE ${f + 1} VON ${n}${aufgeloest ? ' · AUFGELÖST' : ''}`,
+		),
 		titel: datei.titel,
 		frage: frage.frage,
 		punkte,
@@ -410,7 +470,10 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 	if (!e.verbunden) {
 		status = {
 			art: 'offline',
-			text: 'Keine Verbindung. Deine Antwort geht erst wieder, wenn das Board verbunden ist.',
+			text: t(
+				'No connection. You can answer again once the board is connected.',
+				'Keine Verbindung. Deine Antwort geht erst wieder, wenn das Board verbunden ist.',
+			),
 		}
 	} else if (aufgeloest) {
 		if (
@@ -418,22 +481,37 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 			fehlerZurFrage.frage === f &&
 			(fehlerZurFrage.grund === 'nicht-offen' || fehlerZurFrage.grund === 'andere-frage')
 		) {
-			status = { art: 'zu-spaet', text: 'Zu spät: Die Frage ist schon aufgelöst.' }
+			status = {
+				art: 'zu-spaet',
+				text: t(
+					'Too late: the answer has already been shown.',
+					'Zu spät: Die Frage ist schon aufgelöst.',
+				),
+			}
 		}
 	} else if (offen) {
 		status =
 			e.jetzt - offen.seit > BESTAETIGUNG_MS
 				? { art: 'nicht-gesendet', text: NICHT_GESENDET }
-				: { art: 'sendet', text: 'Wird gesendet …' }
+				: { art: 'sendet', text: t('Sending …', 'Wird gesendet …') }
 	} else if (fehlerZurFrage) {
 		status = { art: 'nicht-gesendet', text: fehlerText(fehlerZurFrage.grund) }
 	} else if (meinWert !== null) {
 		status = {
 			art: 'gesendet',
-			text: '✓ Antwort gesendet. Bis zur Auflösung kannst du sie ändern.',
+			text: t(
+				'✓ Answer sent. You can change it until the answer is shown.',
+				'✓ Antwort gesendet. Bis zur Auflösung kannst du sie ändern.',
+			),
 		}
 	} else {
-		status = { art: 'waehlen', text: 'Wähl eine Antwort. Bis zur Auflösung kannst du sie ändern.' }
+		status = {
+			art: 'waehlen',
+			text: t(
+				'Choose an answer. You can change it until the answer is shown.',
+				'Wähl eine Antwort. Bis zur Auflösung kannst du sie ändern.',
+			),
+		}
 	}
 	const zahl =
 		!aufgeloest && passenderStand && passenderStand.antworten > 0 ? passenderStand.antworten : 0
@@ -442,10 +520,13 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 		fuss = meineUnbekannt
 			? MEINE_LAEDT
 			: meinWert === null
-				? 'Du hast diese Frage nicht beantwortet.'
+				? t('You did not answer this question.', 'Du hast diese Frage nicht beantwortet.')
 				: meinWert === frage.richtig
-					? 'Richtig.'
-					: `Nicht richtig. Richtig ist ${BUCHSTABEN[frage.richtig]}.`
+					? t('Correct.', 'Richtig.')
+					: t(
+							`Not correct. The correct answer is ${BUCHSTABEN[frage.richtig]}.`,
+							`Nicht richtig. Richtig ist ${BUCHSTABEN[frage.richtig]}.`,
+						)
 	}
 	if (staff) {
 		const antwortenZahl = passenderStand
@@ -475,12 +556,13 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 					antworten: antwortenZahl,
 					gesamt,
 					text: alle
-						? 'Alle haben geantwortet.'
+						? t('Everyone has answered.', 'Alle haben geantwortet.')
 						: gesamt === null || gesamt === 0
-							? antwortenZahl === 1
-								? '1 hat geantwortet'
-								: `${antwortenZahl} haben geantwortet`
-							: `${antwortenZahl} von ${gesamt} haben geantwortet`,
+							? geantwortet(antwortenZahl)
+							: t(
+									`${antwortenZahl} of ${gesamt} have answered`,
+									`${antwortenZahl} von ${gesamt} haben geantwortet`,
+								),
 				}
 		const letzte = f + 1 >= n
 		const haupt = aufgeloest ? (letzte ? 'beenden' : 'weiter') : 'aufloesen'
@@ -509,7 +591,7 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 			? {
 					antworten: zahl,
 					gesamt: null,
-					text: zahl === 1 ? '1 hat geantwortet' : `${zahl} haben geantwortet`,
+					text: geantwortet(zahl),
 				}
 			: null,
 		fuss,

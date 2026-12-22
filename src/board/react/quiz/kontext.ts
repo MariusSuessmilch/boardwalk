@@ -2,6 +2,7 @@ import { createContext } from 'react'
 import type { BoardIdentity, KursState, QuizKanal } from '../../sync'
 import type { ConnectionStatus } from '../chrome/status'
 import { isStaffRole } from '../kurs/gating'
+import { t } from '../../../i18n'
 
 /**
  * Was die Quiz-Karte (und der Hinweis „Quiz läuft“) von der Board-Seite braucht. `BoardPage` stellt es um das Board:
@@ -35,7 +36,7 @@ export const STANDARD_QUIZ_KONTEXT: QuizKontextWert = {
 	status: 'connecting',
 	dev: false,
 	vorlage: false,
-	nurLesenHinweis: 'Du kannst das Quiz hier nur ansehen.',
+	nurLesenHinweis: t('You can only view the quiz here.', 'Du kannst das Quiz hier nur ansehen.'),
 }
 
 export const QuizKontext = createContext<QuizKontextWert>(STANDARD_QUIZ_KONTEXT)
@@ -62,7 +63,10 @@ export function baueQuizKontext(e: {
 		vorlage: e.ziel.art === 'vorlage',
 		nurLesenHinweis:
 			e.ziel.art === 'vorlage'
-				? 'In der Vorlage steuern Trainer das Quiz.'
-				: 'Du kannst das Quiz hier nur ansehen.',
+				? t(
+						'In the template, only trainers can run the quiz.',
+						'In der Vorlage steuern Trainer das Quiz.',
+					)
+				: t('You can only view the quiz here.', 'Du kannst das Quiz hier nur ansehen.'),
 	}
 }

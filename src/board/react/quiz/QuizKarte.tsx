@@ -26,6 +26,7 @@ import { quizFarben } from './farben'
 import { useKanalStand, useQuizStand, useQuizSteuerung } from './hooks'
 import { QuizKontext } from './kontext'
 import { lokaleSumme, lokalerStaffStand } from './lokal'
+import { t } from '../../../i18n'
 import './quiz.css'
 
 interface Props {
@@ -56,15 +57,15 @@ function merkeNamen(an: boolean): void {
 }
 
 const TEXTE: Record<QuizAktion, string> = {
-	starten: 'Quiz starten',
-	aufloesen: 'Auflösen',
-	weiter: 'Nächste Frage',
-	beenden: 'Quiz beenden',
-	zuruecksetzen: 'Zurücksetzen',
-	namen: 'Namen zeigen',
-	bestaetigen: 'Zurücksetzen',
-	abbrechen: 'Abbrechen',
-	nochmal: 'Noch einmal',
+	starten: t('Start quiz', 'Quiz starten'),
+	aufloesen: t('Show answer', 'Auflösen'),
+	weiter: t('Next question', 'Nächste Frage'),
+	beenden: t('End quiz', 'Quiz beenden'),
+	zuruecksetzen: t('Reset', 'Zurücksetzen'),
+	namen: t('Show names', 'Namen zeigen'),
+	bestaetigen: t('Reset', 'Zurücksetzen'),
+	abbrechen: t('Cancel', 'Abbrechen'),
+	nochmal: t('Try again', 'Noch einmal'),
 }
 
 /**
@@ -286,7 +287,7 @@ function Karte({
 						<div
 							className="quiz-raster"
 							role="radiogroup"
-							aria-label="Antworten"
+							aria-label={t('Answers', 'Antworten')}
 							onKeyDown={bewegeFokusInGruppe}
 						>
 							{a.antworten.map((x) => (
@@ -302,7 +303,7 @@ function Karte({
 					)}
 					{a.begruendung && (
 						<p className="quiz-warum">
-							<strong>Warum</strong> {a.begruendung}
+							<strong>{t('Why', 'Warum')}</strong> {a.begruendung}
 						</p>
 					)}
 				</>
@@ -389,9 +390,11 @@ function bewegeFokusInGruppe(e: KeyboardEvent<HTMLElement>) {
 function aktionText(x: QuizAktion, a: Ansicht, namenZeigen: boolean): string {
 	if (x !== 'namen') return TEXTE[x]
 	if (a.art === 'beendet') {
-		return namenZeigen ? 'Ergebnisse je Person ausblenden' : 'Ergebnisse je Person zeigen'
+		return namenZeigen
+			? t('Hide results per person', 'Ergebnisse je Person ausblenden')
+			: t('Show results per person', 'Ergebnisse je Person zeigen')
 	}
-	return namenZeigen ? 'Namen ausblenden' : 'Namen zeigen'
+	return namenZeigen ? t('Hide names', 'Namen ausblenden') : t('Show names', 'Namen zeigen')
 }
 
 function Punkte({ punkte }: { punkte: Ansicht['punkte'] }) {
@@ -409,7 +412,10 @@ function Bereit({ a }: { a: Ansicht }) {
 		<>
 			<h2 className="quiz-titel">{a.titel}</h2>
 			<p className="quiz-text">
-				Je Frage vier Antworten, eine davon ist richtig. Du antwortest für dich.
+				{t(
+					'Each question has four answers, and one of them is correct. You answer on your own.',
+					'Je Frage vier Antworten, eine davon ist richtig. Du antwortest für dich.',
+				)}
 			</p>
 			<ol className="quiz-nummern" aria-hidden="true">
 				{a.punkte.map((_, i) => (
@@ -469,7 +475,9 @@ function AntwortZeile({ x }: { x: AntwortAnsicht }) {
 					</p>
 				)}
 			</div>
-			<span className="quiz-zahl">{x.anzahl === null ? '' : `${x.anzahl} · ${x.prozent} %`}</span>
+			<span className="quiz-zahl">
+				{x.anzahl === null ? '' : t(`${x.anzahl} · ${x.prozent}%`, `${x.anzahl} · ${x.prozent} %`)}
+			</span>
 		</div>
 	)
 }
@@ -477,13 +485,19 @@ function AntwortZeile({ x }: { x: AntwortAnsicht }) {
 function Fehlt({ fehlt }: { fehlt: NonNullable<Ansicht['fehlt']> }) {
 	return (
 		<div className="quiz-fehlt-block">
-			<p className="quiz-fehlt-kopf">Fehlt noch: {fehlt.anzahl}</p>
+			<p className="quiz-fehlt-kopf">
+				{t(`Still missing: ${fehlt.anzahl}`, `Fehlt noch: ${fehlt.anzahl}`)}
+			</p>
 			{fehlt.namen.length > 0 && (
 				<ul className="quiz-fehlt" data-quiz-fehlt="">
 					{fehlt.namen.map((n) => (
 						<li key={n}>{n}</li>
 					))}
-					{fehlt.weitere > 0 && <li className="quiz-weitere">+ {fehlt.weitere} weitere</li>}
+					{fehlt.weitere > 0 && (
+						<li className="quiz-weitere">
+							{t(`+ ${fehlt.weitere} more`, `+ ${fehlt.weitere} weitere`)}
+						</li>
+					)}
 				</ul>
 			)}
 		</div>
@@ -493,7 +507,7 @@ function Fehlt({ fehlt }: { fehlt: NonNullable<Ansicht['fehlt']> }) {
 /** Platzhalter für „keine Antwort“: mittiger Punkt (kein Gedankenstrich), für Vorlesehilfen beschriftet. */
 function KeineAntwort() {
 	return (
-		<span role="img" aria-label="keine Antwort">
+		<span role="img" aria-label={t('no answer', 'keine Antwort')}>
 			·
 		</span>
 	)
@@ -518,7 +532,7 @@ function Beendet({ a, namenZeigen }: { a: Ansicht; namenZeigen: boolean }) {
 				data-richtig={e.richtig}
 				data-gesamt={e.gesamt}
 			>
-				<h2 className="quiz-ergebnis-ueber">Dein Ergebnis</h2>
+				<h2 className="quiz-ergebnis-ueber">{t('Your result', 'Dein Ergebnis')}</h2>
 				<p className="quiz-ergebnis-zahl">{e.text}</p>
 				<ol className="quiz-ergebnis-reihe">
 					{e.jeFrage.map((r, i) => (
@@ -529,7 +543,9 @@ function Beendet({ a, namenZeigen }: { a: Ansicht; namenZeigen: boolean }) {
 							) : (
 								<>
 									<span aria-hidden="true">{r === 'richtig' ? '✓' : '✗'}</span>
-									<span className="quiz-sr">{r === 'richtig' ? 'richtig' : 'falsch'}</span>
+									<span className="quiz-sr">
+										{r === 'richtig' ? t('correct', 'richtig') : t('wrong', 'falsch')}
+									</span>
 								</>
 							)}
 						</li>
@@ -540,10 +556,14 @@ function Beendet({ a, namenZeigen }: { a: Ansicht; namenZeigen: boolean }) {
 	}
 	const u = a.uebersicht
 	if (!u)
-		return a.rolle === 'staff' ? <p className="quiz-text">Die Ergebnisse kommen gleich.</p> : null
+		return a.rolle === 'staff' ? (
+			<p className="quiz-text">
+				{t('The results will be here in a moment.', 'Die Ergebnisse kommen gleich.')}
+			</p>
+		) : null
 	return (
 		<div className="quiz-uebersicht" data-quiz-uebersicht="">
-			<h2 className="quiz-ergebnis-ueber">Je Frage</h2>
+			<h2 className="quiz-ergebnis-ueber">{t('Per question', 'Je Frage')}</h2>
 			<ol className="quiz-je-frage">
 				{u.jeFrage.map((f, i) => (
 					<li key={i}>
@@ -552,10 +572,10 @@ function Beendet({ a, namenZeigen }: { a: Ansicht; namenZeigen: boolean }) {
 							<span className="quiz-balken-fuell" style={{ width: `${f.prozent}%` }} />
 						</span>
 						<span className="quiz-je-text">
-							{f.antworten ? `${f.prozent} %` : <KeineAntwort />}
+							{f.antworten ? t(`${f.prozent}%`, `${f.prozent} %`) : <KeineAntwort />}
 						</span>
 						<span className="quiz-je-klein">
-							{f.richtig} von {f.antworten}
+							{t(`${f.richtig} of ${f.antworten}`, `${f.richtig} von ${f.antworten}`)}
 						</span>
 					</li>
 				))}
@@ -578,7 +598,7 @@ function Beendet({ a, namenZeigen }: { a: Ansicht; namenZeigen: boolean }) {
 													{i + 1}
 												</th>
 											))}
-											<th scope="col">Richtig</th>
+											<th scope="col">{t('Correct', 'Richtig')}</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -597,7 +617,11 @@ function Beendet({ a, namenZeigen }: { a: Ansicht; namenZeigen: boolean }) {
 								</table>
 							))}
 					</div>
-					{u.personen.weitere > 0 && <p className="quiz-weitere">+ {u.personen.weitere} weitere</p>}
+					{u.personen.weitere > 0 && (
+						<p className="quiz-weitere">
+							{t(`+ ${u.personen.weitere} more`, `+ ${u.personen.weitere} weitere`)}
+						</p>
+					)}
 				</div>
 			)}
 		</div>
