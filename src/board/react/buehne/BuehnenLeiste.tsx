@@ -4,6 +4,7 @@ import { LeitfadenFensterIcon, WerkzeugleisteIcon } from '../chrome/icons'
 import { useBoard, useEditorState } from '../editor/context'
 import { FollowAllToggle } from '../kurs/StaffToggles'
 import { TOOL_ICONS } from '../ToolBar'
+import { t } from '../../../i18n'
 
 interface Props {
 	kurs: KursState | null
@@ -58,7 +59,7 @@ export function BuehnenLeiste({
 	const laserErlaubt = useEditorState((_s, e) => e.isStaff())
 
 	return (
-		<div className="buehne-leiste" role="group" aria-label="Bühne">
+		<div className="buehne-leiste" role="group" aria-label={t('Presentation', 'Bühne')}>
 			<div className="buehne-leiste-inhalt">
 				<span className="ui-sep" />
 				{laserErlaubt && (
@@ -80,8 +81,12 @@ export function BuehnenLeiste({
 					className="ui-btn"
 					data-buehne-werkzeuge=""
 					aria-pressed={werkzeuge}
-					aria-label="Werkzeuge"
-					title={werkzeuge ? 'Werkzeuge ausblenden' : 'Werkzeuge einblenden (für Anmerkungen)'}
+					aria-label={t('Tools', 'Werkzeuge')}
+					title={
+						werkzeuge
+							? t('Hide tools', 'Werkzeuge ausblenden')
+							: t('Show tools (for annotations)', 'Werkzeuge einblenden (für Anmerkungen)')
+					}
 					onPointerDown={keepFocus}
 					onClick={onWerkzeuge}
 				>
@@ -93,8 +98,11 @@ export function BuehnenLeiste({
 						type="button"
 						className="ui-btn"
 						data-buehne-leitfaden=""
-						aria-label="Leitfaden im eigenen Fenster"
-						title="Leitfaden im eigenen Fenster: auf einen zweiten Bildschirm ziehen, dort ist er beim Teilen nicht im Bild"
+						aria-label={t('Trainer guide in a separate window', 'Leitfaden im eigenen Fenster')}
+						title={t(
+							'Trainer guide in a separate window: drag it to a second screen, where others do not see it when you share your screen',
+							'Leitfaden im eigenen Fenster: auf einen zweiten Bildschirm ziehen, dort ist er beim Teilen nicht im Bild',
+						)}
 						onPointerDown={keepFocus}
 						onClick={() => {
 							if (oeffneLeitfadenFenster()) onLeitfadenFenster()

@@ -8,6 +8,7 @@ import { useSession } from './hooks'
 import { ClockIcon, PauseIcon, PlayIcon, ResetIcon } from './icons'
 import { AlarmWatcher, TIMER_FLASH_MS, TIMER_PRESETS, isAlarmFresh, timerDisplay } from './timer'
 import { kursWrite } from './write'
+import { t } from '../../../i18n'
 
 /** − / + stellen die Dauer in Minutenschritten; unter einer Minute geht es nicht. */
 const STEP_S = 60
@@ -209,7 +210,11 @@ export function TimerControl({ kurs, staff, synced }: Props) {
 			)}
 			<span className="ui-sep" />
 			{open && canControl && (
-				<div className="ui-popover kurs-timer-pop" role="dialog" aria-label="Timer einstellen">
+				<div
+					className="ui-popover kurs-timer-pop"
+					role="dialog"
+					aria-label={t('Set timer', 'Timer einstellen')}
+				>
 					<div className="kurs-timer-dial">
 						{!timer.running && !paused && (
 							<button
@@ -217,8 +222,8 @@ export function TimerControl({ kurs, staff, synced }: Props) {
 								className="ui-btn"
 								data-kurs-staff=""
 								data-kurs-timer-minus=""
-								aria-label="Eine Minute weniger"
-								title="Eine Minute weniger"
+								aria-label={t('One minute less', 'Eine Minute weniger')}
+								title={t('One minute less', 'Eine Minute weniger')}
 								disabled={!canStep || durationS <= MIN_S}
 								onClick={() => stepDuration(-STEP_S)}
 							>
@@ -230,7 +235,7 @@ export function TimerControl({ kurs, staff, synced }: Props) {
 								ref={inputRef}
 								className="kurs-timer-input"
 								value={draft}
-								aria-label="Timer-Dauer"
+								aria-label={t('Timer duration', 'Timer-Dauer')}
 								placeholder="5 / 45 / 530"
 								onChange={(e) => setDraft(e.target.value)}
 								onKeyDown={(e) => {
@@ -251,7 +256,10 @@ export function TimerControl({ kurs, staff, synced }: Props) {
 								className="kurs-timer-big"
 								data-kurs-staff=""
 								data-kurs-timer-edit=""
-								title="Dauer eingeben (z. B. 5, 45, 530 oder 05:30; Enter startet)"
+								title={t(
+									'Enter a duration (for example 5, 45, 530 or 05:30). Press Enter to start',
+									'Dauer eingeben (z. B. 5, 45, 530 oder 05:30; Enter startet)',
+								)}
 								onClick={startEditing}
 							>
 								{text}
@@ -263,8 +271,8 @@ export function TimerControl({ kurs, staff, synced }: Props) {
 								className="ui-btn"
 								data-kurs-staff=""
 								data-kurs-timer-plus=""
-								aria-label="Eine Minute mehr"
-								title="Eine Minute mehr"
+								aria-label={t('One minute more', 'Eine Minute mehr')}
+								title={t('One minute more', 'Eine Minute mehr')}
 								disabled={!canStep}
 								onClick={() => stepDuration(STEP_S)}
 							>
@@ -273,7 +281,11 @@ export function TimerControl({ kurs, staff, synced }: Props) {
 						)}
 					</div>
 					{atRest && (
-						<div className="kurs-timer-presets" role="group" aria-label="Dauer wählen">
+						<div
+							className="kurs-timer-presets"
+							role="group"
+							aria-label={t('Choose a duration', 'Dauer wählen')}
+						>
 							{TIMER_PRESETS.map((p) => (
 								<button
 									key={p.seconds}
@@ -296,14 +308,14 @@ export function TimerControl({ kurs, staff, synced }: Props) {
 							onClick={toggle}
 						>
 							{timer.running ? <PauseIcon /> : <PlayIcon />}
-							{timer.running ? 'Pause' : paused ? 'Weiter' : 'Start'}
+							{timer.running ? 'Pause' : paused ? t('Resume', 'Weiter') : 'Start'}
 						</button>
 						<button
 							type="button"
 							className="ui-btn"
 							data-kurs-staff=""
-							aria-label="Timer zurücksetzen"
-							title="Zurücksetzen"
+							aria-label={t('Reset timer', 'Timer zurücksetzen')}
+							title={t('Reset', 'Zurücksetzen')}
 							disabled={atRest}
 							onClick={() => kursWrite(() => kurs.setTimer(timer.durationMs))}
 						>

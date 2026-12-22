@@ -12,6 +12,7 @@ import {
 } from '../../sync'
 import type { CameraController } from '../camera-controller'
 import { countViewers } from './viewers'
+import { locale } from '../../../i18n'
 
 /**
  * Lesende Hooks auf Kurs-Zustand und Presence. Alle über useSyncExternalStore mit Schnappschüssen, die nur bei
@@ -86,7 +87,7 @@ export function useSession(kurs: KursState | null): SessionSnapshot {
 export function peopleOf(peers: readonly Peer[]): PresenceUser[] {
 	const byId = new Map<string, PresenceUser>()
 	for (const peer of peers) if (!byId.has(peer.user.id)) byId.set(peer.user.id, peer.user)
-	return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'))
+	return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, locale))
 }
 
 const NO_PEOPLE: readonly PresenceUser[] = []
