@@ -774,10 +774,11 @@ describe('QuizKarte: lokaler Lauf (Dev) und Probelauf in der Vorlage', () => {
 		expect(senden).toHaveBeenCalledTimes(1)
 	})
 
-	it('Kurs-Board als Trainer: Antworten nicht klickbar, keine Zeile', async () => {
+	it('Kurs-Board als Trainer: Antworten nicht klickbar und nicht als Knöpfe gezeigt, mit Hinweis', async () => {
 		const { ansicht, senden } = aufbau({ staff: true, steuerung: steuerung('frage', 1) })
 		await bereit(ansicht.container)
-		expect(hinweis(ansicht.container)).toBeNull()
+		expect(hinweis(ansicht.container)).toContain('Gruppenlink in einem privaten Fenster')
+		expect(ansicht.container.querySelector('.quiz-karte[data-leitung]')).not.toBeNull()
 		fireEvent.click(antwortKnopf(ansicht.container, 0))
 		expect(senden).not.toHaveBeenCalled()
 	})

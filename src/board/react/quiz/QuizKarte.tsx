@@ -127,7 +127,12 @@ export function Karte({
 }) {
 	const meldung = a.art === 'fehler' || a.art === 'geaendert'
 	return (
-		<section className="quiz-karte" data-art={a.art} onClick={gibFokusNachZeigerklickAb}>
+		<section
+			className="quiz-karte"
+			data-art={a.art}
+			data-leitung={(a.art === 'frage' && a.rolle === 'staff' && !a.status) || undefined}
+			onClick={gibFokusNachZeigerklickAb}
+		>
 			<header className="quiz-kopf">
 				<p className="quiz-ueber">{a.ueberzeile}</p>
 				{a.punkte.length > 0 && a.art !== 'bereit' && <Punkte punkte={a.punkte} />}
@@ -281,10 +286,15 @@ function Bereit({ a }: { a: Ansicht }) {
 		<>
 			<h2 className="quiz-titel">{a.titel}</h2>
 			<p className="quiz-text">
-				{t(
-					'Each question has four answers, and one of them is right. You answer on your own.',
-					'Je Frage vier Antworten, eine davon ist richtig. Du antwortest für dich.',
-				)}
+				{a.rolle === 'staff' && !a.hinweis
+					? t(
+							'Each question has four answers, and one of them is right. Your group answers, you lead the quiz.',
+							'Je Frage vier Antworten, eine davon ist richtig. Deine Gruppe antwortet, du leitest das Quiz.',
+						)
+					: t(
+							'Each question has four answers, and one of them is right. You answer on your own.',
+							'Je Frage vier Antworten, eine davon ist richtig. Du antwortest für dich.',
+						)}
 			</p>
 			<ol className="quiz-nummern" aria-hidden="true">
 				{a.punkte.map((_, i) => (

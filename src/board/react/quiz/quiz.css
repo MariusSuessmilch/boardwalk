@@ -161,6 +161,14 @@
 	opacity: 1;
 	color: inherit;
 }
+/* Wer das Quiz leitet, antwortet nicht: Die Antworten sehen dann nicht wie Knöpfe aus. */
+.quiz-karte[data-leitung] .quiz-antwort {
+	border-color: transparent;
+	background: var(--quiz-tint);
+}
+.quiz-karte[data-leitung] .quiz-buchstabe {
+	background: #fff;
+}
 .quiz-antwort:not(:disabled):hover {
 	border-color: var(--quiz-dunkel);
 }

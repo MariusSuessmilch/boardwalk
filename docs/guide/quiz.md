@@ -22,7 +22,7 @@ Add a quiz with [5] questions about [looking after a sourdough starter] after th
 
 - Only you can see who gave which answer. Click **Show names** for that, and leave it off while you share your screen.
 - A quiz has up to 20 questions, always with four answers.
-- Try the quiz alone first: open the template of your course in the menu ☰ and answer it there. These answers are not kept for your groups.
+- You lead the quiz, so you cannot click an answer yourself. To try it alone, open the link of your group in a private window and answer there, or open the template of your course in the menu ☰. Answers in the template are not kept for your groups.
 - With **Reset** you can play the quiz again with the same group.
 
 ## You can also say

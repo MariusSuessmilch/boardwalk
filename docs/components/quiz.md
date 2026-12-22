@@ -110,7 +110,7 @@ You can take this paragraph into the slide's trainer guide and adapt it (it is a
 ## Limits
 
 - The correct answer is in the question file, and that is a publicly retrievable file on the server. Anyone who knows the address can read the solution. The quiz is meant for learning checks, not for graded exams.
-- The course lead (trainer and freelancer) does not play along in a course board and does not count in the results. Only in the template do they answer, as a try-out.
+- The course lead (trainer and freelancer) does not play along in a course board and does not count in the results. While a question is open, the card tells them so and shows the answers without button frames. Only in the template do they answer, as a try-out.
 - The print view shows only the still image, no card and no results.
 - The run is stored per board on the server (with names and answers) and stays until the course lead resets it or the board is reset.
 - The still image and the card read the accent colour of the slide. If the dark variant is too light for text (contrast below 3), the card shows the header line in dark grey and the still image in the dark variant. When the card loads, this one line then changes colour.

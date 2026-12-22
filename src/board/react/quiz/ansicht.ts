@@ -141,6 +141,15 @@ export const HINWEIS_PROBELAUF = t(
 	'Trial run in the template. Course boards start without these answers.',
 	'Probelauf in der Vorlage. Kurs-Boards starten ohne diese Antworten.',
 )
+/** Zeile auf der Karte für Staff im Kurs-Board: warum sich hier keine Antwort anklicken lässt. */
+export const HINWEIS_LEITUNG = t(
+	'You lead the quiz. Your group answers on their own devices.',
+	'Du leitest das Quiz. Deine Gruppe antwortet auf ihren eigenen Geräten.',
+)
+export const HINWEIS_LEITUNG_ALLEIN = t(
+	'Your group answers here. To try it yourself, open the group link in a private window.',
+	'Hier antwortet deine Gruppe. Zum Ausprobieren öffne den Gruppenlink in einem privaten Fenster.',
+)
 
 const NICHT_GESENDET = t(
 	'Not sent. Tap your answer again.',
@@ -570,6 +579,12 @@ export function quizAnsicht(e: AnsichtEingabe): Ansicht {
 			hauptAktion: kannSteuern ? haupt : null,
 			status: mitspielen ? status : null,
 			fuss: nurLesen ?? (mitspielen ? fuss : null),
+			hinweis:
+				mitspielen || aufgeloest || nurLesen
+					? hinweis
+					: gesamt
+						? HINWEIS_LEITUNG
+						: HINWEIS_LEITUNG_ALLEIN,
 		})
 	}
 

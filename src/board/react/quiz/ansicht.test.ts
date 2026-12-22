@@ -289,9 +289,9 @@ describe('quizAnsicht: Frage läuft, Staff', () => {
 		expect(a.aktionen).toEqual(['abbrechen', 'bestaetigen'])
 	})
 
-	it('im Kurs-Board kein Hinweis und keine Antwortknöpfe', () => {
+	it('im Kurs-Board sagt eine Zeile, wer antwortet; keine Antwortknöpfe', () => {
 		const a = quizAnsicht(staffEingabe())
-		expect(a.hinweis).toBeNull()
+		expect(a.hinweis).toBe('Du leitest das Quiz. Deine Gruppe antwortet auf ihren eigenen Geräten.')
 		expect(a.status).toBeNull()
 		expect(a.antworten.every((x) => x.gesperrt)).toBe(true)
 	})
@@ -375,10 +375,12 @@ describe('quizAnsicht: Staff spielt mit (Vorlage, lokaler Lauf)', () => {
 		expect(a.status?.art).toBe('offline')
 	})
 
-	it('Kurs-Board als Trainer: wie bisher, nichts klickbar, keine Zeile', () => {
+	it('Kurs-Board als Trainer ohne Gruppe: nichts klickbar, die Zeile nennt den Weg zum Ausprobieren', () => {
 		const a = quizAnsicht(vorlage({ vorlage: false }))
 		expect(a.antworten.every((x) => x.gesperrt)).toBe(true)
-		expect(a.hinweis).toBeNull()
+		expect(a.hinweis).toBe(
+			'Hier antwortet deine Gruppe. Zum Ausprobieren öffne den Gruppenlink in einem privaten Fenster.',
+		)
 		expect(a.status).toBeNull()
 		expect(a.fuss).toBeNull()
 	})
