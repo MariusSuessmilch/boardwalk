@@ -1,6 +1,6 @@
 # Course boards: operation
 
-Course boards are dedicated, permanent boards per module and group (room `k-<datum>-<modul>-<6 Hex>`), created from the template (room `vorlage`). Participants join via the group link `/g/<token>`. Structure and protocol: `docs/board-protocol.md`, section „Kurs-Boards“. Code: `server/board/kurs-boards.ts`, `inhalte.ts`, `kopie.ts`, `kurs-board-routes.ts`.
+Course boards are dedicated, permanent boards per module and group (room `k-<datum>-<modul>-<6 Hex>`), created from the template (room `vorlage`). Participants join via the group link `/g/<token>`. Structure and protocol: `docs/board-protocol.md`, section "Course boards". Code: `server/board/kurs-boards.ts`, `inhalte.ts`, `kopie.ts`, `kurs-board-routes.ts`.
 
 ## Where the data is
 
@@ -23,26 +23,30 @@ docker exec $(docker compose ps -q sync) sh -c 'ls server/data/inhalte server/da
 
 ## Creating fails
 
-| Message in the panel                                      | Status | Cause and remedy                                                                                                                                                |
-| --------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| „Die Folien des Moduls konnten nicht geholt werden. …“    | 502    | When creating, the sync container fetches the manifest and all files of the module over HTTP. See below.                                                        |
-| „Das Board konnte nicht aus der Vorlage angelegt werden.“ | 500    | Copying the template failed (disk full, file not readable). Cause in the log: `Kurs-Board: Kopie der Vorlage fehlgeschlagen`. Nothing is left behind.           |
-| „Das Board konnte nicht angelegt werden.“                 | 500    | Entry in `kurs-boards.json` cannot be written (permissions, disk, or the file is unreadable and is never overwritten). The copied room folder is removed again. |
-| 400 with `feld`                                           | 400    | Input invalid (module, date `JJJJ-MM-TT`, trainer or group 1 to 40 characters without control characters).                                                      |
+| Message in the panel                            | Status | Cause and remedy                                                                                                                                                |
+| ----------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Could not fetch the slides of this course. …"  | 502    | When creating, the sync container fetches the manifest and all files of the module over HTTP. See below.                                                        |
+| "Could not create the board from the template." | 500    | Copying the template failed (disk full, file not readable). Cause in the log: `Kurs-Board: Kopie der Vorlage fehlgeschlagen`. Nothing is left behind.           |
+| "Could not create the board."                   | 500    | Entry in `kurs-boards.json` cannot be written (permissions, disk, or the file is unreadable and is never overwritten). The copied room folder is removed again. |
+| 400 with `feld`                                 | 400    | Input invalid (module, date `YYYY-MM-DD`, trainer or group 1 to 40 characters without control characters).                                                      |
 
-**Checking a 502.** Log with the reason: `docker compose logs sync 2>&1 | grep "Folien einfrieren"`. Usually `HTTP 404/…` or `fetch failed` for `<basis>/board-content/<modul>/manifest.json`; „Datei fehlt oder ist nicht lesbar: /board-content/…“ (file missing or not readable) means the manifest names a file that the web container does not serve.
+**Checking a 502.** Log with the reason: `docker compose logs sync 2>&1 | grep "Folien einfrieren"`. Usually `HTTP 404/…` or `fetch failed` for `<basis>/board-content/<modul>/manifest.json`; the German log text `Datei fehlt oder ist nicht lesbar: /board-content/…` (file missing or not readable) means the manifest names a file that the web container does not serve.
 
 1. The source is determined by `INHALT_BASE_URL`, otherwise (the sync image has no `public/`) `http://web:8080`. In `docker-compose.yml`, `INHALT_BASE_URL=http://web:8080` is set, nginx's internal port 8080 (second `server` block in `nginx.conf`, only `/board-content/`, no session needed there, no port to the outside), because on port 80 `/board-content/` needs a session; change it only if the slides are located elsewhere.
 2. Reachable from the sync container? `docker exec $(docker compose ps -q sync) wget -qO- http://web:8080/board-content/<modul>/manifest.json | head -c 200`
 3. Is the web container running and does the image contain `board-content/<modul>/`? `docker compose ps`, `docker compose exec web ls /usr/share/nginx/html/board-content`. After an import without rebuilding the web image, the module is missing.
 
+## New slides on an existing board
+
+A course board keeps the slides from the time it was created. After the course was corrected and deployed, staff bring the current slides to a board: ☰ → "Course boards …" → "Update slides" at the board (trainers on every board, freelancers only on boards they created). The group link, notes, drawings and quiz results stay, notes move with their slide, and notes of removed slides move below the board. Open pages reload when the person is not typing. The old version folder in `inhalte/` is removed ten minutes later if no board uses it. Protocol: `docs/board-protocol.md`, "Updating the slides".
+
 ## Deleting a course board
 
-**In the interface (normal way).** ☰ → „Kurs-Boards …“ → „Löschen“ at the board → type the exact name of the board → „Endgültig löschen“. Trainers see the button on every board, freelancers only on boards they created; participants and guests cannot delete. Templates cannot be deleted. Notes, drawings, files and quiz results (with names) of the group are removed and cannot be restored (the deploy backups in `<backup-dir>/` may still hold a copy: old backups are only removed at the next successful deploy, so copies can be older than 7 days, see `rollback.md`). The group link stops working at once, guests on the board are disconnected at once; after a reload of the board they see the not-signed-in screen, and the group link shows „Dieser Link gilt nicht mehr.“. Images that were pasted from the deleted board into other boards stop working there. Whoever deletes the board they are looking at lands on the template.
+**In the interface (normal way).** ☰ → "Course boards …" → "Delete" at the board → type the exact name of the board → "Delete for good". Trainers see the button on every board, freelancers only on boards they created; participants and guests cannot delete. Templates cannot be deleted. Notes, drawings, files and quiz results (with names) of the group are removed and cannot be restored (the deploy backups in `<backup-dir>/` may still hold a copy: old backups are only removed at the next successful deploy, so copies can be older than 7 days, see `rollback.md`). The group link stops working at once, guests on the board are disconnected at once; after a reload of the board they see the not-signed-in screen, and the group link shows "This link no longer works.". Images that were pasted from the deleted board into other boards stop working there. Whoever deletes the board they are looking at lands on the template.
 
 What the server does, in this order: removes the entry from `kurs-boards.json` and remembers the id there (key `geloescht`, ids are never reused), closes all connections of the board and unloads its documents without writing them back, removes the folder `board/<id>/`, removes `inhalte/<stand>/` if no other board uses the same version. The log has one line `Kurs-Board gelöscht` (board id, module, role, result).
 
-If the interface says „Das Board ist gelöscht, aber seine Dateien konnten nicht entfernt werden“, the board is already unreachable, but the folder is still on the disk. Find the cause in the log (`docker compose logs sync 2>&1 | grep "Dateien nach dem Löschen nicht entfernt"`, it names the board id) and remove the folder by hand: `docker compose exec sync rm -rf server/data/board/<id>`. Nothing else is needed; the entry is gone and the folder is only an orphan.
+If the interface says "The board is deleted, but its files could not be removed. …", the board is already unreachable, but the folder is still on the disk. Find the cause in the log (`docker compose logs sync 2>&1 | grep "Dateien nach dem Löschen nicht entfernt"`, it names the board id) and remove the folder by hand: `docker compose exec sync rm -rf server/data/board/<id>`. Nothing else is needed; the entry is gone and the folder is only an orphan.
 
 **By hand (fallback)**, for example if the interface is not reachable. The server keeps `kurs-boards.json` in memory and writes it back completely on every change; so only change the file while the sync container is stopped.
 
@@ -76,7 +80,7 @@ docker exec $(docker compose ps -q sync) du -sh server/data/inhalte/* server/dat
 
 ## Disk space: files on the board
 
-Everyone with write access puts files on the board: videos up to 50 MB, images and PDFs up to 20 MB, Office up to 20 MB, text and code up to 5 MB. Per room, 500 MB still applies (`413` with „Der Speicherplatz dieses Boards ist voll“, the storage of this board is full), which is enough for about ten videos. Every course board is its own room with its own quota and **copies all files of the template when it is created** (videos too): if the template holds 200 MB of videos, every new course board costs 200 MB of disk. Check the free space before creating many boards and before a deploy; files that no board references any more are cleaned up by the hourly cleanup after 24 h.
+Everyone with write access puts files on the board: videos up to 50 MB, images and PDFs up to 20 MB, Office up to 20 MB, text and code up to 5 MB. Per room, 500 MB still applies (`413`; the board says "This board has no storage space left. Please tell your trainer."), which is enough for about ten videos. Every course board is its own room with its own quota and **copies all files of the template when it is created** (videos too): if the template holds 200 MB of videos, every new course board costs 200 MB of disk. Check the free space before creating many boards and before a deploy; files that no board references any more are cleaned up by the hourly cleanup after 24 h.
 
 ```bash
 df -h /var/lib/docker
@@ -85,7 +89,7 @@ docker exec $(docker compose ps -q sync) sh -c 'du -sh server/data/board/*/asset
 
 ## Port 3002 only on 127.0.0.1
 
-The group link limits requests per IP (120 per minute). The IP comes from `X-Real-IP`, which nginx sets and overwrites (behind Caddy it takes the browser address from `X-Forwarded-For`, trusted only from the Docker network). Anyone who could address port 3002 directly could choose `X-Real-IP` freely and bypass the limit. That is why `docker-compose.yml` publishes the sync server only on the local address of the host; the port is needed only for healthchecks and troubleshooting from the host (nginx reaches `sync:3002` over the Docker network):
+The group link limits requests per IP (120 per minute). The IP comes from `X-Real-IP`, which counts only when the request comes from a loopback or private network address and which nginx sets and overwrites (behind Caddy it takes the browser address from `X-Forwarded-For`, trusted only from the Docker network). Anyone who could address port 3002 directly from such a network could choose `X-Real-IP` freely and bypass the limit. That is why `docker-compose.yml` publishes the sync server only on the local address of the host; the port is needed only for healthchecks and troubleshooting from the host (nginx reaches `sync:3002` over the Docker network):
 
 ```yaml
 ports:
