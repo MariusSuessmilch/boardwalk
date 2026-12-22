@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { LANGUAGES, language, switchLanguage } from '../../../i18n'
+import { LANGUAGES, language, switchLanguage, t } from '../../../i18n'
 import '../board.css'
 import '../chrome/chrome.css'
 import './gruppe.css'
@@ -32,7 +32,10 @@ function wartezeit(res: Response): number {
 	return Number.isFinite(s) && s >= 1 ? Math.ceil(s) : 1
 }
 const zuViele = (s: number) =>
-	`Zu viele Versuche, bitte in ${s} ${s === 1 ? 'Sekunde' : 'Sekunden'} noch einmal.`
+	t(
+		`Too many attempts. Please try again in ${s} ${s === 1 ? 'second' : 'seconds'}.`,
+		`Zu viele Versuche, bitte in ${s} ${s === 1 ? 'Sekunde' : 'Sekunden'} noch einmal.`,
+	)
 
 type Stand =
 	| { art: 'laden' }
@@ -67,7 +70,7 @@ export default function GruppenBeitritt() {
 
 	useEffect(() => {
 		if (!token) {
-			document.title = 'Gruppenlink'
+			document.title = t('Group link', 'Gruppenlink')
 			return
 		}
 		let alive = true
@@ -80,7 +83,10 @@ export default function GruppenBeitritt() {
 				if (!res.ok)
 					return setStand({
 						art: 'fehler',
-						text: 'Der Link konnte gerade nicht geprüft werden. Bitte versuche es noch einmal.',
+						text: t(
+							'The link could not be checked right now. Please try again.',
+							'Der Link konnte gerade nicht geprüft werden. Bitte versuche es noch einmal.',
+						),
 					})
 				const daten = (await res.json().catch(() => null)) as {
 					board?: { name?: string; id?: string }
@@ -91,7 +97,10 @@ export default function GruppenBeitritt() {
 				if (!daten?.board?.name)
 					return setStand({
 						art: 'fehler',
-						text: 'Der Link konnte gerade nicht geprüft werden. Bitte versuche es noch einmal.',
+						text: t(
+							'The link could not be checked right now. Please try again.',
+							'Der Link konnte gerade nicht geprüft werden. Bitte versuche es noch einmal.',
+						),
 					})
 				document.title = daten.board.name
 				if (daten.staff) setStand({ art: 'trainer', boardId: daten.board.id })
@@ -104,7 +113,10 @@ export default function GruppenBeitritt() {
 				if (!alive) return
 				setStand({
 					art: 'fehler',
-					text: 'Keine Verbindung. Bitte prüfe dein Netz und versuche es noch einmal.',
+					text: t(
+						'No connection. Please check your network and try again.',
+						'Keine Verbindung. Bitte prüfe dein Netz und versuche es noch einmal.',
+					),
 				})
 			},
 		)
@@ -115,19 +127,26 @@ export default function GruppenBeitritt() {
 
 	return (
 		<div className="board-root">
-			{stand.art === 'laden' && <Hinweis titel="Link wird geprüft …" />}
-			{stand.art === 'weiter' && <Hinweis titel="Du wirst zum Board weitergeleitet …" />}
+			{stand.art === 'laden' && <Hinweis titel={t('Checking the link …', 'Link wird geprüft …')} />}
+			{stand.art === 'weiter' && (
+				<Hinweis titel={t('Taking you to the board …', 'Du wirst zum Board weitergeleitet …')} />
+			)}
 			{stand.art === 'unbekannt' && (
-				<Hinweis titel="Dieser Link gilt nicht mehr.">
-					<p>Frag deinen Trainer nach dem aktuellen Link zum Board.</p>
+				<Hinweis titel={t('This link no longer works.', 'Dieser Link gilt nicht mehr.')}>
+					<p>
+						{t(
+							'Ask your trainer for the current link to the board.',
+							'Frag deinen Trainer nach dem aktuellen Link zum Board.',
+						)}
+					</p>
 				</Hinweis>
 			)}
 			{stand.art === 'trainer' && <TrainerHinweis boardId={stand.boardId} />}
 			{stand.art === 'fehler' && (
-				<Hinweis titel="Das hat nicht geklappt.">
+				<Hinweis titel={t('That did not work.', 'Das hat nicht geklappt.')}>
 					<p role="alert">{stand.text}</p>
 					<button type="button" className="gruppe-knopf" onClick={() => setVersuch((v) => v + 1)}>
-						Noch einmal versuchen
+						{t('Try again', 'Noch einmal versuchen')}
 					</button>
 				</Hinweis>
 			)}
@@ -160,10 +179,15 @@ function LanguageChoice() {
 function TrainerHinweis({ boardId }: { boardId?: string }) {
 	const ziel = boardId && /^k-[A-Za-z0-9-]+$/.test(boardId) ? `/?board=${boardId}` : '/'
 	return (
-		<Hinweis titel="Du bist als Trainer angemeldet.">
-			<p>Diesen Link brauchst du nicht. Du kannst das Board direkt öffnen.</p>
+		<Hinweis titel={t('You are signed in as a trainer.', 'Du bist als Trainer angemeldet.')}>
+			<p>
+				{t(
+					'You do not need this link. You can open the board directly.',
+					'Diesen Link brauchst du nicht. Du kannst das Board direkt öffnen.',
+				)}
+			</p>
 			<a className="gruppe-knopf" href={ziel}>
-				Board öffnen
+				{t('Open board', 'Board öffnen')}
 			</a>
 		</Hinweis>
 	)
@@ -192,7 +216,12 @@ function Formular({
 		if (sendet) return
 		const sauber = name.trim()
 		if (sauber.length < 1 || sauber.length > NAME_MAX) {
-			setFehler(`Bitte gib einen Namen mit 1 bis ${NAME_MAX} Zeichen ein.`)
+			setFehler(
+				t(
+					`Please enter a name with 1 to ${NAME_MAX} characters.`,
+					`Bitte gib einen Namen mit 1 bis ${NAME_MAX} Zeichen ein.`,
+				),
+			)
 			feld.current?.focus()
 			return
 		}
@@ -213,13 +242,27 @@ function Formular({
 			if (res.status === 409) return onTrainer()
 			if (res.status === 400)
 				setFehler(
-					'Dieser Name enthält Zeichen, die hier nicht gehen (zum Beispiel manche Emojis). Bitte ändere ihn.',
+					t(
+						'This name contains characters that do not work here (for example some emojis). Please change it.',
+						'Dieser Name enthält Zeichen, die hier nicht gehen (zum Beispiel manche Emojis). Bitte ändere ihn.',
+					),
 				)
 			else if (res.status === 404) return window.location.reload()
 			else if (res.status === 429) setFehler(zuViele(wartezeit(res)))
-			else setFehler('Das hat nicht geklappt. Bitte versuche es noch einmal.')
+			else
+				setFehler(
+					t(
+						'That did not work. Please try again.',
+						'Das hat nicht geklappt. Bitte versuche es noch einmal.',
+					),
+				)
 		} catch {
-			setFehler('Keine Verbindung. Bitte prüfe dein Netz und versuche es noch einmal.')
+			setFehler(
+				t(
+					'No connection. Please check your network and try again.',
+					'Keine Verbindung. Bitte prüfe dein Netz und versuche es noch einmal.',
+				),
+			)
 		}
 		setSendet(false)
 	}
@@ -228,7 +271,7 @@ function Formular({
 		<div className="board-screen gruppe-seite">
 			<h1>{board}</h1>
 			<form className="gruppe-form" onSubmit={absenden} noValidate>
-				<label htmlFor="gruppe-name">Dein Name</label>
+				<label htmlFor="gruppe-name">{t('Your name', 'Dein Name')}</label>
 				<input
 					id="gruppe-name"
 					ref={feld}
@@ -246,10 +289,13 @@ function Formular({
 					</p>
 				)}
 				<p id="gruppe-hinweis" className="gruppe-hinweis">
-					Dein Name ist für die Gruppe auf dem Board sichtbar.
+					{t(
+						'The group on the board can see your name.',
+						'Dein Name ist für die Gruppe auf dem Board sichtbar.',
+					)}
 				</p>
 				<button type="submit" className="gruppe-knopf" disabled={sendet}>
-					Beitreten
+					{t('Join', 'Beitreten')}
 				</button>
 			</form>
 		</div>
