@@ -29,6 +29,8 @@ services:
       - BOARD_TIMEZONE=${BOARD_TIMEZONE:-}
       # off = the course upload API refuses every write (403); on or empty = accepts them
       - BOARD_UPLOADS=${BOARD_UPLOADS:-}
+      # Default language of the interface and of server messages: en (also when empty) or de
+      - BOARD_LANGUAGE=${BOARD_LANGUAGE:-}
     volumes:
       - auth-data:/app/server/data
     healthcheck:
@@ -42,6 +44,8 @@ services:
     build:
       context: .
       target: web
+      args:
+        - BOARD_LANGUAGE=${BOARD_LANGUAGE:-}
     restart: unless-stopped
     logging: *logging
     # kein Port nach außen: Caddy (unten) nimmt 80 und 443 und reicht an nginx weiter; 8080 nur für den

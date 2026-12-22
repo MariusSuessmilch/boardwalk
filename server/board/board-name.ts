@@ -12,8 +12,12 @@ export const BOARD_NAME_PLACEHOLDERS = ['date', 'course', 'trainer', 'group'] as
 
 export type BoardNamePlaceholder = (typeof BOARD_NAME_PLACEHOLDERS)[number]
 
-/** Engine default; „Gruppe“ is the word of the (German) interface. */
+/** Engine default in German; `defaultBoardNamePattern` picks the pattern of a language. */
 export const DEFAULT_BOARD_NAME_PATTERN = '{date} {course} {trainer} Gruppe {group}'
+
+/** Engine default with the word for „group“ in the language of the interface. */
+export const defaultBoardNamePattern = (language: 'en' | 'de'): string =>
+	language === 'de' ? DEFAULT_BOARD_NAME_PATTERN : '{date} {course} {trainer} Group {group}'
 
 /** Longest pattern in characters (the name itself is bounded by the length limits of its parts) */
 export const BOARD_NAME_PATTERN_MAX = 200

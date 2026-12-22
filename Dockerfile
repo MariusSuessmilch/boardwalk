@@ -5,6 +5,9 @@ COPY package*.json ./
 RUN npm install --ignore-scripts
 COPY . .
 
+# Default language of the interface (en or de, empty = en); Vite builds it into the app
+ARG BOARD_LANGUAGE=
+ENV VITE_BOARD_LANGUAGE=$BOARD_LANGUAGE
 RUN npx vite build
 
 # Stage 2: Sync server
