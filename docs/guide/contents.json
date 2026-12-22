@@ -31,7 +31,7 @@
 				},
 				{
 					"file": "video",
-					"card": "A film that plays on the slide."
+					"card": "Your own file, or one from YouTube or Google Drive."
 				},
 				{
 					"file": "sticky-notes",
@@ -80,7 +80,7 @@
 				},
 				{
 					"file": "hide-slides",
-					"card": "Keep a slide covered until its moment comes."
+					"card": "One click hides it from the group, one click shows it."
 				}
 			]
 		},
@@ -97,7 +97,7 @@
 				},
 				{
 					"file": "pdf",
-					"card": "Save the slides with all notes as a PDF."
+					"card": "Every slide with everything the group has added."
 				},
 				{
 					"file": "language",
@@ -105,7 +105,7 @@
 				},
 				{
 					"file": "help",
-					"card": "What to say when something does not work."
+					"card": "Describe what you see, and the agent looks for the cause."
 				}
 			]
 		}
