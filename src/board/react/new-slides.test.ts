@@ -2,12 +2,7 @@
 /** Reload of an open board when its slides changed (new-slides.ts). */
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-	NEW_SLIDES_DELAY_MS,
-	slideBeforeReload,
-	useNewSlides,
-	type NewSlidesInput,
-} from './new-slides'
+import { NEW_SLIDES_DELAY_MS, useNewSlides, type NewSlidesInput } from './new-slides'
 
 const reload = vi.fn()
 const input = (more: Partial<NewSlidesInput> = {}): NewSlidesInput => ({
@@ -15,7 +10,6 @@ const input = (more: Partial<NewSlidesInput> = {}): NewSlidesInput => ({
 	shown: 'demo@1',
 	current: 'demo@1',
 	busy: false,
-	frameId: 'frame:b',
 	reload,
 	...more,
 })
@@ -40,9 +34,6 @@ describe('useNewSlides', () => {
 		expect(result.current).toBe(true)
 		wait()
 		expect(reload).toHaveBeenCalledTimes(1)
-		expect(slideBeforeReload('k-2')).toBeNull()
-		expect(slideBeforeReload('k-1')).toBe('frame:b')
-		expect(slideBeforeReload('k-1')).toBeNull()
 		// the page still shows the old version after the reload: no endless loop
 		const again = renderHook(useNewSlides, { initialProps: input({ current: 'demo@2' }) })
 		wait()

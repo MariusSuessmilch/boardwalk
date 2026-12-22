@@ -1,6 +1,6 @@
 /**
  * The slides of a course board changed while it is open (server/board/slide-update.ts): the page reloads and returns
- * to the slide the person was on. It waits until nobody is interrupted: no text being typed, nothing unsaved.
+ * to the slide the person was on (last-slide.ts). It waits until nobody is interrupted: no text being typed, nothing unsaved.
  */
 import { useEffect, useState } from 'react'
 
@@ -12,7 +12,6 @@ interface Reload {
 	room: string
 	/** Version the page reloaded for: never twice for the same one */
 	stand: string
-	frameId: string | null
 }
 
 function readReload(room: string): Reload | null {
@@ -24,19 +23,11 @@ function readReload(room: string): Reload | null {
 	}
 }
 
-/** The slide to start with after such a reload (once), or null. */
-export function slideBeforeReload(room: string): string | null {
-	const reload = readReload(room)
-	if (!reload?.frameId) return null
-	write({ ...reload, frameId: null })
-	return reload.frameId
-}
-
 function write(reload: Reload): void {
 	try {
 		sessionStorage.setItem(KEY, JSON.stringify(reload))
 	} catch {
-		// without storage the board starts at its usual place
+		// without storage the notice may come again after the reload
 	}
 }
 
@@ -48,7 +39,6 @@ export interface NewSlidesInput {
 	current: string | null
 	/** Typing or unsaved changes: do not reload yet */
 	busy: boolean
-	frameId: string | null
 	reload?: () => void
 }
 
@@ -60,7 +50,6 @@ export function useNewSlides({
 	shown,
 	current,
 	busy,
-	frameId,
 	reload = reloadPage,
 }: NewSlidesInput): boolean {
 	const [doneFor] = useState(() => readReload(room)?.stand ?? null)
@@ -69,10 +58,10 @@ export function useNewSlides({
 	useEffect(() => {
 		if (!waiting || busy) return
 		const timer = window.setTimeout(() => {
-			write({ room, stand: current!, frameId })
+			write({ room, stand: current! })
 			reload()
 		}, NEW_SLIDES_DELAY_MS)
 		return () => window.clearTimeout(timer)
-	}, [waiting, busy, room, current, frameId, reload])
+	}, [waiting, busy, room, current, reload])
 	return waiting
 }

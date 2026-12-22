@@ -73,7 +73,7 @@ import { laufendeFrage } from './quiz/hinweis'
 import { useQuizSteuerungen } from './quiz/hooks'
 import { baueQuizKontext, QuizKontext } from './quiz/kontext'
 import { erzeugeLokalenKanal } from './quiz/lokal'
-import { slideBeforeReload, useNewSlides } from './new-slides'
+import { useNewSlides } from './new-slides'
 import { usePhone } from './quiz/phone'
 import { PhoneQuiz } from './quiz/PhoneQuiz'
 import { QuizHinweis } from './quiz/QuizHinweis'
@@ -82,6 +82,7 @@ import { readBeta, writeBeta, type BetaFeatures } from './text-edit/beta'
 import { TextEditContext } from './text-edit/context'
 import { TextEditController } from './text-edit/controller'
 import { useFollowController } from './kurs/useFollowController'
+import { lastSlide, useLastSlide } from './last-slide'
 import { gruppenName, layoutFrames, navigationBox } from './layout'
 import { printAddress } from './print/print-layout'
 import { folgenAusManifest } from './wege'
@@ -436,8 +437,8 @@ function BoardView({
 		shown: ziel.stand,
 		current: slidesStand,
 		busy: editing || unsent,
-		frameId: stageId,
 	})
+	useLastSlide(ziel.raum, stageId)
 	// Rolle aus whoami (connection.me), nie aus Annahmen des Clients.
 	const me = useSyncExternalStore(editor.subscribe, () => editor.me)
 	const presence = useSyncExternalStore(editor.subscribe, () => editor.presence)
@@ -577,8 +578,8 @@ function BoardView({
 	const onFirstLayout = useCallback(
 		(viewport: Size) => {
 			// Die erste Folie statt der Übersicht, auf der bei einer langen Reihe nichts zu erkennen ist.
-			// Nach dem Neuladen wegen neuer Folien (new-slides.ts): zurück zu der Folie, auf der die Person war
-			const vorher = slideBeforeReload(ziel.raum)
+			// Nach dem Neuladen: zurück zu der Folie, auf der die Person war
+			const vorher = lastSlide(ziel.raum)
 			const start = frames.find((f) => f.id === vorher) ?? frames.at(0)
 			if (start) {
 				setIndex(frames.indexOf(start))
