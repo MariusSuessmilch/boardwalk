@@ -13,9 +13,14 @@ export default function QuizSheet({ target, onClose }: { target: PhoneQuiz; onCl
 	const { ansicht, namenZeigen, gesperrt, farbVariablen, verborgen, rolle, aktion, antworten } =
 		useQuizLogik(target.frame, target.quiz)
 	const sheet = useRef<HTMLDivElement>(null)
-	useEffect(() => sheet.current?.focus(), [])
-	// Every question starts at the top.
-	useEffect(() => sheet.current?.scrollTo?.(0, 0), [target.step])
+	useEffect(() => {
+		sheet.current?.focus()
+	}, [])
+	// Every question starts at the top. (No short form: newer browsers return a promise here, React would take it for the
+	// cleanup of the effect and break.)
+	useEffect(() => {
+		if (sheet.current) sheet.current.scrollTop = 0
+	}, [target.step])
 	if (verborgen) return null
 	return (
 		<div
