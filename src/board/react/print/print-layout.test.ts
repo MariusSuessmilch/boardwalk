@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import type { ContentFrame } from '../../content/types'
-import { pageRules, parsePrintPath, printPages } from './print-layout'
+import { pageRules, parsePrintPath, printAddress, printPages } from './print-layout'
+
+describe('printAddress', () => {
+	it('leads to the row of a board, with its frozen slides and the print dialog', () => {
+		const url = new URL(
+			printAddress('k-1', 'tour', 'demo', 'demo@0123456789ab'),
+			'http://board.example',
+		)
+		expect(parsePrintPath(url.pathname)).toEqual({ roomId: 'k-1', gruppe: 'tour' })
+		expect(Object.fromEntries(url.searchParams)).toEqual({
+			modul: 'demo',
+			stand: 'demo@0123456789ab',
+			drucken: '1',
+		})
+		expect(printAddress('vorlage', 'tour', 'demo', null)).not.toContain('stand')
+	})
+})
 
 function frame(id: string, w: number, h: number, slideW: number, slideH: number): ContentFrame {
 	return {

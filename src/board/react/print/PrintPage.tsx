@@ -63,6 +63,7 @@ export default function PrintPage() {
 	)
 	// Eingefrorener Folienstand (Kurs-Board): Manifest unter /board/inhalt/<stand>/; ohne Angabe der aktuelle Stand
 	const stand = useMemo(() => new URLSearchParams(location.search).get('stand'), [])
+	const druckdialog = useMemo(() => new URLSearchParams(location.search).get('drucken') === '1', [])
 	const [status, setStatus] = useState<PrintStatus>({
 		state: 'loading',
 		text: t('Loading …', 'Lade …'),
@@ -197,9 +198,41 @@ export default function PrintPage() {
 		return () => abort.abort()
 	}, [editor, pages.length, fail])
 
+	// Aus dem Menü geöffnet: Titel = Vorschlag für den Dateinamen, der Druckdialog kommt von selbst, sobald alles da ist
+	useEffect(() => {
+		if (!druckdialog || !manifest || !target) return
+		document.title = `${manifest.page.name} - ${gruppenName(target.gruppe, manifest.gruppenNamen)}`
+	}, [druckdialog, manifest, target])
+	useEffect(() => {
+		if (druckdialog && shown.state === 'ready') window.print()
+	}, [druckdialog, shown.state])
+
 	return (
 		<div className="druck-root" ref={rootRef}>
 			<style>{pageRules(pages)}</style>
+			{druckdialog && (
+				<div className="druck-leiste" role="status">
+					{shown.state === 'ready' ? (
+						<>
+							<span>
+								{t(
+									'In the print dialog choose “Save as PDF”.',
+									'Wähle im Druckdialog „Als PDF speichern“.',
+								)}
+							</span>
+							<button type="button" onClick={() => window.print()}>
+								{t('Open the print dialog', 'Druckdialog öffnen')}
+							</button>
+						</>
+					) : (
+						<span>
+							{shown.state === 'error'
+								? shown.text
+								: t('The pages are being prepared …', 'Die Seiten werden vorbereitet …')}
+						</span>
+					)}
+				</div>
+			)}
 			<div className="druck-status" data-testid="druck-status" data-state={shown.state}>
 				{shown.text}
 			</div>

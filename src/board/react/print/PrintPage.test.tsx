@@ -219,6 +219,18 @@ describe('PrintPage: Modul', () => {
 		expect(fake.options).toMatchObject({ courseId: '001', modul: 'second' })
 	})
 
+	it('?drucken=1: Leiste am Bildschirm und Druckdialog, sobald die Seiten fertig sind; sonst nichts davon', async () => {
+		const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+		await mount()
+		expect(document.querySelector('.druck-leiste')).toBeNull()
+		expect(print).not.toHaveBeenCalled()
+		cleanup()
+		window.history.pushState({}, '', '/neu/druck/001/tag01?drucken=1')
+		await mount()
+		await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1))
+		expect(document.querySelector('.druck-leiste')?.textContent).toContain('PDF')
+	})
+
 	it('?stand= lädt das Manifest des eingefrorenen Standes', async () => {
 		const stand = 'trail@0123456789ab'
 		window.history.pushState(

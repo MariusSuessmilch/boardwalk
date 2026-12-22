@@ -82,7 +82,8 @@ import { readBeta, writeBeta, type BetaFeatures } from './text-edit/beta'
 import { TextEditContext } from './text-edit/context'
 import { TextEditController } from './text-edit/controller'
 import { useFollowController } from './kurs/useFollowController'
-import { layoutFrames, navigationBox } from './layout'
+import { gruppenName, layoutFrames, navigationBox } from './layout'
+import { printAddress } from './print/print-layout'
 import { folgenAusManifest } from './wege'
 import { LeitfadenSlot } from './leitfaden/LeitfadenSlot'
 import { PRAESENTIEREN } from './praesentieren'
@@ -652,6 +653,16 @@ function BoardView({
 		() => import('./kurs-boards/api').then((api) => api.kopiereGruppenlink(raumId)),
 		[raumId],
 	)
+	// „Als PDF speichern“: die Reihe der aktuellen Folie, in der Übersicht die erste. Nur Staff, weil die Druckansicht auch
+	// ausgeblendete Folien zeigt.
+	const druckGruppe = (frames[index] ?? frames[0])?.gruppe
+	const drucken =
+		signedInStaff && druckGruppe
+			? {
+					name: gruppenName(druckGruppe, manifest.gruppenNamen),
+					url: printAddress(raumId, druckGruppe, modul, ziel.stand),
+				}
+			: undefined
 	const toggleLeitfaden = useCallback(() => setLeitfadenOpen((v) => !v), [])
 	const closeLeitfaden = useCallback(() => setLeitfadenOpen(false), [])
 	// Schleier der Bühne um die Folie, die das Bild füllt (keine: Übersicht, Zwischenraum)
@@ -731,6 +742,7 @@ function BoardView({
 					status={status}
 					staff={staff}
 					onShowAll={showAllByUser}
+					drucken={drucken}
 					onHelp={openHelp}
 					onSettings={openSettings}
 					onOpenAdmin={signedInStaff ? openAdmin : undefined}

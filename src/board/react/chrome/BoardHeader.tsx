@@ -14,6 +14,8 @@ interface Props {
 	/** Staff (Rolle aus whoami): zusätzliche Menüpunkte */
 	staff: boolean
 	onShowAll: () => void
+	/** Staff: Druckansicht der Reihe `name` in einem neuen Tab, dort öffnet der Browser seinen Druckdialog (PDF) */
+	drucken?: { name: string; url: string }
 	onHelp: () => void
 	/** Dialog „Einstellungen“ (für alle Rollen) */
 	onSettings: () => void
@@ -47,6 +49,7 @@ export function BoardHeader({
 	status,
 	staff,
 	onShowAll,
+	drucken,
 	onHelp,
 	onSettings,
 	onOpenAdmin,
@@ -149,6 +152,16 @@ export function BoardHeader({
 					<button type="button" role="menuitem" data-menu="show-all" onClick={run(onShowAll)}>
 						{t('Show all', 'Alles zeigen')}
 					</button>
+					{drucken && (
+						<button
+							type="button"
+							role="menuitem"
+							data-menu="print"
+							onClick={run(() => window.open(drucken.url, '_blank', 'noopener'))}
+						>
+							{t(`Save “${drucken.name}” as PDF`, `„${drucken.name}“ als PDF speichern`)}
+						</button>
+					)}
 					<button type="button" role="menuitem" data-menu="help" onClick={run(onHelp)}>
 						{t('Keyboard shortcuts', 'Tastenkürzel')}
 						<kbd>?</kbd>

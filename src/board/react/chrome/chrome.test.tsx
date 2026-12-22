@@ -42,6 +42,32 @@ describe('BoardHeader (oben links)', () => {
 		expect(container.querySelector('.board-status')?.getAttribute('data-status')).toBe('synced')
 	})
 
+	it('„… als PDF speichern“ nur mit `drucken`, öffnet die Druckansicht in einem neuen Tab', () => {
+		const oeffne = vi.spyOn(window, 'open').mockReturnValue(null)
+		const kopf = (drucken?: { name: string; url: string }) =>
+			render(
+				<BoardHeader
+					boardName="B"
+					raum={null}
+					status="synced"
+					staff
+					onShowAll={noop}
+					drucken={drucken}
+					onHelp={noop}
+					onSettings={noop}
+				/>,
+			).container
+		const ohne = kopf()
+		open(ohne)
+		expect(ohne.querySelector('[data-menu="print"]')).toBeNull()
+		const mit = kopf({ name: 'Tour', url: '/neu/druck/vorlage/tour?drucken=1' })
+		open(mit)
+		const knopf = mit.querySelector('[data-menu="print"]')!
+		expect(knopf.textContent).toBe('„Tour“ als PDF speichern')
+		fireEvent.click(knopf)
+		expect(oeffne).toHaveBeenCalledWith('/neu/druck/vorlage/tour?drucken=1', '_blank', 'noopener')
+	})
+
 	it('Teilnehmer: Menü ohne Staff-Einträge, „Alles zeigen“ ruft den Handler', () => {
 		const onShowAll = vi.fn()
 		const { container } = render(

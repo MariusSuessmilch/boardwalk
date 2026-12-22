@@ -29,6 +29,36 @@ body {
 	display: none;
 }
 
+/* Leiste über den Seiten, wenn das Menü die Ansicht geöffnet hat (`drucken=1`): nur am Bildschirm */
+.druck-leiste {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 12px 20px;
+	border-bottom: 1px solid #cfccc6;
+	background: #fff;
+	font-size: 16px;
+}
+.druck-leiste button {
+	min-height: 44px;
+	padding: 0 16px;
+	border: 1px solid #86827a;
+	border-radius: 10px;
+	background: #fff;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+@media print {
+	.druck-leiste {
+		display: none;
+	}
+}
+
 /* Rückfall: Download-Knöpfe sind Bedienhilfe, nie im PDF (die Shapes zeichnen sie im Druckmodus ohnehin nicht) */
 .druck-root .board-shape-download,
 .druck-root [data-testid='datei-herunterladen'] {

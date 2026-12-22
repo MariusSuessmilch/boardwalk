@@ -23,6 +23,17 @@ export function parsePrintPath(pathname: string): PrintTarget | null {
 	return { roomId: parts[0], gruppe: parts[1] }
 }
 
+/** Address of the print view; with `drucken=1` the page opens the browser's print dialog as soon as it is ready. */
+export function printAddress(
+	roomId: string,
+	gruppe: string,
+	modul: string,
+	stand?: string | null,
+): string {
+	const query = new URLSearchParams({ modul, ...(stand ? { stand } : {}), drucken: '1' })
+	return `${PRINT_PATH_PREFIX}${roomId}/${gruppe}?${query}`
+}
+
 export interface PrintPageLayout {
 	frame: ContentFrame
 	/** Seitengröße in CSS-px */
