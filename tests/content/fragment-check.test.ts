@@ -1071,9 +1071,9 @@ describe('positive cases', () => {
 
 	it('collects the markers of the fragment', () => {
 		const r = run(
-			'<div data-kopiertext="1"></div><div data-kopiertext="2"></div><div data-interaktiv="1"></div><section data-quiz="1"></section>',
+			'<div data-kopiertext="1"></div><div data-kopiertext="2"></div><div data-interaktiv="1"></div><section data-quiz="1"></section><div data-video="1"></div>',
 		)
-		expect(r.markers).toEqual({ kopiertext: [1, 2], interaktiv: [1], quiz: [1] })
+		expect(r.markers).toEqual({ kopiertext: [1, 2], interaktiv: [1], quiz: [1], video: [1] })
 	})
 
 	it('collects the pack files that the fragment refers to, decoded', () => {

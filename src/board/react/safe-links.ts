@@ -35,10 +35,14 @@ function anchorsIn(root: ParentNode): HTMLAnchorElement[] {
 	return [...root.querySelectorAll<HTMLAnchorElement>('a[href]')]
 }
 
-/** Sets `target="_blank"` and `rel="noopener noreferrer"` on every link that does not lead to a pack file. */
+/**
+ * Sets `target="_blank"` and `rel="noopener noreferrer"` on every link that does not lead to a pack file, and makes the
+ * links clickable: a slide itself lets every pointer through to the board (`pointer-events: none`).
+ */
 export function hardenLinks(root: ParentNode): void {
 	for (const anchor of anchorsIn(root)) {
 		if (isFragmentLink(anchor)) continue
+		anchor.style.pointerEvents = 'auto'
 		if (isPackLink(anchor.getAttribute('href') ?? '')) continue
 		anchor.setAttribute('target', '_blank')
 		anchor.setAttribute('rel', 'noopener noreferrer')
@@ -75,6 +79,15 @@ export function guardLinks(container: EventTarget): () => void {
 			window.open(url.href, '_blank', 'noopener,noreferrer')
 		}
 	}
+	// A press on a link belongs to the link: seen from outside a shadow root it would look like a press on the slide,
+	// and the board would start a selection.
+	const onPress = (event: Event) => {
+		if (event.target instanceof Element && event.target.closest('a[href]')) event.stopPropagation()
+	}
 	container.addEventListener('click', onClick, true)
-	return () => container.removeEventListener('click', onClick, true)
+	container.addEventListener('pointerdown', onPress)
+	return () => {
+		container.removeEventListener('click', onClick, true)
+		container.removeEventListener('pointerdown', onPress)
+	}
 }

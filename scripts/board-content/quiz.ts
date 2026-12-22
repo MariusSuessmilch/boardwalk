@@ -20,6 +20,7 @@ import {
 } from '../../src/board/content/quiz'
 import type { ContentFrame, ContentQuiz, QuizDatei } from '../../src/board/content/types'
 import { skaliere } from './marken'
+import type { DrawnArea } from './drawn-areas'
 import { baueStandbild } from './quiz-standbild'
 
 export const QUIZ_ATTRIBUT = 'data-quiz'
@@ -186,7 +187,34 @@ function kanon(knoten: Node): string {
 }
 
 /**
- * Nach `setzeQuiz`: Der Bereich der Folie muss dem erzeugten Block (`baueStandbild`) entsprechen, sonst Fehler
+ * Nach `setzeQuiz`: Leere Bereiche füllt der Import selbst mit dem Standbild (Sprache aus `<html lang>`, ohne Angabe
+ * Englisch); Größe und Rahmen kommen vom Standbild, der Ort bleibt der der Folie.
+ */
+export function zeichneQuizBereiche(
+	doc: Document,
+	dateien: QuizDatei[],
+	folienbreite: number,
+): DrawnArea[] {
+	const sprache = /^de\b/i.test(doc.documentElement.lang) ? 'de' : 'en'
+	return Array.from(doc.querySelectorAll(`[${QUIZ_ATTRIBUT}]`)).flatMap((el, index) => {
+		const datei = dateien[index]
+		if (!datei || el.children.length || el.textContent?.trim()) return []
+		const block = new JSDOM(baueStandbild(datei, folienbreite, sprache)).window.document.body
+			.firstElementChild!
+		return [
+			{
+				selector: `[${QUIZ_ATTRIBUT}]`,
+				index,
+				// flex: none, damit eine Folie mit flex den Bereich nicht staucht
+				style: `${block.getAttribute('style')}; flex: none; max-width: none`,
+				html: block.innerHTML,
+			},
+		]
+	})
+}
+
+/**
+ * Nach `setzeQuiz`, vor dem Füllen leerer Bereiche: Ein Bereich mit eigenem Inhalt muss dem erzeugten Block (`baueStandbild`) entsprechen, sonst Fehler
  * „Standbild passt nicht zur Fragedatei“. `dateien` in der Reihenfolge der Bereiche.
  */
 export function pruefeStandbilder(
@@ -198,12 +226,15 @@ export function pruefeStandbilder(
 	const bereiche = Array.from(doc.querySelectorAll(`[${QUIZ_ATTRIBUT}]`))
 	bereiche.forEach((el, i) => {
 		const datei = dateien[i]
-		if (!datei) return
-		const soll = new JSDOM(baueStandbild(datei, folienbreite)).window.document.body
-			.firstElementChild!
-		if (kanon(el) !== kanon(soll)) {
+		if (!datei || !(el.children.length || el.textContent?.trim())) return
+		const passt = (['de', 'en'] as const).some((sprache) => {
+			const soll = new JSDOM(baueStandbild(datei, folienbreite, sprache)).window.document.body
+				.firstElementChild!
+			return kanon(el) === kanon(soll)
+		})
+		if (!passt) {
 			throw new Error(
-				`${pfad}, Quiz-Bereich ${i + 1}: Standbild passt nicht zur Fragedatei, mit quiz-standbild.ts neu erzeugen (./node_modules/.bin/tsx scripts/board-content/quiz-standbild.ts <quiz.json> --folie ${folienbreite}x${Math.round((folienbreite * 9) / 16)})`,
+				`${pfad}, Quiz-Bereich ${i + 1}: Standbild passt nicht zur Fragedatei. Den Inhalt und das style-Attribut des Elements mit ${QUIZ_ATTRIBUT} entfernen, dann zeichnet der Import es selbst`,
 			)
 		}
 	})

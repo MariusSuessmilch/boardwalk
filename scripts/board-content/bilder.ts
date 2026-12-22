@@ -185,7 +185,15 @@ export function zielAusUrl(url: string, praefix: string): string | null {
 }
 
 async function natuerlicheGroesse(datei: string): Promise<Groesse> {
-	const { width = 0, height = 0, orientation = 1 } = await sharp(datei).metadata()
+	const {
+		width = 0,
+		height = 0,
+		orientation = 1,
+	} = await sharp(datei)
+		.metadata()
+		.catch((fehler: Error) => {
+			throw new Error(`${datei} ist kein lesbares Bild (${fehler.message})`)
+		})
 	return orientation >= 5 ? { w: height, h: width } : { w: width, h: height }
 }
 

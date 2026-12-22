@@ -11,6 +11,7 @@ import sharp from 'sharp'
 import { chooseFonts, fontFaceCss } from '../../src/board/content/schriften'
 import type { ContentSchrift } from '../../src/board/content/types'
 import type { Darstellung } from './bilder'
+import { applyDrawnAreas, type DrawnArea } from './drawn-areas'
 import type { Mass, RoheMarke } from './marken'
 import { readThemeFonts } from './schriften'
 
@@ -89,6 +90,12 @@ const QUIZ_BEREICHE = `() => [...document.querySelectorAll('[data-quiz]')].map((
 		akzent: stil.getPropertyValue('--module-accent'),
 		akzentDunkel: stil.getPropertyValue('--module-accent-dark'),
 	}
+})`
+
+// Position of the video areas in the original (slide-video.ts), like the quiz areas.
+const VIDEO_AREAS = `() => [...document.querySelectorAll('[data-video]')].map((element) => {
+	const box = element.getBoundingClientRect()
+	return [box.x, box.y, box.width, box.height]
 })`
 
 export interface RoherQuizBereich {
@@ -222,12 +229,21 @@ export class Renderer {
 	async original(
 		pfad: string,
 		mass: Mass,
-	): Promise<Aufnahme & { marken: RoheMarke[]; quizBereiche: RoherQuizBereich[] }> {
+		/** Bereiche, die der Import selbst zeichnet (drawn-areas.ts): im Fragment stehen sie schon. */
+		gezeichnet: DrawnArea[] = [],
+	): Promise<
+		Aufnahme & { marken: RoheMarke[]; quizBereiche: RoherQuizBereich[]; videoAreas: number[][] }
+	> {
 		const seite = await this.kontext.newPage()
 		try {
 			await seite.setViewportSize({ width: mass.breite, height: mass.hoehe })
 			const fehlend = beobachteFehlendes(seite)
 			await seite.goto(pathToFileURL(pfad).href, { waitUntil: 'load' })
+			if (gezeichnet.length) {
+				await seite.evaluate(
+					`(${applyDrawnAreas.toString()})(document, ${JSON.stringify(gezeichnet)})`,
+				)
+			}
 			// Dieselben Schriften wie auf dem Board (Adressen auf die Prüfherkunft); gleiche Regeln überstimmen die des Originals.
 			if (this.modulSchriften) {
 				await seite.addStyleTag({
@@ -238,7 +254,8 @@ export class Renderer {
 			const png = await seite.screenshot()
 			const marken = (await seite.evaluate(`(${MARKEN})()`)) as RoheMarke[]
 			const quizBereiche = (await seite.evaluate(`(${QUIZ_BEREICHE})()`)) as RoherQuizBereich[]
-			return { png, fehlend, marken, quizBereiche }
+			const videoAreas = (await seite.evaluate(`(${VIDEO_AREAS})()`)) as number[][]
+			return { png, fehlend, marken, quizBereiche, videoAreas }
 		} finally {
 			await seite.close()
 		}

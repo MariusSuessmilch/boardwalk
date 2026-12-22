@@ -18,6 +18,7 @@ import { LINK_URL, MAIL_URL } from './allowlist.js'
 import { checkPackPath } from './paths.js'
 import { packPathOfUrl } from './url-check.js'
 import { finding, type Finding } from './types.js'
+import { isVideoPlayerUrl } from './video-embed.js'
 
 export const MAX_SLIDES = 1000
 export const MAX_MANIFEST_BYTES = 4 * 1024 * 1024
@@ -150,6 +151,19 @@ export function createManifestSchema(course: string) {
 		hoehe: positiveInt,
 		folien: z.array(packRelativePath).max(MAX_SLIDES),
 	})
+	const slideVideo = z
+		.strictObject({
+			nr: positiveInt,
+			title: text(300),
+			url: url.optional(),
+			embed: z
+				.string()
+				.refine(isVideoPlayerUrl, 'not an address of a known video player')
+				.optional(),
+			subtitles: url.optional(),
+			box,
+		})
+		.refine((v) => (v.url === undefined) !== (v.embed === undefined), 'needs either url or embed')
 	const element = z.strictObject({
 		art: z.enum(['text', 'form', 'bild']),
 		box: elementBox,
@@ -180,6 +194,7 @@ export function createManifestSchema(course: string) {
 		interaktiv: z.array(interactive).max(50).optional(),
 		quiz: z.array(quiz).max(50).optional(),
 		videos: z.array(video).max(50).optional(),
+		slideVideos: z.array(slideVideo).max(50).optional(),
 		lokal: z.literal(true).optional(),
 	})
 	const frameId = z.string().regex(FRAME_ID)
@@ -297,7 +312,10 @@ export interface ManifestCrossInput {
 	/** Paths of all files in the pack, relative to it. */
 	files: ReadonlySet<string>
 	/** Markers per fragment, keyed by the slide file path (`slides/<slug>.html`); only fragments that were read. */
-	markers: ReadonlyMap<string, { kopiertext: number[]; interaktiv: number[]; quiz: number[] }>
+	markers: ReadonlyMap<
+		string,
+		{ kopiertext: number[]; interaktiv: number[]; quiz: number[]; video: number[] }
+	>
 	file?: string
 }
 
@@ -371,6 +389,10 @@ export function checkManifestCross(input: ManifestCrossInput): Finding[] {
 			missing(frame, 'video poster', video.poster)
 			missing(frame, 'video subtitles', video.untertitel)
 		}
+		// like the other videos, a missing MP4 is no finding: it is not in Git, the area then says so
+		for (const video of frame.slideVideos ?? []) {
+			if (video.subtitles) missing(frame, 'video subtitles', video.subtitles)
+		}
 
 		const slidePath = packPathOfUrl(frame.slide.html, prefix)
 		const found = 'path' in slidePath ? markers.get(slidePath.path) : undefined
@@ -398,6 +420,13 @@ export function checkManifestCross(input: ManifestCrossInput): Finding[] {
 					`frame ${frame.id}: data-quiz markers ${JSON.stringify(found.quiz)} in the slide, ${JSON.stringify(quizzes)} in the manifest`,
 				)
 			}
+			const videos = (frame.slideVideos ?? []).map((v) => v.nr)
+			if (!sameNumbers(found.video, videos)) {
+				report(
+					'marker-mismatch',
+					`frame ${frame.id}: data-video markers ${JSON.stringify(found.video)} in the slide, ${JSON.stringify(videos)} in the manifest`,
+				)
+			}
 		}
 		const numbers = (list: { nr: number }[] | undefined, what: string) => {
 			const seen = new Set<number>()
@@ -412,6 +441,7 @@ export function checkManifestCross(input: ManifestCrossInput): Finding[] {
 		}
 		numbers(frame.interaktiv, 'interactive area')
 		numbers(frame.quiz, 'quiz')
+		numbers(frame.slideVideos, 'video')
 	}
 
 	const known = (id: string, where: string) => {

@@ -12,6 +12,9 @@
  * der Ordner über `GET /board/inhalt/:stand/*` (`createInhalteRouter`); sync.ts verlangt davor eine gültige Sitzung
  * (Nutzer oder Gast), wie nginx für /board-content/.
  *
+ * Videos einer Folie (`slideVideos[].url`) werden mit eingefroren, wenn die Quelle sie hat; fehlt eine MP4 (sie liegt nicht
+ * im Git), zeigt der Stand weiter auf den aktuellen Pfad und das Anlegen gelingt trotzdem.
+ *
  * Aktuell bleiben die MP4 (`videos[].video`) und die großen Dateien unter `interaktiv[].dateien`: Sie liegen nicht im Git,
  * fehlen oft und würden jeden Stand um Hunderte MB aufblähen. Der Leitfaden einer Staff-Route wird nicht kopiert; ein öffentlicher (`leitfaden.url`) ist Teil des Pakets und
  * wird wie jede Datei des Manifests eingefroren.
@@ -181,6 +184,9 @@ function ausnahmenAusManifest(manifest: unknown): Set<string> {
 	const frames = (manifest as { frames?: unknown }).frames
 	if (!Array.isArray(frames)) return aus
 	for (const f of frames as Record<string, unknown>[]) {
+		for (const v of (f.slideVideos as { url?: unknown }[] | undefined) ?? []) {
+			if (typeof v.url === 'string') aus.add(v.url)
+		}
 		for (const v of (f.videos as { video?: unknown }[] | undefined) ?? []) {
 			if (typeof v.video === 'string') aus.add(v.video)
 		}
@@ -189,6 +195,17 @@ function ausnahmenAusManifest(manifest: unknown): Set<string> {
 		}
 	}
 	return aus
+}
+
+/** Adressen der Videos auf den Folien, jede einmal. */
+function videoUrls(manifest: unknown, praefix: string): Set<string> {
+	const frames = (manifest as { frames?: { slideVideos?: { url?: unknown }[] }[] }).frames ?? []
+	return new Set(
+		frames
+			.flatMap((f) => f.slideVideos ?? [])
+			.map((v) => v.url)
+			.filter((url): url is string => typeof url === 'string' && url.startsWith(praefix)),
+	)
 }
 
 async function mitLimit<T>(liste: T[], n: number, fn: (x: T) => Promise<void>) {
@@ -278,12 +295,21 @@ export async function friereInhalteEin(
 		)
 	})
 
-	const neuesManifest = ersetze(manifest, praefix, neuPraefix, ausnahmen)
-
 	await mkdir(wurzel, { recursive: true })
 	const temp = path.join(wurzel, `.tmp-${randomBytes(6).toString('hex')}`)
 	try {
 		await mkdir(temp)
+		// Videos der Folien einzeln und nacheinander: je bis zu 50 MB, nie alle zugleich im Speicher
+		for (const url of videoUrls(manifest, praefix)) {
+			const rel = relPfad(url.slice(praefix.length))
+			const inhalt = await quelle.lies(modul, rel).catch(() => null)
+			if (!inhalt) continue
+			const datei = path.join(temp, ...rel.split('/'))
+			await mkdir(path.dirname(datei), { recursive: true })
+			await writeFile(datei, inhalt)
+			ausnahmen.delete(url)
+		}
+		const neuesManifest = ersetze(manifest, praefix, neuPraefix, ausnahmen)
 		await writeFile(path.join(temp, 'manifest.json'), JSON.stringify(neuesManifest))
 		for (const [rel, inhalt] of dateien) {
 			const text = htmlText.get(rel)

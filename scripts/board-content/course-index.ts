@@ -45,7 +45,8 @@ export function entryFromManifest(manifest: {
 	course?: ManifestCourse
 }): CourseEntry {
 	const c = manifest.course
-	if (!c) throw new Error(`manifest of ${String(manifest.modul)} has no "course" block (re-import it)`)
+	if (!c)
+		throw new Error(`manifest of ${String(manifest.modul)} has no "course" block (re-import it)`)
 	return {
 		id: manifest.modul as string,
 		name: manifest.page?.name as string,
@@ -62,9 +63,11 @@ export function buildCourseIndex(root: string): CourseIndex {
 	const courses: CourseEntry[] = []
 	for (const dir of existsSync(base) ? readdirSync(base).sort() : []) {
 		const file = join(base, dir, 'manifest.json')
-		if (!existsSync(file)) continue
+		// a leading dot: the last version, kept by a running import (import.ts, mitRueckfall)
+		if (dir.startsWith('.') || !existsSync(file)) continue
 		const entry = entryFromManifest(JSON.parse(readFileSync(file, 'utf8')))
-		if (entry.id !== dir) throw new Error(`${file}: manifest names course ${entry.id}, folder is ${dir}`)
+		if (entry.id !== dir)
+			throw new Error(`${file}: manifest names course ${entry.id}, folder is ${dir}`)
 		courses.push(entry)
 	}
 	courses.sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1))
@@ -94,7 +97,7 @@ export function otherRootFolder(root: string, id: string): string | null {
 	const base = join(root, 'public', 'board-content')
 	for (const dir of existsSync(base) ? readdirSync(base) : []) {
 		const file = join(base, dir, 'manifest.json')
-		if (dir === id || !existsSync(file)) continue
+		if (dir === id || dir.startsWith('.') || !existsSync(file)) continue
 		const manifest = JSON.parse(readFileSync(file, 'utf8')) as { course?: ManifestCourse }
 		if (manifest.course?.rootFolder === true) return dir
 	}

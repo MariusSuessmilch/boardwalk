@@ -9,8 +9,9 @@
  * board.json überschreiben die der Tabelle. Der Import schreibt `order`, `guide`, `rootFolder` und `default` ins
  * Manifest (`course`) und baut daraus den Kursindex (course-index.ts).
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { checkCourseId, readJson } from './board-source'
 
 export interface ModulKonfig {
 	/** Name des Moduls: Ausgabeordner, Manifest-Feld `modul`, Leitfaden-Route. */
@@ -73,7 +74,7 @@ function kursKonfig(
 	const ordner = ordnerAngabe ?? `content-quellen/${name}`
 	const wurzel = wurzeln.find((w) => existsSync(join(w, ordner, 'board.json')))
 	if (wurzel === undefined) return null
-	const board = JSON.parse(readFileSync(join(wurzel, ordner, 'board.json'), 'utf8')) as BoardKonfig
+	const board = readJson(join(wurzel, ordner, 'board.json')) as BoardKonfig
 	const eintrag = tabelle[name]
 	if (!eintrag) {
 		const fehlt = (['name', 'order', 'guide'] as const).filter((f) => board[f] === undefined)
@@ -122,6 +123,7 @@ export function modulKonfig(
 	tabelle: Record<string, ModulKonfig> = {},
 	ordnerAngabe?: string,
 ): ModulKonfig {
+	checkCourseId(name)
 	const ausBoard = kursKonfig(name, wurzeln, tabelle, ordnerAngabe)
 	if (ausBoard) return ausBoard
 	const konfig = tabelle[name]

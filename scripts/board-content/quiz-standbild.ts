@@ -20,8 +20,28 @@ const AKZENT_DUNKEL = 'var(--module-accent-dark, #212121)'
 const maskiere = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+/** Texte des Standbilds, wie die Karte sie in „bereit“ zeigt; die Sprache kommt aus `<html lang>` der Folie. */
+const TEXTE = {
+	de: {
+		fragen: (n: number) => `Quiz · ${n} ${n === 1 ? 'Frage' : 'Fragen'}`,
+		satz: 'Je Frage vier Antworten, eine davon ist richtig. Du antwortest für dich.',
+		fuss: 'Die Kursleitung startet das Quiz.',
+	},
+	en: {
+		fragen: (n: number) => `Quiz · ${n} ${n === 1 ? 'question' : 'questions'}`,
+		satz: 'Four answers per question, one of them is right. You answer for yourself.',
+		fuss: 'The trainer starts the quiz.',
+	},
+}
+export type StandbildSprache = keyof typeof TEXTE
+
 /** Der Block `<section data-quiz="quiz.json" style="…">…</section>` für eine geprüfte Fragedatei und eine Folienbreite. */
-export function baueStandbild(datei: QuizDatei, folienbreite: number): string {
+export function baueStandbild(
+	datei: QuizDatei,
+	folienbreite: number,
+	sprache: StandbildSprache = 'de',
+): string {
+	const t = TEXTE[sprache]
 	const k = folienbreite / QUIZ_BEZUG_FOLIENBREITE
 	const px = (n: number) => `${+(n * k).toFixed(2)}px`
 	const mass = standbildMass(folienbreite)
@@ -121,15 +141,15 @@ export function baueStandbild(datei: QuizDatei, folienbreite: number): string {
 	return [
 		`<section data-quiz="quiz.json" style="${karte}">`,
 		`\t<div style="${kopf}">`,
-		`\t\t<p style="${ueber}">Quiz · ${n} ${n === 1 ? 'Frage' : 'Fragen'}</p>`,
+		`\t\t<p style="${ueber}">${t.fragen(n)}</p>`,
 		'\t</div>',
 		`\t<h2 style="${titel}">${maskiere(datei.titel)}</h2>`,
-		`\t<p style="${satz}">Je Frage vier Antworten, eine davon ist richtig. Du antwortest für dich.</p>`,
+		`\t<p style="${satz}">${t.satz}</p>`,
 		`\t<ol style="${kreise}">`,
 		kreiseHtml,
 		'\t</ol>',
 		`\t<div style="${fuss}">`,
-		`\t\t<p style="${fussText}">Die Kursleitung startet das Quiz.</p>`,
+		`\t\t<p style="${fussText}">${t.fuss}</p>`,
 		'\t</div>',
 		'</section>',
 		'',

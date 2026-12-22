@@ -95,7 +95,7 @@ describe('pruefeStandbilder (Import, Festlegung 4)', () => {
 	it('ein geänderter Titel in der Fragedatei fällt auf', () => {
 		const block = baueStandbild({ ...quizJson(), titel: 'Alter Titel' }, 1920)
 		expect(() => pruefe(folie1920(block))).toThrow(
-			/Standbild passt nicht zur Fragedatei, mit quiz-standbild\.ts neu erzeugen/,
+			/Standbild passt nicht zur Fragedatei\. .* zeichnet der Import es selbst/,
 		)
 	})
 

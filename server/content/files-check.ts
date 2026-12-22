@@ -57,7 +57,8 @@ export const SIZE_LIMITS: Readonly<Record<FileKind, number>> = {
 	svg: 2 * MIB,
 	document: 5 * MIB,
 	quiz: 64 * KIB,
-	'interactive-page': 50 * MIB,
+	// parsed as a whole; more (a film as a data: address) exhausts the memory of the check and once took the server down
+	'interactive-page': 4 * MIB,
 	'interactive-file': 50 * MIB,
 	video: 50 * MIB,
 	'video-poster': 2 * MIB,
@@ -225,7 +226,11 @@ export function checkPackFile(
 	if (kind === null) {
 		return {
 			findings: [
-				finding('file-not-allowed', path, 'no file of this name or type belongs in a pack here'),
+				finding(
+					'file-not-allowed',
+					path,
+					'no file of this name or type belongs in a pack here (images: png, jpg, gif, webp, svg)',
+				),
 			],
 			refs: [],
 		}

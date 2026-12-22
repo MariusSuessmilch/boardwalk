@@ -17,6 +17,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'nod
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path'
 import { interactiveViolations } from '../../server/content/interactive-check'
 import { einZeile } from './marken'
+import { SIZE_LIMITS } from '../../server/content/files-check'
 
 export const BEREICH_ATTRIBUT = 'data-interaktiv'
 export const START_ATTRIBUT = 'data-interaktiv-start'
@@ -131,6 +132,13 @@ export function pruefeSpieldatei(html: string, datei: string): void {
 
 /** Datei lesen und prüfen; gibt den Inhalt zurück. */
 export function leseSpieldatei(datei: string): string {
+	const { size } = statSync(datei)
+	const max = SIZE_LIMITS['interactive-page']
+	if (size > max) {
+		throw new Error(
+			`${datei}: ${(size / 1024 / 1024).toFixed(1)} MB, erlaubt sind ${max / 1024 / 1024} MB. Ein Video gehört mit data-video auf die Folie, andere große Dateien nennt ${DATEIEN_ATTRIBUT}`,
+		)
+	}
 	const html = readFileSync(datei, 'utf8')
 	pruefeSpieldatei(html, datei)
 	return html

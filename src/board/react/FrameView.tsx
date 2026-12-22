@@ -26,6 +26,7 @@ import {
 } from './layout'
 import { SlideHtml } from './SlideHtml'
 import { useTextEdit } from './text-edit/context'
+import { SlideVideo } from './SlideVideo'
 import { VideoCard } from './VideoCard'
 import type { Lod } from './view'
 
@@ -156,6 +157,10 @@ export const FrameView = memo(function FrameView({
 					<Suspense key={quiz.nr} fallback={null}>
 						<QuizKarte frame={frame} quiz={quiz} zoom={copyZoom} />
 					</Suspense>
+				))}
+			{interaktiv &&
+				frame.slideVideos?.map((video) => (
+					<SlideVideo key={video.nr} video={video} active={videoActive} zoom={copyZoom} />
 				))}
 			{interaktiv &&
 				layout.videos.map((card) => (

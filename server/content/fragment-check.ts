@@ -73,6 +73,7 @@ export interface FragmentMarkers {
 	kopiertext: number[]
 	interaktiv: number[]
 	quiz: number[]
+	video: number[]
 }
 
 export interface FragmentResult {
@@ -81,7 +82,7 @@ export interface FragmentResult {
 	serialized: string
 	/** Files of the pack that the fragment refers to (decoded paths relative to the pack, without duplicates). */
 	refs: string[]
-	/** Numbers of the `data-kopiertext`, `data-interaktiv` and `data-quiz` markers, in document order. */
+	/** Numbers of the `data-kopiertext`, `data-interaktiv`, `data-quiz` and `data-video` markers, in document order. */
 	markers: FragmentMarkers
 }
 
@@ -306,6 +307,8 @@ function checkAttributeValue(
 		markerNumber(walk, 'interaktiv', qname, value, line)
 	} else if (qname === MARKER_ATTRIBUTES.quiz) {
 		markerNumber(walk, 'quiz', qname, value, line)
+	} else if (qname === MARKER_ATTRIBUTES.video) {
+		markerNumber(walk, 'video', qname, value, line)
 	}
 }
 
@@ -512,7 +515,7 @@ function newWalk(
 		prefix: options.course === null ? null : `/board-content/${options.course}/`,
 		findings: [],
 		refs: shared?.refs ?? new Set(),
-		markers: shared?.markers ?? { kopiertext: [], interaktiv: [], quiz: [] },
+		markers: shared?.markers ?? { kopiertext: [], interaktiv: [], quiz: [], video: [] },
 		primary,
 		elements: 0,
 		aborted: false,
@@ -611,7 +614,7 @@ export function checkFragment(html: string, options: FragmentOptions): FragmentR
 		findings: [],
 		serialized: '',
 		refs: [],
-		markers: { kopiertext: [], interaktiv: [], quiz: [] },
+		markers: { kopiertext: [], interaktiv: [], quiz: [], video: [] },
 	}
 	if (Buffer.byteLength(html) > MAX_FRAGMENT_BYTES) {
 		return {

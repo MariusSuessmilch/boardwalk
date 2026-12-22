@@ -63,6 +63,10 @@ export function manifestReferences(manifest: PackManifest, course: string): stri
 			add(video.poster)
 			add(video.untertitel)
 		}
+		for (const video of frame.slideVideos ?? []) {
+			add(video.url)
+			add(video.subtitles)
+		}
 		for (const element of frame.elemente) add(element.src)
 	}
 	if (manifest.leitfaden) add(manifest.leitfaden.url)

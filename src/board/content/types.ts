@@ -142,6 +142,8 @@ export interface ContentFrame {
 	 * Folien. Fehlt bei Frames ohne.
 	 */
 	videos?: ContentVideo[]
+	/** Videos that play in an area of the slide itself (`data-video` in `folie.html`). Missing on slides without. */
+	slideVideos?: ContentSlideVideo[]
 	/**
 	 * Board-lokale Zusatzfolie aus `content-lokal/<modul>/` (nicht aus den Kursunterlagen): `id` ist
 	 * 'frame:lokal-<name>', ohne Miro-Frame und ohne Trainer-Leitfaden. Fehlt bei Folien der Quelle.
@@ -264,6 +266,21 @@ export interface QuizFrage {
 export interface QuizDatei {
 	titel: string
 	fragen: QuizFrage[]
+}
+
+/** Video in an area of the slide: either a file of the pack (`url`) or a player of YouTube or Google Drive (`embed`). */
+export interface ContentSlideVideo {
+	/** Number in the frame (from 1), also `data-video="<nr>"` in the slide HTML. */
+	nr: number
+	title: string
+	/** e.g. '/board-content/<course>/videos/<slug>-1.mp4' */
+	url?: string
+	/** Address of the player, loaded only after a click (`isVideoPlayerUrl`). */
+	embed?: string
+	/** Subtitles (WebVTT), only with `url`. */
+	subtitles?: string
+	/** Area in the frame, in board units. */
+	box: Box
 }
 
 /** Erklärvideo eines Onlinekurs-Bausteins, gebaut und abgenommen in der Quelle (`build/video/<modul>/<baustein>/`). */

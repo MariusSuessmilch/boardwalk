@@ -50,6 +50,9 @@ public/theme/
 # Erklärvideos des Imports (scripts/board-content/videos.ts): je Fassung rund 12 MB, nicht ins Git; auf dem Server
 # von Hand neben die Folien legen wie die Schriften (CLAUDE.md, „Explainer videos“)
 public/board-content/*/videos/*.mp4
+!public/board-content/demo/videos/*.mp4
+# last good version of a course while an import runs
+public/board-content/.*.previous/
 
 # Weitere Dateien interaktiver Bereiche (scripts/board-content/interaktiv.ts, data-interaktiv-dateien): Doom-Engine
 # (GPL-2, .js/.wasm) und Freedoom-Spieldaten (29 MB), nur lokal; fehlen sie, zeigt die Folie ihren Hinweis

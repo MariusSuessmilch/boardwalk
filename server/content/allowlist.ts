@@ -311,6 +311,7 @@ export const MARKER_ATTRIBUTES = {
 	kopiertext: 'data-kopiertext',
 	interaktiv: 'data-interaktiv',
 	quiz: 'data-quiz',
+	video: 'data-video',
 } as const
 
 // --- URLs ---------------------------------------------------------------------------------------------------------

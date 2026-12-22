@@ -68,8 +68,8 @@
  *
  * Treue-Check: Original und Fragment werden im Folienmaß gerendert und pixelweise verglichen (Anteil der Pixel mit
  * einer Kanaldifferenz über 16). Liegt eine Folie über 0,5 % oder fehlt beim Rendern eine Datei oder Schrift,
- * endet der Import mit Rückgabewert 1; geschrieben ist dann trotzdem alles. Mit --diff-ordner landet für jede
- * solche Folie ein Bild (Original | Fragment | Unterschied) in diesem Ordner.
+ * endet der Import mit Rückgabewert 1 und die letzte fertige Fassung des Kurses bleibt stehen (gab es noch keine, bleibt
+ * das Ergebnis zum Nachsehen liegen). Mit --diff-ordner landet für jede solche Folie ein Bild (Original | Fragment | Unterschied) in diesem Ordner.
  */
 import { execFileSync } from 'node:child_process'
 import {
@@ -78,6 +78,7 @@ import {
 	mkdirSync,
 	readdirSync,
 	readFileSync,
+	renameSync,
 	rmSync,
 	statSync,
 	writeFileSync,
@@ -153,8 +154,18 @@ import {
 	quizAusgabeDatei,
 	quizDateienVon,
 	setzeQuiz,
+	zeichneQuizBereiche,
 	type QuizGelesen,
 } from './quiz'
+import { boardHints, readBoard, styleHints } from './board-source'
+import { applyDrawnAreas, type DrawnArea } from './drawn-areas'
+import {
+	drawVideoAreas,
+	readSlideVideos,
+	slideVideoEntries,
+	writeSlideVideos,
+	type SlideVideoSource,
+} from './slide-video'
 import { readModuleFonts } from './schriften'
 import { docEintraege, type DateiKopie, type DocDatei } from './docs'
 import {
@@ -259,6 +270,10 @@ interface Folienstand {
 	interaktiv: InteraktivQuelle[]
 	/** Quiz-Bereiche (data-quiz), nummeriert von setzeQuiz, mit geprüfter Fragedatei. */
 	quiz: { nr: number; gelesen: QuizGelesen }[]
+	/** Videos auf der Folie (data-video), nummeriert von readSlideVideos. */
+	videos: SlideVideoSource[]
+	/** Leere Quiz- und Video-Bereiche, die der Import selbst gezeichnet hat. */
+	gezeichnet: DrawnArea[]
 }
 
 interface Treue {
@@ -401,9 +416,31 @@ function baueFragmente(
 			folie.mass.breite,
 			pfad,
 		)
+		const videos = readSlideVideos(folie.doc, pfad)
+		const gezeichnet = [
+			...zeichneQuizBereiche(
+				folie.doc,
+				quiz.map((q) => q.gelesen.datei),
+				folie.mass.breite,
+			),
+			...drawVideoAreas(folie.doc, videos),
+		]
+		applyDrawnAreas(folie.doc, gezeichnet)
 		const adressen = quellFrame.lokal || !assets ? ohneDateien(pfad) : assets
 		const fragment = baueFragment(folie, adressen)
-		return { quellFrame, slug, pfad, mass: folie.mass, kopf, fragment, anker, interaktiv, quiz }
+		return {
+			quellFrame,
+			slug,
+			pfad,
+			mass: folie.mass,
+			kopf,
+			fragment,
+			anker,
+			interaktiv,
+			quiz,
+			videos,
+			gezeichnet,
+		}
 	})
 }
 
@@ -500,16 +537,19 @@ async function rendere(
 ): Promise<{
 	marken: Map<string, Marke[]>
 	quizBereiche: Map<string, RoherQuizBereich[]>
+	videoAreas: Map<string, number[][]>
 	treue: Treue[]
 }> {
 	const marken = new Map<string, Marke[]>()
 	const quizBereiche = new Map<string, RoherQuizBereich[]>()
+	const videoAreas = new Map<string, number[][]>()
 	let fertig = 0
 	const treue = await parallel(folien, PARALLEL, async (f) => {
-		const original = await renderer.original(f.pfad, f.mass)
+		const original = await renderer.original(f.pfad, f.mass, f.gezeichnet)
 		const fragment = await renderer.fragment(f.fragment, f.mass, f.slug)
 		marken.set(f.slug, pruefeMarken(original.marken, f.pfad))
 		quizBereiche.set(f.slug, original.quizBereiche)
+		videoAreas.set(f.slug, original.videoAreas)
 		schreibe(join(AUSGABE, 'thumbs', `${f.slug}.webp`), await vorschau(fragment.png))
 		schreibe(
 			join(AUSGABE, 'thumbs-s', `${f.slug}.webp`),
@@ -530,18 +570,19 @@ async function rendere(
 		)
 		return { slug: f.slug, anteil, fehlend }
 	})
-	return { marken, quizBereiche, treue }
+	return { marken, quizBereiche, videoAreas, treue }
 }
 
 function baueFrames(
 	folien: Folienstand[],
 	marken: Map<string, Marke[]>,
 	quizBereiche: Map<string, RoherQuizBereich[]>,
+	videoAreas: Map<string, number[][]>,
 ): { frames: ContentFrame[]; dateien: DocDatei[]; kopien: DateiKopie[] } {
 	const dateien: DocDatei[] = []
 	const kopien: DateiKopie[] = []
 	const frames = folien.map(
-		({ quellFrame: q, slug, pfad, mass, kopf, anker, interaktiv, quiz }): ContentFrame => {
+		({ quellFrame: q, slug, pfad, mass, kopf, anker, interaktiv, quiz, videos }): ContentFrame => {
 			const eigene = marken.get(slug) ?? []
 			const code = eigene.filter((m) => m.art === 'code').length
 			if (code !== anker) {
@@ -600,6 +641,16 @@ function baueFrames(
 									: {}),
 								...(escImSpiel ? { escImSpiel: true as const } : {}),
 							})),
+						}
+					: {}),
+				...(videos.length
+					? {
+							slideVideos: slideVideoEntries(videos, videoAreas.get(slug) ?? [], {
+								slug,
+								baseUrl: BASIS_URL,
+								scale: q.breite / mass.breite,
+								slide: pfad,
+							}),
 						}
 					: {}),
 				...(quiz.length
@@ -814,6 +865,10 @@ function dateienVon(frame: ContentFrame): string[] {
 			.filter((d) => d.url.startsWith(BASIS_URL))
 			.map((d) => join(AUSGABE, d.url.slice(BASIS_URL.length))),
 		...quizDateienVon(frame, AUSGABE, BASIS_URL),
+		...(frame.slideVideos ?? [])
+			.flatMap((v) => [v.url, v.subtitles])
+			.filter((url) => url?.startsWith(BASIS_URL))
+			.map((url) => join(AUSGABE, url!.slice(BASIS_URL.length))),
 	]
 }
 
@@ -833,6 +888,7 @@ async function nurLokaleFolien(diffOrdner: string | null): Promise<number> {
 	const folien = baueFragmente(lokaleFrames(LOKAL, gruppen), '', null)
 	for (const f of folien) schreibe(join(AUSGABE, 'slides', `${f.slug}.html`), f.fragment)
 	schreibeQuiz(folien)
+	for (const f of folien) writeSlideVideos(f.videos, f.slug, AUSGABE)
 	const renderer = await Renderer.start(join(REPO, 'public'), vorhanden.schriften)
 	let gerendert: Awaited<ReturnType<typeof rendere>>
 	try {
@@ -844,7 +900,7 @@ async function nurLokaleFolien(diffOrdner: string | null): Promise<number> {
 		frames: lokale,
 		dateien,
 		kopien,
-	} = baueFrames(folien, gerendert.marken, gerendert.quizBereiche)
+	} = baueFrames(folien, gerendert.marken, gerendert.quizBereiche, gerendert.videoAreas)
 	for (const { datei, text } of dateien) schreibe(join(AUSGABE, datei), text)
 	kopiereDateienZumHerunterladen(kopien)
 	const manifest: BoardContentManifest = {
@@ -906,6 +962,34 @@ function median(werte: number[]): number {
 	return s.length === 0 ? 0 : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
 }
 
+/**
+ * Voller Import: Die letzte fertige Fassung des Kurses bleibt liegen, bis die neue fertig ist. Scheitert der Import,
+ * kommt sie zurück, das Board zeigt also weiter die alten Folien statt „nicht ladbar“.
+ */
+async function mitRueckfall(bauen: () => Promise<number>): Promise<number> {
+	const alt = join(dirname(AUSGABE), `.${MODUL}.previous`)
+	// Rest eines abgebrochenen Laufs: die alte Fassung gilt
+	if (existsSync(alt)) {
+		rmSync(AUSGABE, { recursive: true, force: true })
+		renameSync(alt, AUSGABE)
+	}
+	const gabEs = existsSync(join(AUSGABE, 'manifest.json'))
+	if (gabEs) renameSync(AUSGABE, alt)
+	else rmSync(AUSGABE, { recursive: true, force: true })
+	let code = 1
+	try {
+		code = await bauen()
+		return code
+	} finally {
+		if (gabEs && code !== 0) {
+			rmSync(AUSGABE, { recursive: true, force: true })
+			renameSync(alt, AUSGABE)
+			schreibeKursindex()
+			console.log('\nThe import failed. The board keeps showing the last version that worked.')
+		} else rmSync(alt, { recursive: true, force: true })
+	}
+}
+
 async function main(): Promise<number> {
 	if (process.argv.includes('--nur-index')) return nurIndex()
 	const { quelle, diffOrdner, nurLeitfaden, pruefen, nurLokal } = argumente(process.argv.slice(2))
@@ -930,8 +1014,12 @@ async function main(): Promise<number> {
 		schreibeKursindex()
 		return leitfaden(quelle, vorhanden.frames, info, vorhanden.gruppenNamen, oeffentlich)
 	}
+	return mitRueckfall(() => vollerImport(quelle, diffOrdner))
+}
+
+async function vollerImport(quelle: string, diffOrdner: string | null): Promise<number> {
 	const modulOrdner = join(quelle, KONFIG.ordner)
-	const board = JSON.parse(readFileSync(join(modulOrdner, 'board.json'), 'utf8')) as BoardJson
+	const board = readBoard(modulOrdner, KONFIG.gruppen)
 	const oeffentlich = istOeffentlich(board)
 	const fehlerOeffentlich = oeffentlichFehler(MODUL, KONFIG.leitfaden, oeffentlich)
 	if (fehlerOeffentlich) {
@@ -945,18 +1033,26 @@ async function main(): Promise<number> {
 	}
 	const gruppen = gruppenVon(KONFIG, board)
 	const aussehen = aussehenVon(board, gruppen, modulOrdner)
-	const { repo, commit } = repoUndCommit(quelle)
 	const assetOrdner = assetRootsOf(ADAPTER, quelle)
-	const offen = git(
-		quelle,
-		'status',
-		'--porcelain',
-		'--',
-		KONFIG.ordner,
-		...assetOrdner.map((w) => relative(quelle, w.ordner)),
-	)
-	const hinweise: string[] = []
-	if (offen)
+	const hinweise: string[] = boardHints(modulOrdner, board.frames)
+	// Ohne git (als ZIP heruntergeladen, eigener Ordner) geht der Import genauso, nur ohne Angabe des Commits.
+	let repo = basename(quelle)
+	let commit = ''
+	let offen = ''
+	try {
+		;({ repo, commit } = repoUndCommit(quelle))
+		offen = git(
+			quelle,
+			'status',
+			'--porcelain',
+			'--',
+			KONFIG.ordner,
+			...assetOrdner.map((w) => relative(quelle, w.ordner)),
+		)
+	} catch {
+		// kein git-Repo, kein Commit oder kein git installiert
+	}
+	if (offen && KONFIG.standardQuelle !== 'repo')
 		hinweise.push(
 			`Quelle hat nicht committete Änderungen, commit ${commit.slice(0, 7)} beschreibt den Stand nicht genau:\n${offen}`,
 		)
@@ -967,15 +1063,19 @@ async function main(): Promise<number> {
 		praefix: `${BASIS_URL}assets/`,
 		weitere: assetOrdner,
 	})
-	rmSync(AUSGABE, { recursive: true, force: true })
 	mkdirSync(AUSGABE, { recursive: true })
 
 	// Dateien aus data-interaktiv-dateien: build/ des Modulordners, wenn die Quelle dieses Repo ist, sonst build/ der Quelle
 	const dateienQuelle = KONFIG.standardQuelle === 'repo' ? modulOrdner : quelle
 	const folien = baueFragmente(quellFrames, modulOrdner, assets, dateienQuelle)
+	for (const f of folien) {
+		const css = /<style>([\s\S]*?)<\/style>/.exec(f.fragment)?.[1] ?? ''
+		hinweise.push(...styleHints(css, f.quellFrame.folie))
+	}
 	const { anzahl: interaktivAnzahl, meldungen: interaktivMeldungen } = schreibeInteraktiv(folien)
 	hinweise.push(...interaktivMeldungen)
 	const quizAnzahl = schreibeQuiz(folien)
+	for (const f of folien) writeSlideVideos(f.videos, f.slug, AUSGABE)
 	for (const [datei, ziel] of assets.dateien) {
 		mkdirSync(dirname(join(AUSGABE, 'assets', ziel)), { recursive: true })
 		copyFileSync(datei, join(AUSGABE, 'assets', ziel))
@@ -991,7 +1091,7 @@ async function main(): Promise<number> {
 	}
 	const { marken, treue } = gerendert
 
-	const gebaut = baueFrames(folien, marken, gerendert.quizBereiche)
+	const gebaut = baueFrames(folien, marken, gerendert.quizBereiche, gerendert.videoAreas)
 	const { kopien } = gebaut
 	let { frames, dateien } = gebaut
 	let docsZusatz: Record<string, number> = {}
@@ -1077,7 +1177,7 @@ async function main(): Promise<number> {
 	schreibe(join(AUSGABE, 'import-bericht.json'), JSON.stringify(bericht, null, '\t') + '\n')
 
 	console.log(
-		`\nQuelle ${repo}@${commit.slice(0, 7)}, Board abgeglichen am ${board.abgeglichen_am}`,
+		`\nQuelle ${repo}${commit ? `@${commit.slice(0, 7)}` : ''}${board.abgeglichen_am ? `, Board abgeglichen am ${board.abgeglichen_am}` : ''}`,
 	)
 	console.log(
 		`Frames: ${frames.length}, Assets: ${assets.dateien.size}, Docs: ${dateien.length}${Object.entries(
@@ -1086,11 +1186,12 @@ async function main(): Promise<number> {
 			.map(([art, n]) => ` (davon ${art}: ${n})`)
 			.join(
 				'',
-			)}, Dateien zum Herunterladen: ${kopien.length}, interaktive Bereiche: ${interaktivAnzahl}, Quiz-Bereiche: ${quizAnzahl}, Folgen von Paarfolien (Weichen): ${wege.length}`,
+			)}, Dateien zum Herunterladen: ${kopien.length}, interaktive Bereiche: ${interaktivAnzahl}, Quiz-Bereiche: ${quizAnzahl}, Videos auf Folien: ${folien.reduce((n, f) => n + f.videos.length, 0)}, Folgen von Paarfolien (Weichen): ${wege.length}`,
 	)
-	console.log(
-		`Videos: ${videos.uebernommen.length} übernommen${videos.uebernommen.length ? ` (${videos.uebernommen.join(', ')})` : ''}`,
-	)
+	if (videos.uebernommen.length || videos.meldungen.length)
+		console.log(
+			`Videos: ${videos.uebernommen.length} übernommen${videos.uebernommen.length ? ` (${videos.uebernommen.join(', ')})` : ''}`,
+		)
 	for (const m of videos.meldungen) console.log(`  ${m}`)
 	console.log(`Ausgabe: ${AUSGABE} (${mb(bericht.bytes)})`)
 	const b = bericht.bilder

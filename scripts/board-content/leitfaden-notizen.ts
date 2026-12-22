@@ -4,8 +4,9 @@
  * auch aus einer anderen Quelle bauen, adapter.ts `guide`).
  *
  * Format der Notiz: Frontmatter mit `depth` (deep | medium | mention) und `duration` (z. B.
- * 12min), danach Abschnitte „# Überschrift“ mit Listen („- “, eine Ebene tiefer „  - “ oder „  1. “) oder Absätzen;
- * inline **fett** und `code`. Anderes (tiefere Einrückung, offene Sternchen) ist ein Fehler.
+ * 12min), danach Abschnitte „# Überschrift“ mit Listen („- “ oder „1. “, eine Ebene tiefer „  - “ oder „  1. “) oder
+ * Absätzen; inline **fett**, `code` und [Links](https://…). Anderes (tiefere Einrückung, offene Sternchen, Tabellen) ist
+ * ein Fehler.
  *
  * Übernommen werden: Titel aus dem Frame, Nummer aus dem Folienordner (`tag01/05-tech-check` → 5), die Angaben
  * „Dauer“ und „Tiefe“ und die Abschnitte als HTML (h3, ul/ol/li, p, strong, code; geprüft mit der Allowlist aus
@@ -68,7 +69,12 @@ export function inlineHtml(text: string, ort: string, fehler: string[]): string 
 	if (ohneCode.includes('`')) {
 		fehler.push(`${ort}: Backtick ohne Gegenstück („${text.slice(0, 40)}“)`)
 	}
-	const html = esc(ohneCode).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+	const html = esc(ohneCode)
+		.replace(
+			/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+			'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
+		)
+		.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
 	if (html.includes('**')) fehler.push(`${ort}: ** ohne Gegenstück („${text.slice(0, 40)}“)`)
 	return html.replace(/\u0000(\d+)\u0000/g, (_, i: string) => codes[Number(i)])
 }
@@ -104,6 +110,7 @@ function koerperHtml(rest: string, ort: string, fehler: string[]): string {
 	const aus: string[] = []
 	/** Offene Liste der obersten Ebene: Punkte mit ihrer Unterliste. */
 	let liste: {
+		tag: 'ul' | 'ol'
 		punkte: { text: string; unter: { tag: 'ul' | 'ol'; punkte: string[] } | null }[]
 	} | null = null
 	let absatz: string[] = []
@@ -119,7 +126,7 @@ function koerperHtml(rest: string, ort: string, fehler: string[]): string {
 				: ''
 			return `<li>${text}${innen}</li>`
 		})
-		aus.push(`<ul>${punkte.join('')}</ul>`)
+		aus.push(`<${liste.tag}>${punkte.join('')}</${liste.tag}>`)
 		liste = null
 	}
 	rest.split(/\r?\n/).forEach((zeile, i) => {
@@ -129,7 +136,7 @@ function koerperHtml(rest: string, ort: string, fehler: string[]): string {
 			return
 		}
 		const kopf = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(zeile)
-		const oben = /^[-*]\s+(.*)$/.exec(zeile)
+		const oben = /^(?:([-*])|\d+\.)\s+(.*)$/.exec(zeile)
 		const unter = /^ {2,3}(?:([-*])|(\d+)\.)\s+(.*)$/.exec(zeile)
 		if (kopf) {
 			schliesseAbsatz()
@@ -137,8 +144,12 @@ function koerperHtml(rest: string, ort: string, fehler: string[]): string {
 			aus.push(`<h3>${inlineHtml(kopf[1], wo, fehler)}</h3>`)
 		} else if (oben) {
 			schliesseAbsatz()
-			liste ??= { punkte: [] }
-			liste.punkte.push({ text: inlineHtml(oben[1].trim(), wo, fehler), unter: null })
+			const tag = oben[1] ? 'ul' : 'ol'
+			if (liste && liste.tag !== tag) schliesseListe()
+			liste ??= { tag, punkte: [] }
+			liste.punkte.push({ text: inlineHtml(oben[2].trim(), wo, fehler), unter: null })
+		} else if (zeile.trimStart().startsWith('|')) {
+			fehler.push(`${wo}: Tabellen gehen in Trainer-Notizen nicht, bitte als Liste schreiben`)
 		} else if (unter) {
 			const letzter = liste?.punkte.at(-1)
 			if (!letzter) {
