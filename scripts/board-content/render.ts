@@ -12,6 +12,7 @@ import { chooseFonts, fontFaceCss } from '../../src/board/content/schriften'
 import type { ContentSchrift } from '../../src/board/content/types'
 import type { Darstellung } from './bilder'
 import { cutTexts, type CutText } from './cut-text'
+import { measureSlide, type SlideMeasure } from './slide-quality'
 import { applyDrawnAreas, type DrawnArea } from './drawn-areas'
 import type { Mass, RoheMarke } from './marken'
 import { readThemeFonts } from './schriften'
@@ -237,6 +238,7 @@ export class Renderer {
 			quizBereiche: RoherQuizBereich[]
 			videoAreas: number[][]
 			cut: CutText[]
+			quality: SlideMeasure
 		}
 	> {
 		const seite = await this.kontext.newPage()
@@ -260,7 +262,9 @@ export class Renderer {
 			const marken = (await seite.evaluate(`(${MARKEN})()`)) as RoheMarke[]
 			const quizBereiche = (await seite.evaluate(`(${QUIZ_BEREICHE})()`)) as RoherQuizBereich[]
 			const videoAreas = (await seite.evaluate(`(${VIDEO_AREAS})()`)) as number[][]
-			return { png, fehlend, marken, quizBereiche, videoAreas, cut: await cutTexts(seite) }
+			const cut = await cutTexts(seite)
+			const quality = await measureSlide(seite)
+			return { png, fehlend, marken, quizBereiche, videoAreas, cut, quality }
 		} finally {
 			await seite.close()
 		}
@@ -310,6 +314,42 @@ export class Renderer {
 		await this.kontext.close()
 		await this.browser.close()
 	}
+}
+
+const OVERVIEW = { columns: 3, rows: 4, width: 640, gap: 16 }
+
+/** Slides side by side in their order, twelve to a sheet: shows whether they look like one course. */
+export async function overviewSheets(slides: readonly Buffer[]): Promise<Buffer[]> {
+	const { columns, rows, width, gap } = OVERVIEW
+	const small = await Promise.all(
+		slides.map((png) => sharp(png).resize({ width }).png().toBuffer({ resolveWithObject: true })),
+	)
+	const sheets: Buffer[] = []
+	for (let at = 0; at < small.length; at += columns * rows) {
+		const part = small.slice(at, at + columns * rows)
+		const height = Math.max(...part.map((s) => s.info.height))
+		const lines = Math.ceil(part.length / columns)
+		sheets.push(
+			await sharp({
+				create: {
+					width: columns * (width + gap) + gap,
+					height: lines * (height + gap) + gap,
+					channels: 3,
+					background: '#d5d3ce',
+				},
+			})
+				.composite(
+					part.map((s, i) => ({
+						input: s.data,
+						left: gap + (i % columns) * (width + gap),
+						top: gap + Math.floor(i / columns) * (height + gap),
+					})),
+				)
+				.png()
+				.toBuffer(),
+		)
+	}
+	return sheets
 }
 
 /** Anteil der Pixel, bei denen ein Kanal um mehr als `schwelle` abweicht. Gleich große Rohdaten, gleiche Kanalzahl. */

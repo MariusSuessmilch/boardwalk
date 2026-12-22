@@ -70,7 +70,8 @@
  * einer Kanaldifferenz über 16). Liegt eine Folie über 0,5 % oder fehlt beim Rendern eine Datei oder Schrift,
  * endet der Import mit Rückgabewert 1 und die letzte fertige Fassung des Kurses bleibt stehen (gab es noch keine, bleibt
  * das Ergebnis zum Nachsehen liegen). Mit --diff-ordner landet für jede solche Folie ein Bild (Original | Fragment | Unterschied) in diesem Ordner.
- * Mit --pictures <ordner> landet jede Folie in voller Größe als <slug>.png in diesem Ordner, so wie das Board sie zeigt.
+ * Mit --pictures <ordner> landet jede Folie in voller Größe als <slug>.png in diesem Ordner, so wie das Board sie zeigt,
+ * dazu alle nebeneinander als overview-1.png, overview-2.png …
  */
 import { execFileSync } from 'node:child_process'
 import {
@@ -159,6 +160,7 @@ import {
 } from './quiz'
 import { boardHints, counterHint, readBoard, styleHints } from './board-source'
 import { cutTextHints } from './cut-text'
+import { qualityHints } from './slide-quality'
 import { applyDrawnAreas, type DrawnArea } from './drawn-areas'
 import {
 	drawVideoAreas,
@@ -172,6 +174,7 @@ import {
 import { readModuleFonts } from './schriften'
 import { docEintraege, type DateiKopie, type DocDatei } from './docs'
 import {
+	overviewSheets,
 	abweichung,
 	Renderer,
 	startBrowser,
@@ -577,7 +580,10 @@ async function rendere(
 		marken.set(f.slug, pruefeMarken(original.marken, f.pfad))
 		quizBereiche.set(f.slug, original.quizBereiche)
 		videoAreas.set(f.slug, original.videoAreas)
-		hinweise.push(...cutTextHints(f.quellFrame.folie, original.cut))
+		hinweise.push(
+			...cutTextHints(f.quellFrame.folie, original.cut),
+			...qualityHints(f.quellFrame.folie, original.quality),
+		)
 		schreibe(join(AUSGABE, 'thumbs', `${f.slug}.webp`), await vorschau(fragment.png))
 		schreibe(
 			join(AUSGABE, 'thumbs-s', `${f.slug}.webp`),
@@ -599,6 +605,12 @@ async function rendere(
 		)
 		return { slug: f.slug, anteil, fehlend }
 	})
+	if (PICTURES) {
+		const sheets = await overviewSheets(
+			folien.map((f) => readFileSync(join(resolve(PICTURES), `${f.slug}.png`))),
+		)
+		sheets.forEach((sheet, i) => schreibe(join(resolve(PICTURES), `overview-${i + 1}.png`), sheet))
+	}
 	return { marken, quizBereiche, videoAreas, treue }
 }
 

@@ -136,6 +136,7 @@ flowchart LR
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | [`docs/guide/`](docs/guide/README.md)                                  | The picture guide: every feature with a picture and a prompt                   |
 | [`docs/agents/building-a-course.md`](docs/agents/building-a-course.md) | Guide for a coding agent that builds a course: files, elements, import, checks |
+| [`docs/agents/good-slides.md`](docs/agents/good-slides.md)             | Rules for wording, pictures and design of slides, and how to review them       |
 | [`docs/self-hosting.md`](docs/self-hosting.md)                         | Running Boardwalk on your own server: settings, HTTPS, updates, backup         |
 | [`docs/content-folder.md`](docs/content-folder.md)                     | Your content folder: courses, theme and settings outside this repository       |
 | [`docs/components/quiz.md`](docs/components/quiz.md)                   | Adding a quiz to a slide                                                       |

@@ -12,20 +12,21 @@ The person has probably read the [picture guide](../guide/README.md). It shows e
 - **Say what you did in plain words.** No file names, no commands, no HTML. The person wants to know what is on the slides and which link to open.
 - **Do not invent facts.** If a number, a name or a rule matters and you are not sure of it, say so at the end, with the slide.
 
-| The person says                            | What you do                                                                                                                                                                                                                  |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "Build a board for my workshop"            | The whole guide below, from "Start a new course" to "Show the course to the person"                                                                                                                                          |
-| "Add a quiz, a video, a file, an exercise" | "The ready-made elements"; a quiz and a video each get a slide of their own                                                                                                                                                  |
-| "Room for sticky notes"                    | "A slide the group works on"                                                                                                                                                                                                 |
-| "Slide 4 is too full", "change the text"   | Change `folie.html`, import, look at the picture. Boards that run with `npm start` take the new slides over by themselves                                                                                                    |
-| "Use our colours and our logo"             | "The look of the slides"                                                                                                                                                                                                     |
-| "A board for the next group", "the links"  | `npm start -- --course <id> --group "<name>"`; without arguments it prints the links of all boards                                                                                                                           |
-| "People outside my network"                | `npm start -- --share`                                                                                                                                                                                                       |
-| "Put it on my server"                      | [`docs/self-hosting.md`](../self-hosting.md), later "Put it on a running server"                                                                                                                                             |
-| "The menus in German"                      | `BOARD_LANGUAGE=de npm start`                                                                                                                                                                                                |
-| "Stop the board"                           | `npm start -- --stop`                                                                                                                                                                                                        |
-| "Is there a newer version?"                | Commit the person's courses, then `git pull --no-rebase --no-edit`, `npm install`, stop and start again. Boards and links stay. On a conflict in `courses.json` keep either side and import a course again, that rebuilds it |
-| "I lost my trainer link"                   | `npm start` prints it again                                                                                                                                                                                                  |
+| The person says                                               | What you do                                                                                                                                                                                                                  |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Build a board for my workshop"                               | The whole guide below, from "Start a new course" to "Show the course to the person"                                                                                                                                          |
+| "Add a quiz, a video, a file, an exercise"                    | "The ready-made elements"; a quiz and a video each get a slide of their own                                                                                                                                                  |
+| "Room for sticky notes"                                       | "A slide the group works on"                                                                                                                                                                                                 |
+| "Slide 4 is too full", "change the text"                      | Change `folie.html`, import, look at the picture. Boards that run with `npm start` take the new slides over by themselves                                                                                                    |
+| "Use our colours and our logo"                                | "The look of the slides"                                                                                                                                                                                                     |
+| "Check my slides", "make it look better", "it sounds like AI" | [`good-slides.md`](good-slides.md), "The review before you report back"                                                                                                                                                      |
+| "A board for the next group", "the links"                     | `npm start -- --course <id> --group "<name>"`; without arguments it prints the links of all boards                                                                                                                           |
+| "People outside my network"                                   | `npm start -- --share`                                                                                                                                                                                                       |
+| "Put it on my server"                                         | [`docs/self-hosting.md`](../self-hosting.md), later "Put it on a running server"                                                                                                                                             |
+| "The menus in German"                                         | `BOARD_LANGUAGE=de npm start`                                                                                                                                                                                                |
+| "Stop the board"                                              | `npm start -- --stop`                                                                                                                                                                                                        |
+| "Is there a newer version?"                                   | Commit the person's courses, then `git pull --no-rebase --no-edit`, `npm install`, stop and start again. Boards and links stay. On a conflict in `courses.json` keep either side and import a course again, that rebuilds it |
+| "I lost my trainer link"                                      | `npm start` prints it again                                                                                                                                                                                                  |
 
 ## What you need on the machine
 
@@ -103,12 +104,14 @@ The names `höhe` and `breite` keep their umlaut and must be spelled exactly so.
 
 ## Plan the course first
 
+Read [`good-slides.md`](good-slides.md) first. It has the rules for wording, pictures and design, with examples, and the review at the end.
+
 A course that works for a group is more than text on slides. Plan it in this order, before you write HTML:
 
 1. **What the group can do afterwards.** Every slide serves this. Leave out what does not.
 2. **A rhythm of input and activity.** After two or three slides that explain, the group does something: a quiz, sticky notes, an exercise, a question to discuss.
 3. **One idea per slide.** The title says what the slide shows. Around 40 words are plenty; what the trainer says goes into the trainer notes.
-4. **Something to look at.** Draw an inline SVG for a process, a comparison, a timeline or an object. A slide with only bullet points is the exception. The theme draws every SVG as an outline (`fill: none`, line in the text color), so give a filled shape its own `style="fill: …"`.
+4. **Something to look at.** Draw an inline SVG for a process, a comparison or a timeline, and use a photo for a real thing. A slide with only bullet points is the exception. The theme draws every SVG as an outline (`fill: none`, line in the text color), so give a filled shape its own `style="fill: …"`.
 5. **A first slide** with the title and what the group will do, and **a last slide** with what everyone takes home or tries next.
 
 Then keep the slides readable: body text of at least 26 pixels, captions of at least 22, one accent colour, the same margins on every slide (the theme has them), and no more than one highlighted element per slide.
@@ -428,6 +431,10 @@ A line that starts with `Hinweis:` does not stop the import and the exit code st
 
 - text that is cut off by the edge of the slide or by the box around it, or that runs over the edge of its card,
 - a video, quiz or exercise that reaches the lower edge of the slide,
+- text that is smaller than 18 px, too pale for its background, on top of another text or closer than 24 px to the edge,
+- more than 130 words on a slide,
+- a long dash, a placeholder that was not filled in, or an empty phrase,
+- a picture that is blurry, stretched or has no `alt`,
 - a counter on the slide ("3 / 12") that no longer fits,
 - two slides on top of each other on the board,
 - a folder with a `folie.html` that `board.json` does not list, so it is not on the board,
@@ -449,7 +456,6 @@ Some messages of the import are German. The table quotes them as printed.
 | `<path> liegt nicht im Modul`                                                                              | A file lies outside the course folder. Copy it into the course folder.                                                                                                                                                                    |
 | `Adresse „/…“ zeigt auf die Wurzel des Dateisystems`                                                       | An address starting with `/` in a slide. Use a relative path.                                                                                                                                                                             |
 | `Kein Leitfaden für <folder>`                                                                              | `leitfaden.md` is missing. Write it, or set `"leitfaden": false` on the frame.                                                                                                                                                            |
-| `Standbild passt nicht zur Fragedatei …`                                                                   | The quiz area has its own content that does not match `quiz.json`. Empty the element with `data-quiz` and remove its `style`, then the import draws it.                                                                                   |
 | `„antworten“ enthält einen Gedankenstrich`                                                                 | A long dash in `quiz.json`. Use a comma or a colon.                                                                                                                                                                                       |
 | `„richtig“ muss eine ganze Zahl von 0 bis 3 sein`                                                          | `richtig` is not 0, 1, 2 or 3.                                                                                                                                                                                                            |
 | `kursboard-datei „…“ … die Endung „.exe“ ist nicht erlaubt (erlaubt: .csv, .txt, .xlsx, .pdf, .json, .md)` | The download has a file type that is not allowed.                                                                                                                                                                                         |
@@ -507,7 +513,7 @@ What changes where: the template and every **new** course board of that course u
 ./node_modules/.bin/tsx scripts/board-content/import.ts --modul mini --pictures /tmp/mini
 ```
 
-Open `/tmp/mini/start-02-copy.png` and the others (images can be read like any file). Look at each one the way a participant in the last row would: can they read everything, is something cut off or crowded, is there an empty half?
+Open `/tmp/mini/start-02-copy.png` and the others (images can be read like any file). Look at each one the way a participant in the last row would: can they read everything, is something cut off or crowded, is there an empty half? `overview-1.png` in the same folder shows twelve slides side by side. Use it to see whether they look like one course.
 
 **The slide on the board.** Start the preview and open it:
 
@@ -528,7 +534,8 @@ In the preview you see the slides, the copy icon, the download card, the interac
 - [ ] `npm run content:check -- <id>` prints `<id>: ok`.
 - [ ] You looked at every slide as a picture and nothing is cut off, overlapping or unreadable.
 - [ ] Quiz slides, copy texts, downloads and interactive areas work in the preview.
-- [ ] Slide text has no long dashes and no filler. The trainer notes do not repeat the slide.
+- [ ] You went through the review in [`good-slides.md`](good-slides.md) and improved the two weakest slides.
+- [ ] The trainer notes do not repeat the slide. They name the source and the licence of every picture that is not the person's own.
 - [ ] You did not edit anything under `public/board-content/` or `server/board-content/` by hand, and you did not touch `content-quellen/demo/` or `tests/`.
 - [ ] You gave the person the trainer link and the group link (see "Show the course to the person").
 
@@ -548,7 +555,7 @@ This is the way to hand over a course. Finish in this order:
 
 1. Run the import and read the summary.
 2. Fix every `Hinweis:` line and import again.
-3. Look at every slide as a picture (`--pictures`).
+3. Look at every slide as a picture (`--pictures`) and go through the review in [`good-slides.md`](good-slides.md).
 4. Start the board and create the board for the group:
 
    ```bash

@@ -3,9 +3,9 @@
 	"modul": "sample-wide",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "fc8c6f019fa5b87143f22a900a25ef2650b06259",
+		"commit": "616f9dcf3edec9ef7197015751c1ed7b903640b6",
 		"boardAbgeglichenAm": "2026-11-22",
-		"importiertAm": "2026-12-22T17:20:48.142Z"
+		"importiertAm": "2026-12-22T17:35:14.648Z"
 	},
 	"page": {
 		"id": "page:sample-wide",

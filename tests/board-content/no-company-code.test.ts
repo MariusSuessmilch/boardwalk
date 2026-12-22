@@ -26,7 +26,7 @@ interface Allowed {
 
 const ALLOWED: Allowed[] = [
 	{
-		file: /^(marken|quiz|render|import|slide-video)\.ts$/,
+		file: /^(marken|quiz|render|import|slide-quality|slide-video)\.ts$/,
 		line: /data-miro|miro-quelle|miro-kopiertext|miroFrameId/i,
 		reason:
 			'names of the slide source format (attribute `data-miro`, head meta `miro-quelle` and `miro-kopiertext`) and the manifest field `miroFrameId`; they are part of the contract of existing slide sources and manifests, renaming them needs a migration of every source and every stored course',
