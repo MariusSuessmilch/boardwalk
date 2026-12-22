@@ -6,7 +6,7 @@ import type { BoardPointerEvent, Tool, ToolFactory } from '../types'
 
 /** Kreis als Zeiger (wie ein Radiergummi), Mitte als Hotspot. */
 const ERASER_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
-	'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="6" fill="#fff" stroke="#212121" stroke-width="1.5"/></svg>',
+	'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="6" fill="#fff" stroke="#1d1c1a" stroke-width="1.5"/></svg>',
 )}") 8 8, crosshair`
 
 /**

@@ -338,7 +338,7 @@ export function placeElement(element: ContentElement): PlacedElement | null {
 		height: box.h,
 		justifyContent: JUSTIFY[textAlign] ?? 'center',
 		alignItems: ALIGN[vertical] ?? 'center',
-		color: stil.color ?? '#212121',
+		color: stil.color ?? '#1d1c1a',
 		fontSize: num(stil.fontSize) ?? 24,
 		fontWeight: stil.fontWeight === 'bold' ? 700 : (num(stil.fontWeight) ?? 400),
 	}
@@ -424,7 +424,7 @@ export function placeConnector(
 	nach: FrameRect,
 	key: string,
 ): PlacedConnector {
-	const color = v.stil?.stroke ?? '#212121'
+	const color = v.stil?.stroke ?? '#1d1c1a'
 	const width = Number.parseFloat(v.stil?.strokeWidth ?? '') || 4
 	const route = connectorRoute(
 		sideMidpoint(von, v.von.seite),

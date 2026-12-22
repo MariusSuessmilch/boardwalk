@@ -5,14 +5,14 @@
  */
 .lf-panel {
 	--lf-gap: var(--ui-gap, 16px);
-	--lf-text: #212121;
-	--lf-muted: #6f6f6f;
-	--lf-line: rgba(33, 33, 33, 0.1);
-	--lf-hover: var(--ui-hover, #e9e9e9);
-	/* Akzent für Überzeile und Listenmarker: dunkles Teal (Pink heißt im Board nur „live“) */
-	--lf-akzent: var(--ui-accent-text, #0f6a67);
-	--lf-teal-dark: #0f6a67;
-	--lf-focus: var(--ui-focus, #212121);
+	--lf-text: var(--ui-text, #1d1c1a);
+	--lf-muted: var(--ui-muted, #625f58);
+	--lf-line: var(--ui-line, #e2e0dc);
+	--lf-hover: var(--ui-hover, #efeeeb);
+	/* Akzent für Überzeile, Listenmarker, Zeitangabe und Links (Rot heißt im Board nur „live“ oder Fehler) */
+	--lf-akzent: var(--ui-accent-text, #1d56c9);
+	--lf-tint: var(--ui-selected-bg, #e8eefa);
+	--lf-focus: var(--ui-focus, #1d56c9);
 	/* oben: Panel oben rechts (44, Touch 52) + Abstand; unten: Zoom-Leiste (44) + Abstand */
 	position: absolute;
 	top: calc(var(--lf-gap) + 44px + 8px);
@@ -21,9 +21,9 @@
 	width: min(360px, calc(100% - 2 * var(--lf-gap)));
 	display: flex;
 	flex-direction: column;
-	border-radius: var(--ui-radius, 8px);
+	border-radius: var(--ui-radius, 10px);
 	background: #fff;
-	box-shadow: var(--ui-shadow, 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.12));
+	box-shadow: var(--ui-shadow);
 	color: var(--lf-text);
 	font-family: var(--board-font);
 	overflow: hidden;
@@ -105,6 +105,9 @@ aside.lf-panel[data-verborgen] {
 	outline: 2px solid var(--lf-focus);
 	outline-offset: -2px;
 }
+.lf-panel .lf-nochmal:focus-visible {
+	outline-offset: 2px;
+}
 /* Aufgeklappt zeigt der Pfeil nach oben (einklappen), eingeklappt nach unten (aufklappen) */
 .lf-einklappen[aria-expanded='true'] svg {
 	transform: rotate(180deg);
@@ -121,14 +124,14 @@ aside.lf-panel[data-verborgen] {
 .lf-meta > span {
 	padding: 2px 9px;
 	border-radius: 999px;
-	background: #f2f2f2;
+	background: #efeeeb;
 	font-size: 12px;
 	line-height: 18px;
-	color: #4a4a4a;
+	color: #4a4742;
 }
 .lf-meta .lf-zeit {
-	background: #dff2f1;
-	color: var(--lf-teal-dark);
+	background: var(--lf-tint);
+	color: var(--lf-akzent);
 }
 .lf-meta b {
 	font-weight: 700;
@@ -184,12 +187,12 @@ aside.lf-panel[data-verborgen] {
 .lf-text code {
 	padding: 1px 4px;
 	border-radius: 4px;
-	background: #f2f2f2;
+	background: #efeeeb;
 	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 	font-size: 0.86em;
 }
 .lf-text a {
-	color: #2a7f7c;
+	color: var(--lf-akzent);
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
@@ -198,8 +201,8 @@ aside.lf-panel[data-verborgen] {
 	display: inline-block;
 	padding: 0 7px;
 	border-radius: 999px;
-	background: #f2f2f2;
-	color: #4a4a4a;
+	background: #efeeeb;
+	color: #4a4742;
 	font-size: 11px;
 	font-weight: 500;
 	line-height: 18px;
@@ -224,8 +227,8 @@ aside.lf-panel[data-verborgen] {
 	padding: 8px 16px;
 	font-size: 13px;
 	line-height: 1.4;
-	color: var(--lf-teal-dark);
-	background: rgba(135, 205, 203, 0.18);
+	color: var(--lf-akzent);
+	background: var(--lf-tint);
 	border-bottom: 1px solid var(--lf-line);
 }
 .lf-nochmal {
@@ -234,9 +237,9 @@ aside.lf-panel[data-verborgen] {
 	height: 32px;
 	padding: 0 14px;
 	border: none;
-	border-radius: 999px;
-	background: #87cdcb;
-	color: var(--lf-text);
+	border-radius: var(--ui-radius, 10px);
+	background: var(--ui-brand, #1d56c9);
+	color: var(--ui-on-brand, #fff);
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
@@ -259,14 +262,14 @@ aside.lf-panel[data-verborgen] {
 .lf-fenster {
 	position: absolute;
 	inset: 0;
-	background: #fafafa;
+	background: #f7f6f4;
 }
 .lf-fenster .lf-panel {
 	inset: 0;
 	width: auto;
 	border-radius: 0;
 	box-shadow: none;
-	background: #fafafa;
+	background: #f7f6f4;
 }
 .lf-fenster .lf-kopf,
 .lf-fenster .lf-meta,

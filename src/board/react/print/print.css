@@ -13,11 +13,11 @@ body {
 }
 
 .druck-root {
-	--board-dark: #212121;
-	--board-teal: #87cdcb;
-	--board-pink: #db73a6;
-	--board-light: #fafafa;
-	--board-canvas: #e6e6e6;
+	--board-dark: #1d1c1a;
+	--board-teal: #3d7beb;
+	--board-pink: #1d56c9;
+	--board-light: #f7f6f4;
+	--board-canvas: #efeeeb;
 	color: var(--board-dark);
 	font-family: var(--board-font);
 	-webkit-print-color-adjust: exact;
@@ -118,7 +118,7 @@ body {
 	min-width: 0;
 	margin: 0;
 	font-size: 14px;
-	color: #616161;
+	color: #625f58;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }

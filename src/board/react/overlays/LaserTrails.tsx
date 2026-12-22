@@ -4,8 +4,8 @@ import { LASER_MAX_AGE_MS, pruneLaserPoints, type LaserPoint, type Peer } from '
 import { useBoard, useEditorState } from '../editor/context'
 import './overlays.css'
 
-/** Farbe der Laser-Spur (CI-Pink) und Strichbreite an der Spitze (Bildschirm-px). */
-const LASER_COLOR = '219, 115, 166'
+/** Farbe der Laser-Spur (Live-Farbe, wie `--ui-live`) und Strichbreite an der Spitze (Bildschirm-px). */
+const LASER_COLOR = '191, 47, 42'
 const LASER_WIDTH = 6
 
 /**

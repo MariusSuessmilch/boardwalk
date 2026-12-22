@@ -66,8 +66,8 @@
 	box-sizing: border-box;
 	min-height: 36px;
 	padding: 0 14px;
-	border: 1px solid var(--ui-line);
-	border-radius: var(--ui-radius-s);
+	border: 1px solid var(--ui-line-strong);
+	border-radius: var(--ui-radius);
 	background: var(--ui-panel);
 	color: var(--ui-text);
 	font: inherit;
@@ -84,17 +84,17 @@
 	cursor: default;
 }
 .kb-haupt {
-	border-color: var(--ui-text);
-	background: var(--ui-text);
-	color: var(--ui-panel);
+	border-color: transparent;
+	background: var(--ui-brand);
+	color: var(--ui-on-brand);
 }
 .kb-haupt:hover:not(:disabled) {
-	background: #3a3a3a;
+	background: var(--ui-brand-hover);
 }
 .kb-haupt:disabled {
-	border-color: var(--ui-disabled);
-	background: var(--ui-disabled);
-	color: var(--ui-panel);
+	border-color: transparent;
+	background: var(--ui-line);
+	color: var(--ui-disabled);
 }
 .kb-dialog :is(.kb-knopf, input, select, a):focus-visible,
 .kb-dialog h2:focus-visible {
@@ -161,8 +161,8 @@
 	width: 100%;
 	height: 40px;
 	padding: 0 10px;
-	border: 1px solid var(--ui-muted);
-	border-radius: var(--ui-radius-s);
+	border: 1px solid var(--ui-line-strong);
+	border-radius: var(--ui-radius);
 	background: var(--ui-panel);
 	color: var(--ui-text);
 	font: inherit;
@@ -176,8 +176,8 @@
 	flex-direction: column;
 	gap: 2px;
 	padding: 10px 12px;
-	border-radius: var(--ui-radius-s);
-	background: #f3f3f3;
+	border-radius: var(--ui-radius);
+	background: var(--board-light);
 	overflow-wrap: anywhere;
 }
 .kb-vorschau-label {
@@ -251,8 +251,8 @@
 	width: 100%;
 	height: 40px;
 	padding: 0 10px;
-	border: 1px solid var(--ui-muted);
-	border-radius: var(--ui-radius-s);
+	border: 1px solid var(--ui-line-strong);
+	border-radius: var(--ui-radius);
 	background: var(--ui-panel);
 	color: var(--ui-text);
 	font: inherit;
@@ -262,6 +262,9 @@
 	border-color: var(--ui-danger);
 	background: var(--ui-danger);
 	color: var(--ui-panel);
+}
+.kb-gefahr:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--ui-danger) 85%, black);
 }
 .kb-dialog .kb-loeschen-feld:focus-visible {
 	outline: 2px solid var(--ui-focus);

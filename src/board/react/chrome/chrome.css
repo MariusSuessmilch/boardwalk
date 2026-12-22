@@ -1,40 +1,55 @@
 /*
  * Bedienoberfläche des Boards, angeordnet wie auf Miro: Kopf-Panel oben links, senkrechte Werkzeugleiste links
  * mit Undo/Redo darunter, Zusammenarbeit oben rechts mit Timer darin, Zoom unten rechts, Folien-Navigation
- * unten mittig. Optik neutral-hell (weiße schwebende Panels, leichter Schatten), Akzente aus der CI.
+ * unten mittig. Optik neutral-hell (weiße schwebende Panels, leichter Schatten). Die Werte sind die des
+ * Boardwalk-Design-Systems; das Theme einer Installation (public/theme/theme.css) kann sie überschreiben.
  */
 .board-root {
 	--ui-panel: #fff;
-	/* Radien: Knopf, Panel, Dialog; Pillen 999px */
+	/* Marke: Logo und Hauptknöpfe (weiße Schrift darauf 6,5:1, beim Darüberfahren 8,1:1) */
+	--ui-brand: #1d56c9;
+	--ui-on-brand: #fff;
+	--ui-brand-hover: color-mix(in srgb, var(--ui-brand) 85%, black);
+	/* Radien: Knopf im Panel und Menüzeile, Panel sowie freier Knopf und Eingabefeld, Dialog; Pillen 999px */
 	--ui-radius-s: 6px;
-	--ui-radius: 8px;
-	--ui-radius-l: 12px;
-	--ui-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.12);
-	--ui-shadow-high: 0 2px 6px rgba(0, 0, 0, 0.1), 0 12px 36px rgba(0, 0, 0, 0.18);
-	--ui-text: #212121;
-	/* 5,0:1 auf Weiß */
-	--ui-muted: #6f6f6f;
-	--ui-line: rgba(33, 33, 33, 0.1);
-	--ui-hover: #e9e9e9;
+	--ui-radius: 10px;
+	--ui-radius-l: 16px;
+	--ui-shadow:
+		0 1px 2px rgb(29 28 26 / 0.08), 0 1px 1px rgb(29 28 26 / 0.04), 0 4px 12px rgb(29 28 26 / 0.1),
+		0 1px 3px rgb(29 28 26 / 0.06);
+	--ui-shadow-high: 0 12px 32px rgb(29 28 26 / 0.14), 0 2px 6px rgb(29 28 26 / 0.06);
+	--ui-text: #1d1c1a;
+	/* 6,4:1 auf Weiß, 5,5:1 auf --ui-hover */
+	--ui-muted: #625f58;
+	/* Trennlinien */
+	--ui-line: #e2e0dc;
+	/* Umriss von Knöpfen und Eingabefeldern: 3,8:1 auf Weiß */
+	--ui-line-strong: #86827a;
+	--ui-hover: #efeeeb;
 	/*
-	 * Zustände. Pink heißt nur „live, alle sehen es“ (Präsentieren, Folie ausgeblendet, Timer-Alarm, Folgerahmen des
-	 * Präsentierenden). Ausgewählt ist überall dasselbe Teal, Fokus dunkel, Fehler rot.
+	 * Zustände. --ui-live heißt „live, alle sehen es“ (Präsentieren, Folie ausgeblendet, Timer-Alarm, Folgerahmen des
+	 * Präsentierenden), dazu steht immer ein Symbol oder ein Wort. Ausgewählt und Fokus sind überall dasselbe Blau.
 	 */
-	--ui-live: #db73a6;
-	/* Schrift und Symbole auf --ui-live: 5,4:1 */
-	--ui-on-live: #212121;
-	/* Pink für kleine Schrift auf Weiß: 5,3:1 (CI-Pink selbst nur 3,0:1) */
-	--ui-live-text: #b0457b;
-	--ui-selected-bg: #bfe4e2;
-	/* auf --ui-selected-bg 4,7:1, auf Weiß 6,4:1 */
-	--ui-selected-fg: #0f6a67;
-	/* dunkles Teal für kleine Akzentschrift (Listenmarker, Überzeilen, laufender Timer) */
-	--ui-accent-text: #0f6a67;
-	/* Fokusring 2 px: 16:1 auf Weiß, 11,8:1 auf --ui-selected-bg */
-	--ui-focus: #212121;
+	--ui-live: #bf2f2a;
+	/* Schrift und Symbole auf --ui-live: 5,8:1 */
+	--ui-on-live: #fff;
+	/* --ui-live als kleine Schrift auf Weiß: 5,8:1 */
+	--ui-live-text: #bf2f2a;
+	/* 10 % Marke auf Weiß */
+	--ui-selected-bg: #e8eefa;
+	/* auf --ui-selected-bg 5,6:1, auf Weiß 6,5:1 */
+	--ui-selected-fg: #1d56c9;
+	/* kleine Akzentschrift (Listenmarker, Überzeilen, laufender Timer) */
+	--ui-accent-text: #1d56c9;
+	/* Fokusring 2 px: 6,5:1 auf Weiß, 5,6:1 auf --ui-selected-bg */
+	--ui-focus: #1d56c9;
 	/* 5,4:1 auf Weiß */
-	--ui-danger: #c0392b;
-	--ui-disabled: #a8a8a8;
+	--ui-success: #147a43;
+	/* 5,9:1 auf Weiß */
+	--ui-warning: #8a5a00;
+	/* 5,8:1 auf Weiß */
+	--ui-danger: #bf2f2a;
+	--ui-disabled: #a8a49c;
 	--ui-gap: 16px;
 	/* Bewegung: exponentielles Ease-out, Ausblenden kürzer als Einblenden (Bühne, buehne.css) */
 	--ui-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -99,6 +114,21 @@
 }
 .board-root .board-swatch:focus-visible {
 	outline-offset: 2px;
+}
+/* Knöpfe in der Markenfarbe: Ring außen, innen wäre er Blau auf Blau */
+.board-root
+	:is(
+		.board-screen button,
+		.board-conn-notice-copy,
+		.board-panel-copy,
+		.kurs-timer-toggle,
+		.kurs-follow button
+	):focus-visible {
+	outline-offset: 2px;
+}
+/* Knöpfe in der Live-Farbe: Ring in deren Schriftfarbe (Blau auf Rot hätte nur 1,1:1) */
+.board-root :is(.kurs-present, .kurs-toggle[data-kurs-hide])[aria-pressed='true']:focus-visible {
+	outline-color: var(--ui-on-live);
 }
 .ui-sep {
 	flex: none;
@@ -210,7 +240,7 @@
 	z-index: 20;
 	display: grid;
 	place-items: center;
-	background: rgba(33, 33, 33, 0.3);
+	background: rgb(29 28 26 / 0.3);
 }
 .ui-dialog {
 	width: min(640px, calc(100% - 32px));
@@ -271,7 +301,7 @@
 	border: 1px solid var(--ui-line);
 	border-bottom-width: 2px;
 	border-radius: var(--ui-radius-s);
-	background: #fafafa;
+	background: var(--board-light);
 	font-family: inherit;
 	font-size: 12px;
 	white-space: nowrap;
@@ -346,20 +376,20 @@
 	width: 8px;
 	height: 8px;
 	border-radius: 50%;
-	background: #9e9e9e;
+	background: var(--ui-line-strong);
 }
 .board-status[data-status='synced']::before {
-	background: var(--board-teal);
+	background: var(--ui-success);
 }
 .board-status[data-status='synced'] .board-status-label {
 	display: none;
 }
 .board-status[data-status='connecting']::before {
-	background: var(--board-teal);
+	background: var(--ui-success);
 	opacity: 0.45;
 }
 .board-status[data-status='offline']::before {
-	background: #e8a33d;
+	background: var(--ui-warning);
 }
 .board-status[data-status='denied']::before,
 .board-status[data-status='full']::before,
@@ -375,7 +405,7 @@
 
 /*
  * Hinweise zur Verbindung (ConnectionNotices) oben mittig unter der Panel-Reihe: Banner ohne Verbindung (Farbe wie der
- * Status-Punkt „offline“), Meldung über verworfene Arbeit (Reset Teal, voll und zu groß rot). Unter aufgeklappten
+ * Status-Punkt „offline“), Meldung über verworfene Arbeit (Reset blau, voll und zu groß rot). Unter aufgeklappten
  * Menüs (z-index 2).
  */
 .board-conn-notices {
@@ -395,7 +425,7 @@
 	align-items: flex-start;
 	gap: 8px;
 	padding: 10px 6px 10px 14px;
-	border-left: 4px solid #e8a33d;
+	border-left: 4px solid var(--ui-warning);
 	border-radius: var(--ui-radius);
 	background: var(--ui-panel);
 	box-shadow: var(--ui-shadow-high);
@@ -430,20 +460,23 @@
 	height: 30px;
 	padding: 0 14px;
 	border: none;
-	border-radius: 999px;
-	background: var(--board-dark);
-	color: #fff;
+	border-radius: var(--ui-radius);
+	background: var(--ui-brand);
+	color: var(--ui-on-brand);
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
+}
+.board-conn-notice-copy:hover {
+	background: var(--ui-brand-hover);
 }
 .board-conn-notice-text {
 	box-sizing: border-box;
 	width: 100%;
 	height: 7.5em;
 	padding: 6px 8px;
-	border: 1px solid var(--ui-line);
-	border-radius: var(--ui-radius-s);
+	border: 1px solid var(--ui-line-strong);
+	border-radius: var(--ui-radius);
 	font: inherit;
 	font-size: 13px;
 	resize: vertical;
@@ -822,7 +855,7 @@
 .ui-language {
 	min-height: 40px;
 	padding: 0 16px;
-	border: 1px solid var(--ui-line);
+	border: 1px solid var(--ui-line-strong);
 	border-radius: var(--ui-radius);
 	background: var(--ui-panel);
 	color: var(--ui-text);
@@ -831,7 +864,9 @@
 	cursor: pointer;
 }
 .ui-language[aria-pressed='true'] {
-	border-color: var(--ui-text);
+	border-color: var(--ui-selected-fg);
+	background: var(--ui-selected-bg);
+	color: var(--ui-selected-fg);
 	font-weight: 700;
 }
 .ui-language:focus-visible {
@@ -868,7 +903,7 @@
 	width: 38px;
 	height: 22px;
 	border-radius: 11px;
-	background: #b8b8b8;
+	background: var(--ui-line-strong);
 	transition: background 120ms;
 }
 .ui-switch-track::after {
@@ -929,8 +964,8 @@
 .access-keys-secret {
 	min-height: 36px;
 	padding: 0 8px;
-	border: 1px solid var(--ui-line);
-	border-radius: var(--ui-radius-s);
+	border: 1px solid var(--ui-line-strong);
+	border-radius: var(--ui-radius);
 	background: var(--ui-panel);
 	color: var(--ui-text);
 	font: inherit;
@@ -976,8 +1011,8 @@
 .access-keys-btn {
 	min-height: 36px;
 	padding: 0 12px;
-	border: 1px solid var(--ui-line);
-	border-radius: var(--ui-radius-s);
+	border: 1px solid var(--ui-line-strong);
+	border-radius: var(--ui-radius);
 	background: var(--ui-panel);
 	color: var(--ui-text);
 	font: inherit;
