@@ -1,7 +1,7 @@
 /**
  * Finds what makes a slide look or read poorly although everything fits: text that is too small, too pale, too close to
- * the edge or on top of other text, too many words, pictures that are blurry, stretched or have no description, long dashes, placeholders and
- * empty phrases. Measured in the browser on the rendered slide; the import turns the result into hints. The rules behind
+ * the edge or on top of other text, cards whose headings are not in line, too many words, pictures that are blurry,
+ * stretched or have no description, long dashes, placeholders and empty phrases. Measured in the browser on the rendered slide; the import turns the result into hints. The rules behind
  * it are in docs/agents/good-slides.md.
  */
 import type { Page } from 'playwright'
@@ -37,6 +37,8 @@ export interface SlideMeasure {
 	texts: SlideText[]
 	/** pairs of texts that lie on each other */
 	overlaps: [string, string][]
+	/** headings of cards side by side that do not start at the same height */
+	uneven: string[]
 	pictures: SlidePicture[]
 }
 
@@ -151,8 +153,11 @@ async function measure(): Promise<SlideMeasure> {
 			bold: parseInt(style.fontWeight, 10) >= 600,
 			color,
 			background: back && hex(back),
+			// Letters are not as tall as their line: a fifth of it is empty above and below them
 			margin: Math.min(
-				...rects.map((r) => Math.min(r.left, r.top, width - r.right, height - r.bottom)),
+				...rects.map((r) =>
+					Math.min(r.left, r.top + r.height / 5, width - r.right, height - r.bottom + r.height / 5),
+				),
 			),
 			reading: !svg && !parent.closest('[data-miro="code"], [data-kopiertext], pre, code'),
 		})
@@ -245,7 +250,27 @@ async function measure(): Promise<SlideMeasure> {
 			true,
 		)
 	}
-	return { width, texts, overlaps, pictures }
+	const uneven: string[] = []
+	const rows = new Map<string, { text: string; top: number }[]>()
+	const parents = new Map<Element, number>()
+	for (const heading of document.querySelectorAll('h2, h3, h4')) {
+		const card = heading.parentElement!
+		if (card.firstElementChild !== heading || card.closest(SKIP)) continue
+		const style = getComputedStyle(card)
+		if (!(parseFloat(style.borderBottomWidth) > 0)) continue
+		const parent = card.parentElement!
+		if (!parents.has(parent)) parents.set(parent, parents.size)
+		const box = card.getBoundingClientRect()
+		const row = `${parents.get(parent)} ${Math.round(box.top / 4)} ${Math.round(box.height / 4)}`
+		const heads = rows.get(row) ?? []
+		heads.push({ text: heading.textContent!.trim(), top: heading.getBoundingClientRect().top })
+		rows.set(row, heads)
+	}
+	for (const heads of rows.values()) {
+		const tops = heads.map((h) => h.top)
+		if (Math.max(...tops) - Math.min(...tops) > 12) uneven.push(...heads.map((h) => h.text))
+	}
+	return { width, texts, overlaps, uneven, pictures }
 }
 
 export async function measureSlide(page: Page): Promise<SlideMeasure> {
@@ -325,12 +350,17 @@ export function qualityHints(slide: string, m: SlideMeasure): string[] {
 	const edge = m.texts.filter((t) => t.margin >= 0 && t.margin < MARGIN * scale - 0.5)
 	if (edge.length > 0)
 		hints.push(
-			`too close to the edge of the slide: ${examples(edge.map((t) => t.text))}. Keep the same margin as on the other slides`,
+			`too close to the edge of the slide: ${examples(edge.map((t) => t.text))} (${Math.round(Math.min(...edge.map((t) => t.margin)))} px). Leave at least ${Math.round(MARGIN * scale)} px, better the margin of the other slides`,
 		)
 	if (m.overlaps.length > 0) {
 		const [a, b] = m.overlaps[0]!
 		hints.push(`the text ${quote(a)} lies on the text ${quote(b)}. Move one of them`)
 	}
+
+	if (m.uneven.length > 0)
+		hints.push(
+			`the headings of the cards are not in line: ${examples(m.uneven)}. Start the text of every card at the top, and make the row only as tall as its text if much stays empty`,
+		)
 
 	const paragraphs = new Map<number, string>()
 	for (const t of m.texts) paragraphs.set(t.block, (paragraphs.get(t.block) ?? '') + t.text)

@@ -12,16 +12,16 @@ It is not for estimation questions, questions with several correct answers, orde
 
 ## Writing questions
 
-The rules about wording (informal address with „Du“, real umlauts, no dashes) apply to German course content, which is what these quizzes contain.
+These rules apply in every language. Address the group the way the slides do. A German quiz uses „Du“ or „Ihr“ and real umlauts.
 
 - A file has 1 to 20 questions. Every question has exactly four answers and exactly one correct one.
-- A question tests one idea. If you need „und“ (and) in the question, it is two questions.
-- The wrong answers are plausible. Whoever paid attention recognises the correct one, whoever guessed does not. No joke answers, no „Alle genannten“ (all of the above).
+- A question tests one idea. If you need "and" in the question, it is two questions.
+- The wrong answers are plausible. Whoever paid attention recognises the correct one, whoever guessed does not. No joke answers, no "all of the above".
 - The four answers differ from each other.
 - The answers are about equally long. The correct answer is not conspicuously the longest.
 - An answer has at most 90 characters, a question at most 200, the explanation at most 240, the title at most 80.
 - The explanation is mandatory. It appears on the card after resolving and says why the correct answer is right, in one to two sentences.
-- You write in the informal „Du“ form, with real umlauts and without dashes (neither the long dash nor the en dash with spaces). The import rejects them.
+- Write without dashes in every language (neither the long dash nor the en dash with spaces). The import rejects them.
 - Spread the correct answer over A to D. The order of the answers stays as you write it.
 
 ## The question file
@@ -90,11 +90,15 @@ The fidelity check of the slide (at most 0.5 % deviation) applies as usual. Afte
 - Long texts are shown in a smaller size, in steps, so that the card with its buttons stays inside its area.
 - On other slides, while a quiz is running, a notice "Quiz running: question n of m" with "Go to slide" appears.
 
-The colours of the card come from the slide: progress and letters in the accent colour, the line at the top in the dark variant if it is easily readable on white (contrast at least 3), otherwise in dark grey. "Correct" is always green with a check mark, "wrong" always red with a cross, so nobody has to tell them apart by colour alone.
+The colours of the card come from the slide: the start card is filled with the dark accent colour, or with the accent colour itself when it is a light one. The progress and the letters of the answers use the accent colour. "Correct" is always green with a check mark, "wrong" always red with a cross, so nobody has to tell them apart by colour alone.
 
 ## Text block for the trainer guide
 
-You can take this paragraph into the slide's trainer guide and adapt it (it is a German template for German courses, with the labels of the German interface):
+You can take this paragraph into the trainer notes of the slide and adapt it. The labels in bold are the ones of the interface:
+
+> **Run the quiz.** Check first that everyone is on this slide. People on another slide see a notice with **Go to slide**. Click **Start quiz**. The group picks an answer and can change it until you show the right one. Wait until everyone has answered, or go on earlier with **Show answer**. Read the explanation aloud and ask who thought differently. **Next question** goes on, and after the last question each person sees their own result. Leave **Show names** off while you share your screen, otherwise everyone sees who answered what. **Reset** deletes all answers, for example before the next group.
+
+The same for a German course, with the labels of the German interface:
 
 > **Quiz durchführen.** (1) Prüfe vorher, dass alle auf dieser Folie sind. Wer eine andere Folie offen hat, sieht oben einen Hinweis mit „Zur Folie“. (2) Starte mit „Quiz starten“. Die Teilnehmenden tippen ihre Antwort an und können sie bis zur Auflösung ändern. (3) Warte, bis der Zähler „alle haben geantwortet“ zeigt, oder löse früher auf. (4) Mit „Auflösen“ siehst Du die Verteilung der Antworten. Lies die Begründung vor und frage nach, wer anders gedacht hat. (5) „Nächste Frage“ geht weiter, nach der letzten Frage beendest Du das Quiz mit „Quiz beenden“, jede Person sieht ihr Ergebnis. Teilst Du Deinen Bildschirm, lass „Namen zeigen“ ausgeschaltet, sonst sehen alle, wer was geantwortet hat. „Zurücksetzen“ löscht alle Antworten und beginnt von vorn, zum Beispiel vor einer neuen Gruppe.
 

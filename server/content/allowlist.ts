@@ -8,7 +8,7 @@
  */
 
 /** Version of this list; bump when a rule changes so that stored results can be told apart. */
-export const ALLOWLIST_VERSION = 1
+export const ALLOWLIST_VERSION = 2
 
 export const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml'
 export const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
@@ -35,6 +35,9 @@ export const HTML_ELEMENTS: readonly string[] = [
 	'kbd',
 	'br',
 	'wbr',
+	'small',
+	'sub',
+	'sup',
 	'h1',
 	'h2',
 	'h3',

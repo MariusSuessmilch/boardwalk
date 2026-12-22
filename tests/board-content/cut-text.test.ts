@@ -33,7 +33,7 @@ describe('content that does not fit', () => {
 	it('names a text that runs over the edge of its card or into its padding', async () => {
 		expect(await hints(`<div style="${CARD}"><p style="margin: 0">${LONG}</p></div>`)).toEqual([
 			expect.stringMatching(
-				/^start\/01-a: the text "Warm water makes .* runs over the edge of its card/,
+				/^start\/01-a: the content of the card with "Warm water makes .* is too large for it/,
 			),
 		])
 	})
@@ -65,7 +65,7 @@ describe('content that does not fit', () => {
 		const row = (...cards: string[]) =>
 			`<div style="display: flex; gap: 20px">${cards.join('')}</div>`
 		expect(await hints(row(card(4), card(6)))).toEqual([
-			'start/01-a: the lower part of every card is empty. Make the text larger, add a drawing, or center the content of the cards',
+			'start/01-a: the lower part of every card is empty. Make the text larger, add a drawing, or make the cards only as tall as their text',
 		])
 		expect(await hints(row(card(4), card(12)))).toEqual([])
 		expect(await hints(row(card(1, 'border-style: dashed')))).toEqual([])

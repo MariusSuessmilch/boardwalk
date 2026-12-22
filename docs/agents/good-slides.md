@@ -2,7 +2,7 @@
 
 Read this before you write the first slide of a course, and go through [the review](#the-review-before-you-report-back) before you tell the person that the course is ready. It is also the answer when the person says "check my slides", "make it look better" or "this sounds like AI".
 
-The import finds a part of the mistakes by itself and prints them as `Hinweis:` lines: text that is small, pale, on top of other text or close to the edge, too many words, blurry or stretched pictures, long dashes, placeholders and a few empty phrases. It cannot tell whether a sentence says something or whether a picture helps. That is your job.
+The import finds a part of the mistakes by itself and prints them as `Hinweis:` lines: text that is small, pale, on top of other text or close to the edge, card headings that are not in line, too many words, blurry or stretched pictures, long dashes, placeholders and a few empty phrases. It cannot tell whether a sentence says something or whether a picture helps. That is your job.
 
 ## Language
 
@@ -80,7 +80,7 @@ A picture needs twice as many pixels as it takes up on the slide, because laptop
 ## Design
 
 - **One thing is the largest.** The eye should know where to start. Title 60 to 110 px, lead 34 to 40, text 26 to 32, captions 22, and no more than four sizes on one slide.
-- **Everything starts at the same left edge**, with the same margins and the title in the same place on every slide.
+- **Everything starts at the same left edge**, with the same margins and the title in the same place on every slide. Cards side by side have their headings at the same height.
 - **One accent colour**, for what matters most on the slide. The rest is dark text, grey and white. Text needs a contrast of 4.5 to 1.
 - **Empty space is fine, a leftover is not.** When half of the slide is empty, make the content larger. Do not add decoration.
 - **Change the layout.** A course in which every slide has three cards is tiring. Use a large statement, a photo on one half, a diagram, a table, an area for notes, a quiz.

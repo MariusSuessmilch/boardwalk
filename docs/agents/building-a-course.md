@@ -74,7 +74,7 @@ The import reads this folder and writes the finished course, called the pack, to
 
 The import derives everything else for each slide: the id from the folder (`start-01-welcome`), the title from the `<title>` of the slide, the group from the first folder (`start`) and the position on the board, one row per group from left to right. Slides are shown group by group and, inside a group, in the order of the number at the start of the folder name (`01-`, `02-`).
 
-To put a slide between `02-…` and `03-…` later, name its folder `02b-…` and add it to `frames`. Nothing has to be renamed, so the notes on running boards stay with their slides. To take a slide out, remove its entry and its folder. Do not write "3 / 12" on your slides: the board shows the number below the slide, and a written one is wrong as soon as you add a slide.
+To put a slide between `02-…` and `03-…` later, name its folder `02b-…` and add it to `frames`. Nothing has to be renamed, so the notes on running boards stay with their slides. To take a slide out, remove its entry and its folder. Do not write "3 / 12" on your slides: the board shows the number below the slide, and a written one is wrong as soon as you add a slide. (The demo has such numbers because its slides stay the same.)
 
 | Field          | Meaning                                                                                                                                |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -162,7 +162,7 @@ A slide is one HTML file, `folie.html`, with a fixed size. The board shows it as
 2. **Style.** Link the stylesheets with relative paths: the fonts, the theme and, if you have one, your own. Embedded `<style>` is fine too. External addresses (`https://…`) are an error.
 3. **No margin.** Put `body { margin: 0; }` into a `<style>` of the slide. The browser adds a margin of 8 pixels that the board does not, and the fidelity check then fails with about 3 percent.
 4. **Files.** Images and other files are referenced relative to the slide folder and must lie inside the course folder. A missing file or a file outside the course folder is an error. Raster images are shrunk automatically. SVG is fine.
-5. **Allowed content.** Text, images, SVG, tables, lists, buttons (`type="button"`) and links to `http`, `https` or `mailto` addresses. Not allowed: `script`, `iframe`, `object`, `embed`, `form`, `input`, `textarea`, `select`, `link` and `meta` in the body, `@import`, and `@font-face` in a slide. No JavaScript runs on a slide. Anything that needs scripting is an interactive area, see below.
+5. **Allowed content.** Text (headings, `p`, `div`, `section`, `span`, `b`, `em`, `small`, `sub`, `sup`, `mark`, `q`, `code`, `kbd`, `blockquote`, `figure`), images, SVG without `filter`, `pattern` and `animate`, tables, lists, buttons (`type="button"`) and links to `http`, `https` or `mailto` addresses. Not allowed: `script`, `iframe`, `object`, `embed`, `form`, `input`, `textarea`, `select`, `link` and `meta` in the body, `@import`, and `@font-face` in a slide. No JavaScript runs on a slide. Anything that needs scripting is an interactive area, see below.
 6. **Limits.** At most 512 KB of HTML per slide, at most 20,000 elements, at most 64 attributes on one element, and the check reports at most 100 findings per file (then `too-many-findings`).
 7. **Stay inside the slide.** A slide cannot style the box it is shown in or leave it. `position: fixed` and `position: sticky` are errors (use `position: absolute` inside a `position: relative` wrapper). `:host`, `:host(…)`, `:host-context(…)`, `::part(…)` and `::slotted(…)` are errors. `:root` may set custom properties only (`--name: value`): the board turns `:root` into `:host`, so a `:root { overflow: … }` rule is an error too. The board clips every slide to its frame anyway, so anything that sticks out is cut off and takes no clicks.
 8. **Links.** Links on a slide can be clicked on the board. A link to the internet opens in a new tab: write `target="_blank"` and `rel="noopener noreferrer"` (the board adds them if you forget, and never lets a link replace the board page). No user name in the address (`https://user:pass@host/`), no other `target` value, and `download` only on a link to a document of the course (`docs/…`).
@@ -221,7 +221,7 @@ The paths `../../` lead from `start/01-welcome/` up to the course folder. A slid
 </main>
 ```
 
-The cards fill the height of the slide, and their text starts at the top. With only a few lines in it, the lower half of a card stays empty, and the import says so. Then put the space to use: larger text (`font-size: 34px` for the text of the card), a drawing or a large number at the top, or `justify-content: center` on the card. A card with a fixed width, as in `content-quellen/demo/tour/02-slide-and-canvas/`, gets `flex: none; width: 640px;` in the `<style>` of the slide.
+The cards fill the height of the slide, and their text starts at the top. With only a few lines in it, the lower half of a card stays empty, and the import says so. Then put the space to use: larger text (`font-size: 34px` for the text of the card), a drawing or a large number at the top. If that is too much, make the row only as tall as its text: `<main class="bw-slide__body" style="flex: none; margin-block: auto">`. Do not center the text inside cards that stand side by side, their headings then start at different heights. A card with a fixed width, as in `content-quellen/demo/tour/02-slide-and-canvas/`, gets `flex: none; width: 640px;` in the `<style>` of the slide.
 
 To give a course its own look, change the tokens at the top of `content-quellen/<id>/theme/theme.css`, in the block "Rebrand tokens":
 
@@ -429,9 +429,10 @@ To see the difference, add `--diff-ordner <folder>`. For each failing slide the 
 
 A line that starts with `Hinweis:` does not stop the import and the exit code stays 0. It is almost always a mistake that the person would see. Fix every one and import again. The hints name:
 
-- text that is cut off by the edge of the slide or by the box around it, or that runs over the edge of its card,
+- text that is cut off by the edge of the slide or by the box around it, or that is too large for its card,
 - a video, quiz or exercise that reaches the lower edge of the slide,
 - text that is smaller than 18 px, too pale for its background, on top of another text or closer than 24 px to the edge,
+- cards side by side whose headings start at different heights,
 - more than 130 words on a slide,
 - a long dash, a placeholder that was not filled in, or an empty phrase,
 - a picture that is blurry, stretched or has no `alt`,
@@ -448,6 +449,7 @@ Some messages of the import are German. The table quotes them as printed.
 | Message                                                                                                    | Cause and fix                                                                                                                                                                                                                             |
 | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ABWEICHUNG 3,48 % <slug>` and `<n> Folie(n) verfehlen den Treue-Check`                                    | The board shows the slide differently from your HTML. First check `body { margin: 0; }`. Then look at the difference image. Content that is created by JavaScript, or styles on `html` or `body` other than the margin, are other causes. |
+| `element-not-allowed`                                                                                      | The slide uses an element that is not in the list under "What a slide is", point 5. The message names the slide. Use a `div` or a `span`.                                                                                                 |
 | `css-host-selector`, `css-part-selector`, `css-slotted-selector`                                           | The CSS styles the shadow host or reaches into the slide's shadow tree. Style the slide's own elements instead; on `:root` set custom properties only.                                                                                    |
 | `css-position-fixed`, `css-position-sticky`                                                                | `position: fixed` or `sticky`. Use `position: absolute` inside a `position: relative` wrapper.                                                                                                                                            |
 | `url-userinfo`, `link-download-external`, `attributes-too-many`, `time-budget`                             | A link with a user name in the address, `download` on a link that does not point to a document of the course, an element with more than 64 attributes, or a check that took longer than its time budget (2 s by default).                 |

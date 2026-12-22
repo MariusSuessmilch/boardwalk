@@ -96,10 +96,27 @@ describe('text that is hard to read', () => {
 			await hints('<h1 style="line-height: 0.95; margin: 0">One<br>two</h1><p>three</p>'),
 		).toEqual([])
 	})
+	it('names headings of cards side by side that are not in line', async () => {
+		const row = (style: string) => {
+			const card = (lines: number) =>
+				`<div style="flex: 1; display: flex; flex-direction: column; border: 2px solid #ccc; padding: 40px; ${style}"><h2>Card ${lines}</h2><p>${'Line<br>'.repeat(lines)}</p></div>`
+			return `<div style="display: flex; gap: 40px; height: 600px">${card(2)}${card(6)}</div>`
+		}
+		expect(await hints(row('justify-content: center'))).toEqual(
+			only(/the headings of the cards are not in line: "Card 2", "Card 6"/),
+		)
+		expect(await hints(row(''))).toEqual([])
+	})
 	it('names text at the edge of the slide', async () => {
 		expect(await hints('<p style="position: absolute; left: 8px; top: 300px">Edge</p>')).toEqual(
 			only(/too close to the edge of the slide: "Edge"/),
 		)
+		// The title bar of the theme: 28 px of padding, the line box reaches into it
+		expect(
+			await hints(
+				'<h1 style="position: absolute; left: 80px; top: 28px; margin: 0; font-size: 64px; line-height: 1.1">Title</h1>',
+			),
+		).toEqual([])
 	})
 })
 

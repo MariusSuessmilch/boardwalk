@@ -977,8 +977,15 @@ function pruefePaket(): boolean {
 	const findings = checkPackFolder(MODUL, AUSGABE, existsSync(LEITFADEN) ? LEITFADEN : null)
 	if (!findings.length) return true
 	console.log(`\nPaketprüfung: ${findings.length} Verstoß/Verstöße gegen die Allowlist:`)
-	for (const f of findings)
-		console.log(`  ${f.rule}  ${f.file}${f.line ? `:${f.line}` : ''}  ${f.detail}`)
+	const { frames } = JSON.parse(
+		readFileSync(join(AUSGABE, 'manifest.json'), 'utf8'),
+	) as BoardContentManifest
+	for (const f of findings) {
+		// The checked file is generated: name the slide it comes from
+		const frame = frames.find((frame) => frame.slide.html.endsWith(`/${f.file}`))
+		const source = frame ? ` (from ${frame.folie}/folie.html)` : ''
+		console.log(`  ${f.rule}  ${f.file}${f.line ? `:${f.line}` : ''}${source}  ${f.detail}`)
+	}
 	return false
 }
 
@@ -1019,6 +1026,7 @@ async function mitRueckfall(bauen: () => Promise<number>): Promise<number> {
 		renameSync(alt, AUSGABE)
 	}
 	const gabEs = existsSync(join(AUSGABE, 'manifest.json'))
+	const guide = existsSync(LEITFADEN) ? readFileSync(LEITFADEN) : null
 	if (gabEs) renameSync(AUSGABE, alt)
 	else rmSync(AUSGABE, { recursive: true, force: true })
 	let code = 1
@@ -1029,6 +1037,8 @@ async function mitRueckfall(bauen: () => Promise<number>): Promise<number> {
 		if (gabEs && code !== 0) {
 			rmSync(AUSGABE, { recursive: true, force: true })
 			renameSync(alt, AUSGABE)
+			if (guide) writeFileSync(LEITFADEN, guide)
+			else rmSync(LEITFADEN, { force: true })
 			schreibeKursindex()
 			console.log('\nThe import failed. The board keeps showing the last version that worked.')
 		} else rmSync(alt, { recursive: true, force: true })

@@ -1,8 +1,8 @@
 {
-	"erzeugtAm": "2026-12-22T17:35:14.648Z",
+	"erzeugtAm": "2026-12-22T17:43:12.490Z",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "616f9dcf3edec9ef7197015751c1ed7b903640b6",
+		"commit": "c0f44ecd42fd7065beda6e6bbdb7efeb865a50be",
 		"sauber": true
 	},
 	"frames": 3,
@@ -55,7 +55,7 @@
 		]
 	},
 	"lokal": {
-		"erzeugtAm": "2026-12-22T17:35:14.648Z",
+		"erzeugtAm": "2026-12-22T17:43:12.490Z",
 		"ordner": "content-lokal/sample-wide",
 		"folien": []
 	},

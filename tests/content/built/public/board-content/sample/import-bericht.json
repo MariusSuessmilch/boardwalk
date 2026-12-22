@@ -1,8 +1,8 @@
 {
-	"erzeugtAm": "2026-12-22T17:35:12.993Z",
+	"erzeugtAm": "2026-12-22T17:43:10.793Z",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "616f9dcf3edec9ef7197015751c1ed7b903640b6",
+		"commit": "c0f44ecd42fd7065beda6e6bbdb7efeb865a50be",
 		"sauber": true
 	},
 	"frames": 14,
@@ -110,12 +110,12 @@
 		]
 	},
 	"lokal": {
-		"erzeugtAm": "2026-12-22T17:35:12.993Z",
+		"erzeugtAm": "2026-12-22T17:43:10.793Z",
 		"ordner": "content-lokal/sample",
 		"folien": []
 	},
 	"hinweise": [
-		"basics/07-checklist: the lower part of every card is empty. Make the text larger, add a drawing, or center the content of the cards"
+		"basics/07-checklist: the lower part of every card is empty. Make the text larger, add a drawing, or make the cards only as tall as their text"
 	],
 	"bytes": 447291
 }

@@ -40,6 +40,9 @@ export const INLINE_TAGS: ReadonlySet<string> = new Set([
 	'mark',
 	'q',
 	'wbr',
+	'small',
+	'sub',
+	'sup',
 ])
 
 const SKIPPED_TAGS: ReadonlySet<string> = new Set([

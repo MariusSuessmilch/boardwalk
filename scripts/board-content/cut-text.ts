@@ -145,13 +145,13 @@ export function cutTextHints(slide: string, found: readonly CutText[]): string[]
 				by === 'area'
 					? `${slide}: the ${text} reaches the lower edge of the slide. Make it smaller, so that the slide keeps its margin`
 					: by === 'card'
-						? `${slide}: the text "${text}" runs over the edge of its card (${px} px too long). Shorten it or make the card larger`
+						? `${slide}: the content of the card with "${text}" is too large for it (${px} px). Shorten it or make the card larger`
 						: `${slide}: the text "${text}" is cut off by ${by === 'slide' ? 'the edge of the slide' : 'the box around it'} (${px} px too long). Shorten it or make room`,
 			),
 		...more,
 		...(empty
 			? [
-					`${slide}: the lower part of every card is empty. Make the text larger, add a drawing, or center the content of the cards`,
+					`${slide}: the lower part of every card is empty. Make the text larger, add a drawing, or make the cards only as tall as their text`,
 				]
 			: []),
 	]
