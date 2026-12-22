@@ -6,6 +6,8 @@
  *   npm run content:check -- karriere einstieg   only these courses (a name that is not under public/board-content/
  *                                              is looked up among the test courses)
  *
+ * With BOARD_CONTENT_DIR=<dir> it checks the courses the import has written there, as the import and the servers do.
+ *
  * Exit code 1 when there is any finding. Files are read, never changed.
  */
 import { existsSync, readdirSync } from 'node:fs'
@@ -15,7 +17,8 @@ import { checkPackFolder } from '../server/content/check-pack'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 /** The repository's courses and the test courses (tests/content/built/), each with its pack and guide folders. */
-const trees = [root, join(root, 'tests/content/built')].map((r) => ({
+const other = process.env.BOARD_CONTENT_DIR
+const trees = (other ? [other] : [root, join(root, 'tests/content/built')]).map((r) => ({
 	packs: join(r, 'public/board-content'),
 	guides: join(r, 'server/board-content'),
 }))

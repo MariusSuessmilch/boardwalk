@@ -4,16 +4,36 @@ This guide is for a coding agent (Claude Code, Codex or similar) that works in a
 
 Everything here was checked against the code and by building a small course from this text alone. Commands are meant to be run from the root of the clone.
 
+## What the person expects
+
+The person has probably read the [picture guide](../guide/README.md). It shows each feature with a picture and a prompt, and people paste these prompts. So expect short requests in plain words and do the technical part without asking about it.
+
+- **Decide for yourself** what you can decide: the course id, folder names, layout, colours that fit the topic, wording. Ask only for facts you cannot know, and ask all questions at once before you start.
+- **Say what you did in plain words.** No file names, no commands, no HTML. The person wants to know what is on the slides and which link to open.
+- **Do not invent facts.** If a number, a name or a rule matters and you are not sure of it, say so at the end, with the slide.
+
+| The person says                            | What you do                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| "Build a board for my workshop"            | The whole guide below, from "Start a new course" to "Show the course to the person"                                       |
+| "Add a quiz, a video, a file, an exercise" | "The ready-made elements"; a quiz and a video each get a slide of their own                                               |
+| "Room for sticky notes"                    | "A slide the group works on"                                                                                              |
+| "Slide 4 is too full", "change the text"   | Change `folie.html`, import, look at the picture. Boards that run with `npm start` take the new slides over by themselves |
+| "Use our colours and our logo"             | "The look of the slides"                                                                                                  |
+| "A board for the next group", "the links"  | `npm start -- --course <id> --group "<name>"`; without arguments it prints the links of all boards                        |
+| "People outside my network"                | `npm start -- --share`                                                                                                    |
+| "Put it on my server"                      | [`docs/self-hosting.md`](../self-hosting.md), later "Put it on a running server"                                          |
+| "The menus in German"                      | `BOARD_LANGUAGE=de npm start`                                                                                             |
+| "I lost my trainer link"                   | `npm start` prints it again                                                                                               |
+
 ## What you need on the machine
 
 - **Node.js 22 or newer**, and `npm install` run once in the clone. Newer npm versions warn that some packages have install scripts that are not approved (esbuild, fsevents). The board and the import work without them, so you can ignore the warning.
-- **Git, with at least one commit in the clone.** The import records the commit it read the source from and stops without one. A real clone has commits. If the folder was made with `git init`, make a first commit.
 - **A browser that the import can start.** The import renders every slide in a headless browser to check that the board shows what you wrote. It tries the browser that Playwright downloads, then Google Chrome, then Microsoft Edge. Most computers have Chrome or Edge, so usually nothing is needed. If none is found the import stops with this message: `No browser found for rendering slides. Install Google Chrome or Microsoft Edge, or let Playwright download its own browser with: ./node_modules/.bin/playwright install chromium`. Do one of the two.
 - No network is needed while you build. No account, no Python.
 
 ## What a course is
 
-A course is a folder `content-quellen/<id>/` (the folder name is German and means "content sources"). The id is lowercase letters, digits and single hyphens, for example `intro-to-sql`. The ids `assets`, `backups`, `quarantine` and `snapshots` are taken.
+A course is a folder `content-quellen/<id>/` (the folder name is German and means "content sources"). The id is lowercase letters, digits and single hyphens, for example `intro-to-sql`, 40 characters at most. The ids `assets`, `backups`, `quarantine` and `snapshots` are taken.
 
 ```text
 content-quellen/<id>/
@@ -34,92 +54,94 @@ The import reads this folder and writes the finished course, called the pack, to
 
 ## board.json
 
-`board.json` sits in the course folder. All fields:
-
-| Field                  | Meaning                                                                                                                                 |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `board`                | An internal name, free text, for example the id.                                                                                        |
-| `abgeglichen_am`       | A date, free text. The import requires the field.                                                                                       |
-| `name`                 | The course name shown in the menus. Required.                                                                                           |
-| `order`                | A number. Courses are listed by it, lowest first. Required.                                                                             |
-| `guide`                | `staff` (only trainers read the trainer guide), `public` (everyone reads it) or `none` (no trainer guide). Required.                    |
-| `leitfadenOeffentlich` | Add `true` when `guide` is `public`.                                                                                                    |
-| `gruppen`              | The group names in course order, for example `["day1", "day2"]`. Required.                                                              |
-| `gruppenNamen`         | Optional. Display names, for example `{ "day1": "Day 1" }`. Without it the board derives names like "Tag 1" from names such as `tag01`. |
-| `schriften`            | Optional. The file name of the font stylesheet, normally `schriften.css`.                                                               |
-| `default`              | Optional. `true` makes this the course that people without a course open. Without it, the first by `order`.                             |
-| `frames`               | The list of slides, see below.                                                                                                          |
-| `wege`                 | Optional. Two alternative paths through a few slides, see "Paths".                                                                      |
-
-Each entry of `frames`:
-
-| Field            | Meaning                                                                          |
-| ---------------- | -------------------------------------------------------------------------------- |
-| `frame`          | A unique id of the slide, for example `intro-01-welcome`.                        |
-| `titel`          | The title shown in the slide list and the navigation.                            |
-| `gruppe`         | One of the names in `gruppen`.                                                   |
-| `folie`          | The slide folder relative to the course folder, for example `day1/01-welcome`.   |
-| `x`, `y`         | The position of the slide on the canvas.                                         |
-| `breite`, `höhe` | The size on the canvas. Use `4267` and `2400` for a slide of 1600 by 900 pixels. |
-| `leitfaden`      | Optional. `false` means this slide has no trainer notes.                         |
-
-The names `höhe` and `breite` keep their umlaut and must be spelled exactly so.
-
-Layout that works: slides of one group go left to right with `x` growing by `4567`, starting at `0`. The next group starts `4600` further down in `y`. Slides are shown in the order of the number at the start of the folder name (`01-`, `02-`), not by position. Keep rows from overlapping.
-
-A complete `board.json` for three slides:
+`board.json` sits in the course folder. This is enough for three slides:
 
 ```json
 {
-	"board": "mini",
-	"abgeglichen_am": "2026-11-22",
 	"name": "Mini course",
 	"order": 10,
 	"guide": "staff",
-	"gruppen": ["start"],
-	"gruppenNamen": { "start": "Start" },
-	"schriften": "schriften.css",
 	"frames": [
-		{
-			"frame": "mini-01-hello",
-			"titel": "Hello, group",
-			"x": 0,
-			"y": 0,
-			"breite": 4267,
-			"höhe": 2400,
-			"gruppe": "start",
-			"folie": "start/01-hello"
-		},
-		{
-			"frame": "mini-02-copy",
-			"titel": "Copy and download",
-			"x": 4567,
-			"y": 0,
-			"breite": 4267,
-			"höhe": 2400,
-			"gruppe": "start",
-			"folie": "start/02-copy"
-		},
-		{
-			"frame": "mini-03-quiz",
-			"titel": "Quick quiz",
-			"x": 9134,
-			"y": 0,
-			"breite": 4267,
-			"höhe": 2400,
-			"gruppe": "start",
-			"folie": "start/03-quiz"
-		}
+		{ "folie": "start/01-welcome" },
+		{ "folie": "start/02-copy" },
+		{ "folie": "start/03-quiz" }
 	]
 }
 ```
+
+The import derives everything else for each slide: the id from the folder (`start-01-welcome`), the title from the `<title>` of the slide, the group from the first folder (`start`) and the position on the board, one row per group from left to right. Slides are shown group by group and, inside a group, in the order of the number at the start of the folder name (`01-`, `02-`).
+
+| Field          | Meaning                                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | The course name shown in the menus. Required.                                                                                          |
+| `order`        | A number. Courses are listed by it, lowest first. Required.                                                                            |
+| `guide`        | `staff` (only trainers read the trainer guide, the usual choice), `public` (everyone reads it) or `none` (no trainer guide). Required. |
+| `frames`       | The list of slides. Required.                                                                                                          |
+| `gruppen`      | Optional. The group names in course order, for example `["day1", "day2"]`. Without it, the groups appear in the order of `frames`.     |
+| `gruppenNamen` | Optional. Display names, for example `{ "day1": "Day 1" }`. Without it the board shows the group name with a capital first letter.     |
+| `schriften`    | Optional. The file name of the stylesheet with your own fonts, normally `schriften.css`.                                               |
+| `default`      | Optional. `true` makes this the course that people without a course open. Without it, the first by `order`.                            |
+| `wege`         | Optional. Two alternative paths through a few slides, see "Paths".                                                                     |
+
+Each entry of `frames` needs only `folie`:
+
+| Field                      | Meaning                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `folie`                    | The slide folder relative to the course folder, for example `day1/01-welcome`. Required.                            |
+| `frame`                    | Optional. A unique id of the slide. Set it before you rename a folder, so that notes on boards stay with the slide. |
+| `titel`                    | Optional. The title in the slide list and the navigation, at most 300 characters. Default: the `<title>`.           |
+| `gruppe`                   | Optional. One of the groups. Default: the first folder of `folie`.                                                  |
+| `x`, `y`, `breite`, `höhe` | Optional, for all slides or for none. A slide of 1600 by 900 pixels has `breite` 4267 and `höhe` 2400.              |
+| `leitfaden`                | Optional. `false` means this slide has no trainer notes.                                                            |
+| `optional`                 | Optional. `true` leaves the slide out while a file named in its `data-interaktiv-dateien` is missing.               |
+
+The names `höhe` and `breite` keep their umlaut and must be spelled exactly so.
+
+## Plan the course first
+
+A course that works for a group is more than text on slides. Plan it in this order, before you write HTML:
+
+1. **What the group can do afterwards.** Every slide serves this. Leave out what does not.
+2. **A rhythm of input and activity.** After two or three slides that explain, the group does something: a quiz, sticky notes, an exercise, a question to discuss.
+3. **One idea per slide.** The title says what the slide shows. Around 40 words are plenty; what the trainer says goes into the trainer notes.
+4. **Something to look at.** Draw an inline SVG for a process, a comparison, a timeline or an object. A slide with only bullet points is the exception.
+5. **A first slide** with the title and what the group will do, and **a last slide** with what everyone takes home or tries next.
+
+Then keep the slides readable: body text of at least 26 pixels, captions of at least 22, one accent colour, the same margins on every slide (the theme has them), and no more than one highlighted element per slide.
+
+Choose a colour that fits the topic and set `--module-accent` and `--module-accent-dark` in the theme of the course, so that it does not look like the demo.
+
+### A slide the group works on
+
+For sticky notes, photos or drawings the slide needs an empty area with a clear label. Everything the group adds lies on top of the slide. A sticky note is about 100 by 100 pixels on a 1600 slide, so for 12 people plan an area of at least 1000 by 500 pixels.
+
+```html
+<main class="bw-slide__body">
+	<div class="column"><h2>What went well</h2></div>
+	<div class="column"><h2>What was hard</h2></div>
+</main>
+```
+
+```css
+.column {
+	flex: 1;
+	padding: 24px 32px;
+	border: 3px dashed var(--color-border-strong);
+	border-radius: var(--slide-radius);
+}
+.column h2 {
+	font-size: 30px;
+}
+```
+
+Say on the slide what to do ("Press N, click into a column, type").
 
 ## Start a new course
 
 Copy the look and the fonts from the demo, which ships with the repository:
 
 ```bash
-mkdir -p content-quellen/mini/start/01-hello
+mkdir -p content-quellen/mini/start/01-welcome
 cp -r content-quellen/demo/theme content-quellen/demo/schriften.css content-quellen/mini/
 ```
 
@@ -127,7 +149,7 @@ Then write `board.json` and the slides. Every path below is relative to the cour
 
 ## What a slide is
 
-A slide is one HTML file, `folie.html`, with a fixed size. The board shows it as an image-like page on the canvas. These rules are enforced:
+A slide is one HTML file, `folie.html`, with a fixed size. The board shows it as a page on the canvas. These rules are enforced:
 
 1. **Size.** The head has `<meta name="folie-mass" content="1600x900">`. Use `1600x900` (16:9). Without this meta the import assumes 1200x900, renders the slide at that size, and the check still passes **without any message**, so never leave it out.
 2. **Style.** Link the stylesheets with relative paths: the fonts, the theme and, if you have one, your own. Embedded `<style>` is fine too. External addresses (`https://…`) are an error.
@@ -136,8 +158,8 @@ A slide is one HTML file, `folie.html`, with a fixed size. The board shows it as
 5. **Allowed content.** Text, images, SVG, tables, lists, buttons (`type="button"`) and links to `http`, `https` or `mailto` addresses. Not allowed: `script`, `iframe`, `object`, `embed`, `form`, `input`, `textarea`, `select`, `link` and `meta` in the body, `@import`, and `@font-face` in a slide. No JavaScript runs on a slide. Anything that needs scripting is an interactive area, see below.
 6. **Limits.** At most 512 KB of HTML per slide, at most 20,000 elements, at most 64 attributes on one element, and the check reports at most 100 findings per file (then `too-many-findings`).
 7. **Stay inside the slide.** A slide cannot style the box it is shown in or leave it. `position: fixed` and `position: sticky` are errors (use `position: absolute` inside a `position: relative` wrapper). `:host`, `:host(…)`, `:host-context(…)`, `::part(…)` and `::slotted(…)` are errors. `:root` may set custom properties only (`--name: value`): the board turns `:root` into `:host`, so a `:root { overflow: … }` rule is an error too. The board clips every slide to its frame anyway, so anything that sticks out is cut off and takes no clicks.
-8. **Links.** A link to the internet opens in a new tab: write `target="_blank"` and `rel="noopener noreferrer"` (the board adds them if you forget, and never lets a link replace the board page). No user name in the address (`https://user:pass@host/`), no other `target` value, and `download` only on a link to a document of the course (`docs/…`).
-9. **Language.** Write the slides in the language of the course. The board interface around them is German today.
+8. **Links.** Links on a slide can be clicked on the board. A link to the internet opens in a new tab: write `target="_blank"` and `rel="noopener noreferrer"` (the board adds them if you forget, and never lets a link replace the board page). No user name in the address (`https://user:pass@host/`), no other `target` value, and `download` only on a link to a document of the course (`docs/…`).
+9. **Language.** Write the slides in the language of the course, and set it in `<html lang>`. The board interface around them is English by default. Each person can switch it to German under ☰ → "Settings …", and `BOARD_LANGUAGE=de npm start` makes German the default.
 
 A slide of this kind is the smallest working one:
 
@@ -168,7 +190,7 @@ A slide of this kind is the smallest working one:
 </html>
 ```
 
-The paths `../../` lead from `start/01-hello/` up to the course folder. A slide in a deeper folder needs more `../`.
+The paths `../../` lead from `start/01-welcome/` up to the course folder. A slide in a deeper folder needs more `../`.
 
 ### The look of the slides
 
@@ -211,8 +233,7 @@ A text that people copy with one click, for example a prompt. Mark an element wi
 
 ```html
 <pre data-miro="code" data-miro-titel="Prompt" style="white-space: pre-wrap">
-Summarise the notes on our board in three bullet points.</pre
->
+Summarise the notes on our board in three bullet points.</pre>
 ```
 
 ### Download
@@ -245,17 +266,9 @@ Four answers per question, one correct, steered by the trainer. Full rules and t
    }
    ```
 
-   From 1 to 20 questions, exactly four answers each, `richtig` counts from 0. A long dash in the text is an error. Write the questions in the language of the course. The field names stay as shown.
+   From 1 to 20 questions, exactly four different answers each, `richtig` counts from 0. The title has at most 80 characters, a question 200, an answer 90, the explanation (`begruendung`) 240. A long dash in the text is an error. Write the questions in the language of the course. The field names stay as shown.
 
-2. Generate the still image of the quiz area. Never write it by hand:
-
-   ```bash
-   ./node_modules/.bin/tsx scripts/board-content/quiz-standbild.ts content-quellen/mini/start/03-quiz/quiz.json --folie 1600x900 > quiz-block.html
-   ```
-
-   The command prints the block, here into `quiz-block.html` in the root of the clone, outside the course folder. Delete that file once the block is in the slide. The block begins with `<section data-quiz="quiz.json" …>`. It is 1080 by 746 pixels on a 1600 slide.
-
-3. Paste the block into the body of `folie.html` and plan the slide around it. The slide needs the size meta and the colours `--module-accent` and `--module-accent-dark` (the theme provides them). A slide that holds only the quiz can look like this:
+2. Put an empty area into `folie.html`. Give the quiz a slide of its own, because it fills most of the slide:
 
    ```html
    <style>
@@ -270,11 +283,28 @@ Four answers per question, one correct, steered by the trainer. Full rules and t
    </style>
    …
    <body class="bw-slide quiz-slide">
-   	<!-- replace this line with the content of quiz-block.html -->
+   	<section data-quiz="quiz.json"></section>
    </body>
    ```
 
-If you change the title, the number of questions or any question, generate the block again and replace it in the slide.
+The import draws the start picture of the quiz into the empty area, in the language of `<html lang>` (German or English). The area is 1080 by 746 pixels on a 1600 slide. The slide needs the size meta and the colours `--module-accent` and `--module-accent-dark` (the theme provides them). You can change `quiz.json` at any time and import again.
+
+### Video
+
+An element with `data-video` marks the area in which a video plays:
+
+```html
+<div
+	data-video="film.mp4"
+	data-video-title="Welcome"
+	data-video-subtitles="film.vtt"
+	style="flex: 1"
+></div>
+```
+
+The value is an MP4 file in the slide folder (50 MB at most) or a link to a YouTube video or a Google Drive file. `data-video-title` and `data-video-subtitles` are optional, and subtitles (`.vtt`) work only with a file. The area must be at least 320 by 180 pixels. Leave it empty, then the import draws a picture with a play sign. Do not put a link, a quiz, a copy text or an interactive area inside it.
+
+Git ignores the built MP4 files (`public/board-content/<id>/videos/`, except the demo). A server that is built from a clone therefore needs the file copied there by hand. `npm start` on this computer and `npm run push` take it along. A YouTube link avoids this.
 
 ### Interactive area
 
@@ -294,7 +324,7 @@ The file `page.html` lies in the slide folder. Its rules:
 
 - It is one self-contained page. Everything is inline: styles, scripts, images as `data:` addresses. The import refuses `src`, `href`, `url()` to anything except `#…` and `data:`, and refuses `<link>`, `<base>` and frames.
 - It runs sealed off from the board, without network, in a frame that only allows scripts.
-- Leave about 140 by 60 pixels free at the top right: the board puts a „Fertig“ (done) button there. Esc or a click beside the area also closes it.
+- Leave about 140 by 60 pixels free at the top right: the board puts a "Done" button there. Esc or a click beside the area also closes it.
 - Only the person who clicks sees it. Nothing is saved or shared.
 
 ### Trainer notes
@@ -328,20 +358,20 @@ Set `"guide": "public"` and `"leitfadenOeffentlich": true` in `board.json` and e
 
 ### Paths
 
-A fork in the course: two alternative sequences of slides of the same length, drawn as two lanes between a slide before and a slide after. In `board.json`:
+A fork in the course: two alternative sequences of slides of the same length, drawn as two lanes between a slide before and a slide after. In `board.json`, with four slides `start/01-welcome` to `start/04-try`:
 
 ```json
 "wege": [
   {
-    "vor": "mini-01-hello",
-    "oben": { "frames": ["mini-02-copy"], "weg": "Path A" },
-    "unten": { "frames": ["mini-03-quiz"], "weg": "Path B" },
-    "nach": "mini-04-try"
+    "vor": "start-01-welcome",
+    "oben": { "frames": ["start-02-copy"], "weg": "Path A" },
+    "unten": { "frames": ["start-03-quiz"], "weg": "Path B" },
+    "nach": "start-04-try"
   }
 ]
 ```
 
-The values are the `frame` ids. `vor` and `nach` are optional. The import accepts this for a course in this repository and reports `Folgen von Paarfolien (Weichen): 1`. A path that names an unknown frame is dropped with a note. The drawing of the lanes on the board was not checked in this guide, so look at it in the preview and place the paired slides one above the other.
+The values are the slide ids: `frame` if you set it, else the folder with hyphens. `vor` and `nach` are optional. The import summary counts the paths (`Folgen von Paarfolien (Weichen): 1`). A path that names an unknown slide is dropped with a `Hinweis:`. Set `x` and `y` for all slides to place the paired slides one above the other, and look at the result in the preview.
 
 ## Import
 
@@ -349,21 +379,32 @@ The values are the `frame` ids. `vor` and `nach` are optional. The import accept
 ./node_modules/.bin/tsx scripts/board-content/import.ts --modul mini
 ```
 
-`--modul` is the course id, the name of the folder under `content-quellen/`. A run takes a few seconds. At the end it prints a summary. The lines to read:
+`--modul` is the course id, the name of the folder under `content-quellen/`. A run takes a few seconds. It works with and without Git. At the end it prints a summary. The lines to read:
 
 ```text
-[1/3] ok 0,00 % start-01-hello          each slide and how far the board's view differs from your HTML
+[1/3] ok 0,00 % start-01-welcome          each slide and how far the board's view differs from your HTML
 Treue: Median 0,00 %, Max 0,00 %, Grenzwert 0,50 %
+Hinweis: start/01-welcome: the text "…" is cut off by the edge of the slide (34 px too long). Shorten it or make room
 Leitfaden: 3 von 3 Frames zugeordnet …
 ```
 
 `Treue` means fidelity. The import renders each slide twice, as your original `folie.html` and as the board will show it, and compares the pixels. More than 0.5 percent of different pixels on a slide is a failure. The exit code is 0 when everything is fine and 1 when a slide fails the check or a trainer note is missing. The files are written anyway, so you can look at them.
 
-To see the difference, add `--diff-ordner <folder>`. For each failing slide the import writes `<slug>.png` with the original, the board's view and the difference in red side by side. The slug is the group and the folder name joined by a hyphen, for example `start-01-hello`.
+To see the difference, add `--diff-ordner <folder>`. For each failing slide the import writes `<slug>.png` with the original, the board's view and the difference in red side by side. The slug is the group and the folder name joined by a hyphen, for example `start-01-welcome`.
 
-The hint `Quelle hat nicht committete Änderungen` only says that the Git commit it records does not contain your latest files. Ignore it while you work.
+### Read and fix the hints
+
+A line that starts with `Hinweis:` does not stop the import and the exit code stays 0. It is almost always a mistake that the person would see. Fix every one and import again. The hints name:
+
+- text that is cut off by the edge of the slide or by the box around it,
+- two slides on top of each other on the board,
+- a folder with a `folie.html` that `board.json` does not list, so it is not on the board,
+- a unit like `vw` or `vh`, or an `@media` rule, that depends on the window of the viewer,
+- a path in `wege` that was dropped.
 
 ### What the messages mean
+
+Some messages of the import are German. The table quotes them as printed.
 
 | Message                                                                                                    | Cause and fix                                                                                                                                                                                                                             |
 | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -376,17 +417,17 @@ The hint `Quelle hat nicht committete Änderungen` only says that the Git commit
 | `<path> liegt nicht im Modul`                                                                              | A file lies outside the course folder. Copy it into the course folder.                                                                                                                                                                    |
 | `Adresse „/…“ zeigt auf die Wurzel des Dateisystems`                                                       | An address starting with `/` in a slide. Use a relative path.                                                                                                                                                                             |
 | `Kein Leitfaden für <folder>`                                                                              | `leitfaden.md` is missing. Write it, or set `"leitfaden": false` on the frame.                                                                                                                                                            |
-| `Standbild passt nicht zur Fragedatei, mit quiz-standbild.ts neu erzeugen`                                 | The still image in the slide is out of date. Generate it again and paste it in.                                                                                                                                                           |
+| `Standbild passt nicht zur Fragedatei …`                                                                   | The quiz area has its own content that does not match `quiz.json`. Empty the element with `data-quiz` and remove its `style`, then the import draws it.                                                                                   |
 | `„antworten“ enthält einen Gedankenstrich`                                                                 | A long dash in `quiz.json`. Use a comma or a colon.                                                                                                                                                                                       |
 | `„richtig“ muss eine ganze Zahl von 0 bis 3 sein`                                                          | `richtig` is not 0, 1, 2 or 3.                                                                                                                                                                                                            |
 | `kursboard-datei „…“ … die Endung „.exe“ ist nicht erlaubt (erlaubt: .csv, .txt, .xlsx, .pdf, .json, .md)` | The download has a file type that is not allowed.                                                                                                                                                                                         |
 | `… bindet etwas ein, auf dem Board läuft die Datei ohne Netz (<img src="https://…">)`                      | The interactive page loads something from outside. Make it self-contained.                                                                                                                                                                |
-| `ENOENT … <folder>/folie.html`                                                                             | `folie` in `board.json` names a folder that does not exist.                                                                                                                                                                               |
+| `slide 2 (<folder>): …/folie.html does not exist`                                                          | `folie` in `board.json` names a folder without a slide. The message lists every problem of `board.json` at once.                                                                                                                          |
 | `Kurs „<id>“ gibt es nicht: weder content-quellen/<id>/board.json …`                                       | The id after `--modul` is wrong, or `board.json` is missing.                                                                                                                                                                              |
-| `rev-parse HEAD … unknown revision`                                                                        | The clone has no commit yet. Make one.                                                                                                                                                                                                    |
+| `data-video="…" in …`                                                                                      | The video file is missing, too large or not an MP4, the link is not YouTube or Google Drive, or the area is too small. The message says which.                                                                                            |
 | `No browser found for rendering slides …`                                                                  | See "What you need on the machine".                                                                                                                                                                                                       |
 
-After an error the previous output of the course may still be in place and stale. Fix the cause and run the import again.
+If an import fails, the last version that worked stays in place and the output says so. Fix the cause and run the import again.
 
 ## Check the pack
 
@@ -400,18 +441,18 @@ It checks the finished pack against the allowlist (elements, attributes, address
 
 1. Write or change one slide.
 2. Run the import for the course.
-3. Look at the slide (next section).
+3. Fix every `Hinweis:` line, then look at the slide (see "Look at the result").
 4. Fix what is wrong. Repeat from step 2.
 5. When all slides are done, run `npm run content:check -- <id>` and the checklist below.
-6. To put the course on a running server, run `npm run push` (next section).
+6. Show the course to the person with `npm start` (last section). To put it on a server that already runs, use `npm run push` (next section).
 
-Work in small steps, a slide or two at a time. Look at every slide that holds a quiz, a copy text or a download in the preview, because only the preview shows the interactive parts.
+Work in small steps, a slide or two at a time. Look at every slide that holds a quiz, a video, a copy text or a download in the preview, because only the preview shows the interactive parts.
 
 ## Put it on a running server
 
 Instead of committing the generated files and rebuilding the server, you can upload the built course to a server that already runs. This is the second way next to the build; both work side by side.
 
-You need an API key with the rights „Kurse lesen“ (`read`) and „Inhalte schreiben“ (`content:write`). A trainer creates it in the board under ☰ → „Einstellungen …“ → „Zugangsschlüssel für Agenten“; it is shown once. Put it into the environment variable `BOARDWALK_API_KEY` (never into an argument, never into a file in the repository):
+You need an API key with the rights "Read courses" (`read`) and "Write content" (`content:write`). A trainer creates it in the board under ☰ → "Settings …" → "Access keys for agents"; it is shown once. Put it into the environment variable `BOARDWALK_API_KEY` (never into an argument, never into a file in the repository):
 
 ```bash
 BOARDWALK_API_KEY=bw_... npm run push -- --course mini --server https://board.example.org
@@ -419,22 +460,22 @@ BOARDWALK_API_KEY=bw_... npm run push -- --course mini --server https://board.ex
 
 - `--dir <folder>` is the built course folder; it defaults to `public/board-content/<course>/` (the output of the import). The trainer guide is taken from `server/board-content/<course>/leitfaden.json` when it exists.
 - `--name "<display name>"` names the course when the command creates it.
-- `--activate` makes the new version the current one. Without it the version is published but not used yet; the trainer activates it in the settings, section „Kurse“.
+- `--activate` makes the new version the current one. Without it the version is published but not used yet; the trainer activates it in the settings, section "Courses".
 - `--rollback` makes the version before the current one current again.
 
 The command creates the course if the server has no uploaded course of that id, uploads only the files whose hash differs from the draft on the server, deletes draft files that are not in the folder, and publishes. It prints the version, the preview address and any slides that disappear compared to the current version: notes, hidden-slide marks, quiz runs and text edits attached to those slides become orphaned, so keep the frame ids of slides that stay. If the server finds something wrong in a file it prints the file, the line, the rule and what is wrong, publishes nothing and exits with 1. Fix the slide in the source, run the import again and push again. Nothing is repaired on the server.
 
-What changes where: the template and every **new** course board of that course use the current version; existing course boards keep the slides they were created with; an open board shows the new version after a reload. If your course has the same id as a built-in one, the uploaded current version takes its place until someone clicks „Zurück zur mitgelieferten Fassung“. A server can switch uploading off (`BOARD_UPLOADS=off`); the command then says so.
+What changes where: the template and every **new** course board of that course use the current version; existing course boards keep their slides until a trainer presses "Update slides" in the panel "Course boards"; an open board shows the new version after a reload. If your course has the same id as a built-in one, the uploaded current version takes its place until someone clicks "Back to the built-in version". A server can switch uploading off (`BOARD_UPLOADS=off`); the command then says so.
 
 ## Look at the result
 
-**The slide as written.** This shows your `folie.html` exactly as the check sees it, at full size:
+**Every slide as a picture.** `--pictures <folder>` makes the import write each slide at full size, as the board shows it:
 
 ```bash
-./node_modules/.bin/playwright screenshot --channel chrome --viewport-size 1600,900 "file://$PWD/content-quellen/mini/start/02-copy/folie.html" /tmp/slide.png
+./node_modules/.bin/tsx scripts/board-content/import.ts --modul mini --pictures /tmp/mini
 ```
 
-Open `/tmp/slide.png` (images can be read like any file). Use `--channel msedge` if you have Edge instead of Chrome, and leave `--channel chrome` out if you installed Playwright's browser.
+Open `/tmp/mini/start-02-copy.png` and the others (images can be read like any file). Look at each one the way a participant in the last row would: can they read everything, is something cut off or crowded, is there an empty half?
 
 **The slide on the board.** Start the preview and open it:
 
@@ -442,32 +483,53 @@ Open `/tmp/slide.png` (images can be read like any file). Use `--channel msedge`
 npm run dev
 ```
 
-Open `http://localhost:5173/?dev=1&modul=mini` (use your course id). `dev=1` skips the sign-in. You see the overview. Press the right arrow to go to the next slide, the left arrow to go back. If port 5173 is busy, start with `npm run dev -- --port 5180`. The rendered thumbnails the import makes are in `public/board-content/<id>/thumbs/<slug>.webp` (480 pixels wide) and `thumbs-s/` (160 pixels). They are for the slide overview, too small to judge text.
+Open `http://localhost:5173/?dev=1&modul=mini` (use your course id). `dev=1` skips the sign-in. You see the overview. Press the right arrow to go to the next slide, the left arrow to go back. If port 5173 is busy, start with `npm run dev -- --port 5180`. Vite allows one dev server per folder, so use the one that already runs, or add `--bypass-lock`.
 
-In the preview you see the slides, the copy icon, the download card, the interactive area and the quiz card, which runs for you alone. You do not see other people, saved notes or the trainer guide of a course with `guide: staff`. The trainer guide button is available when the guide is public.
-
-**With accounts.** To try the course as a trainer and as a participant, follow "Try it with a group" in the [README](../../README.md#try-it-with-a-group).
+In the preview you see the slides, the copy icon, the download card, the interactive area, videos and the quiz card, which runs for you alone. You do not see other people, saved notes or the trainer guide of a course with `guide: staff`. The trainer guide button is available when the guide is public.
 
 ## Checklist before you report back
 
-- [ ] `board.json` has `name`, `order`, `guide`, `gruppen` and one frame per slide folder, with unique `frame` ids.
+- [ ] `board.json` has `name`, `order`, `guide` and one entry in `frames` per slide folder.
 - [ ] Every `folie.html` has the size meta, `body { margin: 0; }` and relative links only.
 - [ ] Every slide has `leitfaden.md`, or `"leitfaden": false` on its frame.
-- [ ] The import exits with 0 and the line `Treue` shows a maximum below the limit.
+- [ ] The import exits with 0, prints no `Hinweis:` line, and the line `Treue` shows a maximum below the limit.
 - [ ] `npm run content:check -- <id>` prints `<id>: ok`.
 - [ ] You looked at every slide as a picture and nothing is cut off, overlapping or unreadable.
 - [ ] Quiz slides, copy texts, downloads and interactive areas work in the preview.
 - [ ] Slide text has no long dashes and no filler. The trainer notes do not repeat the slide.
 - [ ] You did not edit anything under `public/board-content/` or `server/board-content/` by hand, and you did not touch `content-quellen/demo/` or `tests/`.
-- [ ] You listed for the person which files you added and the address that opens the course.
+- [ ] You gave the person the trainer link and the group link (see "Show the course to the person").
 
-Commit the course folder `content-quellen/<id>/` and the generated files `public/board-content/<id>/`, `server/board-content/<id>/` and the two `courses.json` files together. A server that is built from the clone serves exactly what is committed.
+If the person keeps the course in Git, commit the course folder `content-quellen/<id>/` and the generated files `public/board-content/<id>/`, `server/board-content/<id>/` and the two `courses.json` files together. A server that is built from the clone serves exactly what is committed.
 
 ## What is not possible yet
 
 - Uploading from the browser. Uploading is done with `npm run push`, see above; hosting is described in [`docs/self-hosting.md`](../self-hosting.md).
 - An MCP server for creating boards. This guide is the way until then.
-- An English interface. The board around the slides is German today; slides can be in any language.
 - Fonts that are not open licence: the content check accepts font files only in `public/fonts-ofl/`.
-- Explainer videos and course sources outside this repository: they need an import adapter, which is not covered here.
+- Course sources outside this repository: they need an import adapter, which is not covered here.
 - Several quiz answers, free-text answers, timed quizzes.
+
+## Show the course to the person
+
+This is the way to hand over a course. Finish in this order:
+
+1. Run the import and read the summary.
+2. Fix every `Hinweis:` line and import again.
+3. Look at every slide as a picture (`--pictures`).
+4. Start the board and create the board for the group. Keep the command running (in the background, if your tool can do that):
+
+   ```bash
+   npm start -- --course mini --group "Team"
+   ```
+
+   The command builds the app when needed, runs the whole board on one port (8400), creates the trainer and prints the links. `--name "Anna"` names the trainer on the first start, `--port <port>` chooses another port. If Boardwalk already runs, the same command creates the board in the running one, brings changed slides to the boards, prints the links and ends. While it runs, every new import reaches it: a new course can be used at once, and the boards of a changed course show the new slides. Links, notes and quiz results stay.
+
+5. Hand over both links in plain words, for example:
+
+   - "This link is yours as the trainer. Open it on this computer and keep it to yourself: `http://localhost:8400/auth/invite?token=…`"
+   - "Send this link to your group. They type their name and join, without an account: `http://192.168.…:8400/g/…`"
+
+   Tell the person that the group link works for people in the same network (for example the same Wi-Fi) and only while Boardwalk is running, and how to start it again: `npm start` in the folder of the clone.
+
+People outside the network need `npm start -- --share`. It opens a tunnel through Cloudflare with the free program `cloudflared`, and then anyone who has a group link can join from anywhere. Ask the person before you use it. For a board that is always on, see [`docs/self-hosting.md`](../self-hosting.md).

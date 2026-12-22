@@ -22,6 +22,8 @@ services:
       # Öffentliche Adresse: Herkunftsprüfung (server/origin.ts) akzeptiert https://<BOARD_DOMAIN>. Ohne Wert antwortet das
       # Board für localhost (Caddy nimmt dann ein eigenes lokales Zertifikat); eine Installation setzt ihn (docs/board-deploy.md)
       - BOARD_DOMAIN=${BOARD_DOMAIN:-localhost}
+      # Address in the links that the command line prints and that trainers copy
+      - BASE_URL=${BASE_URL:-https://${BOARD_DOMAIN:-localhost}}
       # Gültigkeit neuer Einladungslinks in Tagen (leer = Standard 14)
       - INVITE_TTL_DAYS=${INVITE_TTL_DAYS:-}
       # Name eines neuen Kurs-Boards und Zeitzone seines Datumsfelds (leer = Standard der Engine, server/board/installation.ts)

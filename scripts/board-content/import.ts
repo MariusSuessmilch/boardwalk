@@ -70,6 +70,7 @@
  * einer Kanaldifferenz über 16). Liegt eine Folie über 0,5 % oder fehlt beim Rendern eine Datei oder Schrift,
  * endet der Import mit Rückgabewert 1 und die letzte fertige Fassung des Kurses bleibt stehen (gab es noch keine, bleibt
  * das Ergebnis zum Nachsehen liegen). Mit --diff-ordner landet für jede solche Folie ein Bild (Original | Fragment | Unterschied) in diesem Ordner.
+ * Mit --pictures <ordner> landet jede Folie in voller Größe als <slug>.png in diesem Ordner, so wie das Board sie zeigt.
  */
 import { execFileSync } from 'node:child_process'
 import {
@@ -255,6 +256,8 @@ if (KONFIG.leitfaden === 'adapter' && !LEITFADEN_QUELLE) {
 	process.exit(2)
 }
 /** Board-lokale Zusatzfolien (lokal.ts): content-lokal/<modul> im Repo oder der Ordner von --lokal. */
+/** Ordner für die Folien als Bild in voller Größe (--pictures), zum Ansehen. */
+const PICTURES = wertAus(process.argv.slice(2), '--pictures')
 const LOKAL_ARGUMENT = wertAus(process.argv.slice(2), '--lokal')
 const LOKAL = LOKAL_ARGUMENT ? resolve(LOKAL_ARGUMENT) : join(REPO, 'content-lokal', MODUL)
 
@@ -289,7 +292,7 @@ function aufrufMitNotizen(): string {
 	const quelle = ausRepo ? '[--quelle <pfad>]' : '--quelle <pfad>'
 	const leitfaden = KONFIG.leitfaden === 'notizen' ? ' [--nur-leitfaden [--pruefen]]' : ''
 	return (
-		`Aufruf: npm run board:content -- --modul ${MODUL} ${quelle} [--diff-ordner <pfad>]${leitfaden}\n` +
+		`Aufruf: npm run board:content -- --modul ${MODUL} ${quelle} [--diff-ordner <pfad>] [--pictures <pfad>]${leitfaden}\n` +
 		`(dort muss ${KONFIG.ordner}/board.json liegen${ausRepo ? '; ohne --quelle gilt dieses Repo' : ''})`
 	)
 }
@@ -558,6 +561,7 @@ async function rendere(
 			join(AUSGABE, 'thumbs-s', `${f.slug}.webp`),
 			await vorschau(fragment.png, VORSCHAU_KLEIN_BREITE),
 		)
+		if (PICTURES) schreibe(join(resolve(PICTURES), `${f.slug}.png`), fragment.png)
 		const anteil = await abweichung(original.png, fragment.png, KANAL_SCHWELLE)
 		const fehlend = [...new Set([...original.fehlend, ...fragment.fehlend])]
 		if (diffOrdner && (anteil > GRENZWERT || fehlend.length)) {

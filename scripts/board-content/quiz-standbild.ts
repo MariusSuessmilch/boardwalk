@@ -5,6 +5,7 @@
  * Folie, die Farben kommen über `--module-accent` und `--module-accent-dark` der Folie.
  *
  *   ./node_modules/.bin/tsx scripts/board-content/quiz-standbild.ts <quiz.json> [--folie 1600x900|1920x1080]
+ *     [--sprache en|de]
  *
  * Der Import (`pruefeStandbilder` in quiz.ts) vergleicht den Bereich der Folie mit diesem Block.
  */
@@ -158,7 +159,7 @@ export function baueStandbild(
 
 function nutzung(): never {
 	console.error(
-		'Aufruf: ./node_modules/.bin/tsx scripts/board-content/quiz-standbild.ts <quiz.json> [--folie 1600x900|1920x1080]',
+		'Aufruf: ./node_modules/.bin/tsx scripts/board-content/quiz-standbild.ts <quiz.json> [--folie 1600x900|1920x1080] [--sprache en|de]',
 	)
 	process.exit(1)
 }
@@ -166,12 +167,17 @@ function nutzung(): never {
 async function main(argv: string[]): Promise<number> {
 	let datei: string | undefined
 	let folie = '1600x900'
+	let sprache: StandbildSprache = 'en'
 	for (let i = 0; i < argv.length; i++) {
 		const a = argv[i]!
 		if (a === '--folie') {
 			const wert = argv[++i]
 			if (!wert) nutzung()
 			folie = wert
+		} else if (a === '--sprache') {
+			const wert = argv[++i]
+			if (wert !== 'en' && wert !== 'de') nutzung()
+			sprache = wert
 		} else if (a.startsWith('--')) nutzung()
 		else if (datei === undefined) datei = a
 		else nutzung()
@@ -184,7 +190,7 @@ async function main(argv: string[]): Promise<number> {
 	const { leseQuizQuelle } = await import('./quiz')
 	try {
 		const gelesen = leseQuizQuelle(datei)
-		process.stdout.write(baueStandbild(gelesen.datei, Number(folie.split('x')[0])))
+		process.stdout.write(baueStandbild(gelesen.datei, Number(folie.split('x')[0]), sprache))
 		return 0
 	} catch (fehler) {
 		console.error((fehler as Error).message)

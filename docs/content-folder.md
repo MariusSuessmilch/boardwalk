@@ -2,14 +2,14 @@
 
 Your content folder holds everything that is yours: your courses, your theme and your settings. It lives outside the Boardwalk repository, usually in a private repository of your own. Boardwalk copies it over a clone of the engine when you ask, and removes it again when you ask. Nobody has to commit a course into a clone of the engine.
 
-You do not need to know Git well to use it. Your coding agent can do every step below. Tell it: „Read `docs/content-folder.md` and set up my content folder.“
+You do not need to know Git well to use it. Your coding agent can do every step below. Tell it: "Read `docs/content-folder.md` and set up my content folder."
 
 ## Two ways to bring courses onto a board
 
-| Way                  | Use it when                                                                              | Described in                                                           |
-| -------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Upload to the server | The board already runs and you want a new or changed course live without a rebuild.      | [`agents/building-a-course.md`](agents/building-a-course.md), „Upload“ |
-| Your content folder  | You also have a theme, settings or a course index of your own, or you deploy by cloning. | This page                                                              |
+| Way                  | Use it when                                                                              | Described in                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Upload to the server | The board already runs and you want a new or changed course live without a rebuild.      | [`agents/building-a-course.md`](agents/building-a-course.md), "Put it on a running server" |
+| Your content folder  | You also have a theme, settings or a course index of your own, or you deploy by cloning. | This page                                                                                  |
 
 Both ways work side by side. A content folder is the better home for things an upload cannot carry: the theme, the settings file and the course index. It is also the way to keep every course of an installation in one place, in your own repository, with a history.
 

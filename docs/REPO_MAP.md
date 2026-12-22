@@ -21,6 +21,7 @@ Quick lookup for where things live. Read `CLAUDE.md` for architecture and conven
 - `src/board/react/` — `BoardPage`, canvas, `editor/` (tools, clipboard, resize), `shapes/`, `richtext/` (Tiptap), `kurs/` (navigation, hide, follow, timer, people), `media/` (files, images, PDFs, videos, embeds), `overlays/`, `quiz/` (quiz card, notice, colors), `print/` (print view), `ui/` (style panel, text toolbar, emoji), `gruppe/` (`GruppenBeitritt.tsx`: join a course board with a name via the group link), `kurs-boards/` (`KursBoardsPanel.tsx`: list course boards, create one, copy or renew the group link).
 - `src/ui/` — `AdminPanel.tsx` (user admin), Tiptap marks (`textColorExtension`, `backgroundColorExtension`, `fontSizeExtension`), `timer-input.ts`.
 - `src/auth.ts` — client auth/session/role helpers.
+- `src/i18n.ts` — interface language, `t(en, de)`.
 
 ## Content: `public/board-content/`
 
@@ -31,8 +32,9 @@ Quick lookup for where things live. Read `CLAUDE.md` for architecture and conven
 ## Server: `server/`
 
 - `server/sync.ts` — primary runtime: Express, auth routes, `/board-ws` upgrade.
-- `server/board/` — `server.ts` (Hocuspocus), `auth.ts` (per-document access), `persistence.ts`, `generations.ts` (reset), `assets.ts`, `datei-arten.ts` (allowed file kinds and limits, shared with the client), `asset-inhalt.ts` (content check), `limits.ts`, `presence.ts`, `cleanup.ts`, `rooms.ts`, `routes.ts`, `module.ts` (modules, reserved rooms `vorlage` and `k-…`).
-- `server/board/` course boards: `kurs-boards.ts` (metadata store `kurs-boards.json`, group link token), `kurs-board-routes.ts` (`/board/kurs-boards*`), `inhalte.ts` (frozen slide state `inhalte/<stand>/`, `/board/inhalt/*`), `kopie.ts` (copy the template into a new board).
+- `server/web.ts` — app and slides served by the sync server, for `npm start`; `server/language.ts` — language of server texts.
+- `server/board/` — `server.ts` (Hocuspocus), `auth.ts` (per-document access), `persistence.ts`, `generations.ts` (reset), `assets.ts`, `datei-arten.ts` (allowed file kinds and limits, shared with the client), `asset-inhalt.ts` (content check), `limits.ts`, `presence.ts`, `cleanup.ts`, `rooms.ts`, `routes.ts`, `module.ts` (modules, reserved rooms `vorlage` and `k-…`), `timer.ts` (the server ends the timer).
+- `server/board/` course boards: `kurs-boards.ts` (metadata store `kurs-boards.json`, group link token), `kurs-board-routes.ts` (`/board/kurs-boards*`), `inhalte.ts` (frozen slide state `inhalte/<stand>/`, `/board/inhalt/*`), `kopie.ts` (copy the template into a new board), `slide-update.ts` (new slides for an existing board).
 - `server/board/` quiz: `quiz.ts` (run of a quiz, stateless messages), `quiz-ablage.ts` (`quiz.json` per board), `quiz-protokoll.ts`, `quiz-regeln.ts`.
 - `server/auth.ts`, `server/auth-routes.ts`, `server/auth-middleware.ts`, `server/origin.ts` — invite users, tokens, routes, role enforcement, origin check; group link (`/auth/gruppe/:token`), guest accounts (`kontoAusSitzung`).
 - `server/cli.ts` — admin CLI used by `npm run auth:*`.
@@ -49,6 +51,7 @@ Quick lookup for where things live. Read `CLAUDE.md` for architecture and conven
 - `docs/runbooks/` — incident, rollback, board reset, auth recovery, course boards (`course-boards.md`).
 - `docs/components/quiz.md` — guide for slide authors on the quiz component; `docs/boardwalk/` — logo and icon of the Boardwalk design system.
 - `scripts/board-content/` — content import and visual check; `scripts/board-e2e/` — browser end-to-end tests (course boards: `kurs-board.ts`, quiz: `quiz.ts`, files: `dateien.ts`); `scripts/board-perf/` — performance measurement.
+- `scripts/start.ts` — `npm start`: the whole board in one process.
 - `scripts/gen-openapi.ts`, `scripts/debt-scan.sh`, `scripts/validate-agents-md.sh`.
 
 ## Common change paths
