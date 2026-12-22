@@ -77,7 +77,7 @@ Existing rooms keep working unchanged: the course with `rootFolder` (if there is
 
 ## Course boards: what to check
 
-The course boards feature (template, one board per group, group link `/g/<token>`, section „Kurs-Boards“ in `docs/board-protocol.md`) needs no extra container. What is added, and what has to be right beforehand:
+The course boards feature (template, one board per group, group link `/g/<token>`, section "Course boards" in `docs/board-protocol.md`) needs no extra container. What is added, and what has to be right beforehand:
 
 1. **Volume.** `auth-data` (`/app/server/data`) additionally contains `kurs-boards.json` and `inhalte/<course>@<hex>/`; both are created when the first board is set up. It sits next to `users.json` and belongs in every backup (`docker compose cp sync:/app/server/data`). If the volume is restored from an older backup, the entries of newer course boards are missing; their room folders are then considered orphaned (guests can no longer get in).
 2. **Sync reaches web.** When a board is created, the sync container fetches the manifest and the files over HTTP: `INHALT_BASE_URL` (in `docker-compose.yml` `http://web:8080`). Since `/board-content/` needs a session on port 80, the sync server uses nginx's internal port 8080 (second `server` block in `nginx.conf`: only `/board-content/`, everything else 404; `web` exposes 80 and 8080 inside the Docker network, no port to the outside; Caddy proxies only to port 80). The sync image has no `public/`. Check: `docker compose exec sync wget -qO- http://web:8080/board-content/<course>/manifest.json | head -c 100`. The web image must contain the courses you want to create as a course board.
