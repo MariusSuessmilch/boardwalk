@@ -219,18 +219,6 @@ describe('PrintPage: Modul', () => {
 		expect(fake.options).toMatchObject({ courseId: '001', modul: 'second' })
 	})
 
-	it('?drucken=1: Leiste am Bildschirm und Druckdialog, sobald die Seiten fertig sind; sonst nichts davon', async () => {
-		const print = vi.spyOn(window, 'print').mockImplementation(() => {})
-		await mount()
-		expect(document.querySelector('.druck-leiste')).toBeNull()
-		expect(print).not.toHaveBeenCalled()
-		cleanup()
-		window.history.pushState({}, '', '/neu/druck/001/tag01?drucken=1')
-		await mount()
-		await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1))
-		expect(document.querySelector('.druck-leiste')?.textContent).toContain('PDF')
-	})
-
 	it('?stand= lädt das Manifest des eingefrorenen Standes', async () => {
 		const stand = 'trail@0123456789ab'
 		window.history.pushState(
@@ -465,9 +453,9 @@ describe('PrintPage: freie Fläche', () => {
 	const freiWeit = onPage(note({ id: 'shape:frei-weit', x: 70000, y: 58500 }))
 
 	/** Druckansicht der Gruppe nach dem Abgleich (ohne auf das Fertig-Signal zu warten). */
-	async function printGroup(gruppe: string) {
+	async function printGroup(gruppe: string, query = '') {
 		fake.status = 'connecting'
-		window.history.pushState({}, '', `/neu/druck/001/${gruppe}`)
+		window.history.pushState({}, '', `/neu/druck/001/${gruppe}${query}`)
 		const status = await mount()
 		act(() => fake.set('synced'))
 		return status.parentElement!
@@ -545,7 +533,7 @@ describe('PrintPage: freie Fläche', () => {
 		expect(printed.sort()).toEqual(fake.shapes.map((s) => (s as AnyShape).id).sort())
 	})
 
-	it('mit Zusatzseiten meldet die Druckansicht weiter „ready“, der Status zählt alle Seiten', async () => {
+	it('mit Zusatzseiten meldet die Druckansicht weiter „ready“, der Status zählt alle Seiten; mit ?drucken=1 kommt dann der Druckdialog', async () => {
 		vi.useRealTimers()
 		Object.defineProperty(document, 'fonts', {
 			configurable: true,
@@ -561,13 +549,19 @@ describe('PrintPage: freie Fläche', () => {
 		)
 		try {
 			fake.shapes = [aufFolie, freiTag01]
-			const root = await printGroup('tag01')
+			const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+			const root = await printGroup('tag01', '?drucken=1')
 			const status = root.querySelector('[data-testid="druck-status"]')!
+			expect(print).not.toHaveBeenCalled()
 			for (let i = 0; i < 40 && status.getAttribute('data-state') === 'loading'; i++) {
 				await act(() => new Promise((r) => setTimeout(r, 25)))
 			}
 			expect(status.getAttribute('data-state')).toBe('ready')
 			expect(status.textContent).toBe('3 Seiten')
+			expect(print).toHaveBeenCalledTimes(1)
+			expect(root.querySelector('.druck-leiste')?.textContent).toContain('Als PDF speichern')
+			cleanup()
+			expect((await printGroup('tag01')).querySelector('.druck-leiste')).toBeNull()
 		} finally {
 			Reflect.deleteProperty(document, 'fonts')
 		}
