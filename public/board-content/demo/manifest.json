@@ -3,9 +3,9 @@
 	"modul": "demo",
 	"quelle": {
 		"repo": "boardwalk",
-		"commit": "db4fd7799b9e5bd7c3759ee14c38b4ca96b9fe24",
+		"commit": "587f0e1cd956235edf74a2d6fcb9a334934cc398",
 		"boardAbgeglichenAm": "2026-11-22",
-		"importiertAm": "2026-12-22T11:03:24.417Z"
+		"importiertAm": "2026-12-22T11:43:21.194Z"
 	},
 	"page": {
 		"id": "page:demo",
@@ -256,7 +256,7 @@
 			"slideVideos": [
 				{
 					"nr": 1,
-					"title": "Boardwalk in 40 seconds",
+					"title": "Boardwalk in half a minute",
 					"url": "/board-content/demo/videos/tour-09-video-1.mp4",
 					"box": {
 						"x": 213,

@@ -150,7 +150,7 @@ describe('demo module import', () => {
 
 	it('the video slide has its player and the video file', () => {
 		const video = frame('tour/09-video')!.slideVideos![0]!
-		expect(video.title).toBe('Boardwalk in 40 seconds')
+		expect(video.title).toBe('Boardwalk in half a minute')
 		expect(existsSync(join(ROOT, 'public', video.url!))).toBe(true)
 	})
 
