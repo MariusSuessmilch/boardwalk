@@ -8,6 +8,7 @@
  * - Failed attempts are logged without the key and counted per IP like the group link (rate-limit.ts).
  */
 
+import { t } from './language.js'
 import type { NextFunction, Request, RequestHandler, Response } from 'express'
 import { getUser, userModul, type Konto } from './auth.js'
 import { authMiddleware } from './auth-middleware.js'
@@ -47,9 +48,12 @@ export function rejectKeyInUrl(req: Request, res: Response, next: NextFunction):
 			{ method: req.method, path: loggablePath(req.originalUrl || req.url) },
 			'API key in the URL rejected',
 		)
-		res
-			.status(400)
-			.json({ error: 'Zugangsschlüssel gehören in den Authorization-Header, nie in die Adresse' })
+		res.status(400).json({
+			error: t(
+				'Access keys belong in the Authorization header, never in the address',
+				'Zugangsschlüssel gehören in den Authorization-Header, nie in die Adresse',
+			),
+		})
 		return
 	}
 	next()
@@ -65,7 +69,7 @@ function bearerKey(req: Request): string | null {
 function deny(req: Request, res: Response, reason: string, keyId?: string): void {
 	failures.hit(clientIp(req))
 	;(req.log ?? logger).warn({ reason, keyId, ip: clientIp(req) }, 'API key refused')
-	res.status(401).json({ error: 'Nicht authentifiziert' })
+	res.status(401).json({ error: t('Not signed in', 'Nicht authentifiziert') })
 }
 
 function machineAuth(scope: ApiScope | null): RequestHandler {
@@ -75,7 +79,7 @@ function machineAuth(scope: ApiScope | null): RequestHandler {
 			// no key: a trainer session (cookie or session bearer) has all scopes
 			authMiddleware(req, res, () => {
 				if (req.user!.role !== 'trainer') {
-					res.status(403).json({ error: 'Keine Berechtigung' })
+					res.status(403).json({ error: t('You do not have permission', 'Keine Berechtigung') })
 					return
 				}
 				next()
@@ -86,7 +90,9 @@ function machineAuth(scope: ApiScope | null): RequestHandler {
 		const waiting = failures.blocked(clientIp(req))
 		if (waiting !== null) {
 			res.setHeader('Retry-After', String(waiting))
-			res.status(429).json({ error: 'Zu viele Anfragen, bitte kurz warten' })
+			res.status(429).json({
+				error: t('Too many requests, please wait a moment', 'Zu viele Anfragen, bitte kurz warten'),
+			})
 			return
 		}
 
@@ -102,7 +108,7 @@ function machineAuth(scope: ApiScope | null): RequestHandler {
 			if (user.role !== 'trainer') return deny(req, res, 'account-not-trainer', record.id)
 
 			if (scope !== null && !record.scopes.includes(scope)) {
-				res.status(403).json({ error: 'Keine Berechtigung' })
+				res.status(403).json({ error: t('You do not have permission', 'Keine Berechtigung') })
 				return
 			}
 
@@ -119,7 +125,9 @@ function machineAuth(scope: ApiScope | null): RequestHandler {
 			next()
 		} catch (err) {
 			;(req.log ?? logger).error({ err }, 'API keys not available')
-			res.status(500).json({ error: 'Zugangsschlüssel nicht verfügbar' })
+			res
+				.status(500)
+				.json({ error: t('Access keys are not available', 'Zugangsschlüssel nicht verfügbar') })
 		}
 	}
 }

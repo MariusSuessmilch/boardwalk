@@ -6,6 +6,7 @@
  * /auth/users/:email/invite
  */
 
+import { currentLanguage, t } from './language.js'
 import { Router, type Request, type Response } from 'express'
 import { randomBytes } from 'crypto'
 import {
@@ -111,15 +112,15 @@ function htmlText(text: string): string {
  */
 function kontoWechselSeite(angemeldet: Konto, ziel: string): string {
 	const wer = angemeldet.gast
-		? `der Gast „${htmlText(angemeldet.name)}“`
+		? t(`the guest “${htmlText(angemeldet.name)}”`, `der Gast „${htmlText(angemeldet.name)}“`)
 		: `<strong>${htmlText(angemeldet.name)}</strong>`
 	return `<!doctype html>
-<html lang="de">
+<html lang="${currentLanguage()}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Anderes Konto</title>
+<title>${t('Different account', 'Anderes Konto')}</title>
 <style>
 body { margin: 0; font-family: system-ui, sans-serif; background: #fafafa; color: #212121; }
 main { max-width: 32rem; margin: 15vh auto 0; padding: 0 1rem; }
@@ -133,11 +134,14 @@ form { margin: 0; }
 </head>
 <body>
 <main>
-<h1>Du bist schon angemeldet</h1>
-<p>Angemeldet ist ${wer}. Dieser Einladungslink gehört zu einem anderen Konto.</p>
+<h1>${t('You are already signed in', 'Du bist schon angemeldet')}</h1>
+<p>${t(
+		`Signed in as ${wer}. This invite link belongs to a different account.`,
+		`Angemeldet ist ${wer}. Dieser Einladungslink gehört zu einem anderen Konto.`,
+	)}</p>
 <div class="wege">
-<a href="${ziel}">Zum Board, angemeldet bleiben</a>
-<form method="post"><button type="submit">Zum anderen Konto wechseln</button></form>
+<a href="${ziel}">${t('Open the board and stay signed in', 'Zum Board, angemeldet bleiben')}</a>
+<form method="post"><button type="submit">${t('Switch to the other account', 'Zum anderen Konto wechseln')}</button></form>
 </div>
 </main>
 </body>
@@ -147,7 +151,7 @@ form { margin: 0; }
 
 /** Immer dieselbe Antwort für unbekannte und falsch geformte Gruppenlinks. */
 function gruppeUnbekannt(res: Response): void {
-	res.status(404).json({ error: 'Gruppenlink unbekannt' })
+	res.status(404).json({ error: t('Unknown group link', 'Gruppenlink unbekannt') })
 }
 
 /** Board zum Token oder `null` (unbekannt oder falsch geformt). */
@@ -199,11 +203,15 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 		if (!('error' in invite)) return invite.user
 		if (invite.error === 'expired') {
 			res.status(410).json({
-				error:
+				error: t(
+					'This invite link has expired. Please ask your trainer for a new one.',
 					'Dieser Einladungslink ist abgelaufen. Bitte bei der Kursleitung einen neuen Link anfordern.',
+				),
 			})
 		} else {
-			res.status(400).json({ error: 'Ungültiger Einladungslink' })
+			res
+				.status(400)
+				.json({ error: t('This invite link is not valid', 'Ungültiger Einladungslink') })
 		}
 		return null
 	}
@@ -212,7 +220,12 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 		// Das Token steht in der Adresse: der Browser soll sie keiner Folgeanfrage als Referer mitgeben
 		res.setHeader('Referrer-Policy', 'no-referrer')
 		if (!isTopLevelNavigation(req.headers)) {
-			res.status(403).json({ error: 'Einladungslink bitte direkt im Browser öffnen' })
+			res.status(403).json({
+				error: t(
+					'Please open the invite link directly in your browser',
+					'Einladungslink bitte direkt im Browser öffnen',
+				),
+			})
 			return
 		}
 
@@ -244,7 +257,9 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 	authRouter.post('/invite', (req, res) => {
 		res.setHeader('Referrer-Policy', 'no-referrer')
 		if (!eigeneSeite(req) || !isTopLevelNavigation(req.headers)) {
-			res.status(403).json({ error: 'Wechsel nur von der eigenen Seite' })
+			res.status(403).json({
+				error: t('You can only switch from this site', 'Wechsel nur von der eigenen Seite'),
+			})
 			return
 		}
 		const user = einladungsNutzer(req, res)
@@ -287,7 +302,9 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 
 	authRouter.post('/gruppe/:token', (req, res) => {
 		if (!eigeneSeite(req)) {
-			res.status(403).json({ error: 'Beitritt nur von der eigenen Seite' })
+			res.status(403).json({
+				error: t('You can only join from this site', 'Beitritt nur von der eigenen Seite'),
+			})
 			return
 		}
 		const board = boardZuToken(req.params.token)
@@ -295,13 +312,23 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 
 		// Staff behält seine Sitzung: kein Cookie-Wechsel
 		if (istStaff(sitzungsKonto(req))) {
-			res.status(409).json({ error: 'Du bist bereits als Trainer angemeldet' })
+			res.status(409).json({
+				error: t(
+					'You are already signed in as a trainer',
+					'Du bist bereits als Trainer angemeldet',
+				),
+			})
 			return
 		}
 
 		const name = textFeld((req.body as { name?: unknown } | undefined)?.name)
 		if (name === null) {
-			res.status(400).json({ error: 'Name: 1 bis 40 Zeichen, ohne Steuerzeichen' })
+			res.status(400).json({
+				error: t(
+					'Name: 1 to 40 characters, no control characters',
+					'Name: 1 bis 40 Zeichen, ohne Steuerzeichen',
+				),
+			})
 			return
 		}
 
@@ -317,9 +344,13 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 	}
 
 	function unbekanntesModul(modul: unknown): string {
-		return `Ungültiges Modul: ${String(modul)} (erlaubt: ${courses()
+		const erlaubt = courses()
 			.courses.map((c) => c.id)
-			.join(', ')})`
+			.join(', ')
+		return t(
+			`Unknown course: ${String(modul)} (allowed: ${erlaubt})`,
+			`Ungültiges Modul: ${String(modul)} (erlaubt: ${erlaubt})`,
+		)
 	}
 
 	// ---------------------------------------------------------------------------
@@ -465,13 +496,15 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 		}
 
 		if (!email || !name || !role) {
-			res.status(400).json({ error: 'email, name und role sind erforderlich' })
+			res.status(400).json({
+				error: t('email, name and role are required', 'email, name und role sind erforderlich'),
+			})
 			return
 		}
 
 		const validRoles: UserRole[] = ['trainer', 'freelancer', 'teilnehmer']
 		if (!validRoles.includes(role)) {
-			res.status(400).json({ error: `Ungültige Rolle: ${role}` })
+			res.status(400).json({ error: t(`Unknown role: ${role}`, `Ungültige Rolle: ${role}`) })
 			return
 		}
 
@@ -518,19 +551,26 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 			}
 
 			if (!role && !courseId && !modul) {
-				res.status(400).json({ error: 'role, courseId oder modul ist erforderlich' })
+				res.status(400).json({
+					error: t(
+						'role, courseId or modul is required',
+						'role, courseId oder modul ist erforderlich',
+					),
+				})
 				return
 			}
 
 			// Freelancers can only change courseId and modul, not role
 			if (role && req.user!.role !== 'trainer') {
-				res.status(403).json({ error: 'Nur Trainer können Rollen ändern' })
+				res
+					.status(403)
+					.json({ error: t('Only trainers can change roles', 'Nur Trainer können Rollen ändern') })
 				return
 			}
 
 			const validRoles: UserRole[] = ['trainer', 'freelancer', 'teilnehmer']
 			if (role && !validRoles.includes(role)) {
-				res.status(400).json({ error: `Ungültige Rolle: ${role}` })
+				res.status(400).json({ error: t(`Unknown role: ${role}`, `Ungültige Rolle: ${role}`) })
 				return
 			}
 			if (modul && !courses().has(modul)) {
@@ -546,7 +586,9 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 			if (courseId || modul) {
 				const success = setKurs(email, { courseId, modul: modul as BoardModul | undefined })
 				if (!success) {
-					res.status(404).json({ error: `Nutzer "${email}" nicht gefunden` })
+					res
+						.status(404)
+						.json({ error: t(`No account "${email}" found`, `Nutzer "${email}" nicht gefunden`) })
 					return
 				}
 			}
@@ -554,7 +596,9 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 			if (role) {
 				const success = setRole(email, role)
 				if (!success) {
-					res.status(404).json({ error: `Nutzer "${email}" nicht gefunden` })
+					res
+						.status(404)
+						.json({ error: t(`No account "${email}" found`, `Nutzer "${email}" nicht gefunden`) })
 					return
 				}
 			}
@@ -573,7 +617,9 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 		const success = removeUser(email)
 
 		if (!success) {
-			res.status(404).json({ error: `Nutzer "${email}" nicht gefunden` })
+			res
+				.status(404)
+				.json({ error: t(`No account "${email}" found`, `Nutzer "${email}" nicht gefunden`) })
 			return
 		}
 
@@ -591,7 +637,9 @@ export function createAuthRouter(optionen: { gruppenLimit?: GruppenLimit } = {})
 		const updated = reissueInvite(email)
 
 		if (!updated) {
-			res.status(404).json({ error: `Nutzer "${email}" nicht gefunden` })
+			res
+				.status(404)
+				.json({ error: t(`No account "${email}" found`, `Nutzer "${email}" nicht gefunden`) })
 			return
 		}
 

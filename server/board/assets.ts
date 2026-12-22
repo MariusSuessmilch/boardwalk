@@ -27,6 +27,7 @@
  * erneut hochzuladen frischt ihren Zeitstempel auf: Unverwiesene Dateien räumt cleanup.ts erst nach 24 h ab.
  */
 
+import { currentLanguage, t } from '../language.js'
 import { createHash, randomBytes } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import { mkdir, readdir, rename, rm, stat, utimes } from 'node:fs/promises'
@@ -275,7 +276,11 @@ function fehler(res: Response, status: number, grund: string, error: string, ext
 }
 
 /** Meldung zu einer Art, die nicht erlaubt ist. */
-const NICHT_ERLAUBT = `Diese Dateiart ist nicht erlaubt. Erlaubt sind ${erlaubteArtenText()}.`
+const nichtErlaubt = () =>
+	t(
+		`This file type is not allowed. You can use ${erlaubteArtenText('en')}.`,
+		`Diese Dateiart ist nicht erlaubt. Erlaubt sind ${erlaubteArtenText('de')}.`,
+	)
 
 /**
  * `Content-Disposition: attachment` mit Namen (RFC 6266, RFC 5987): ASCII-Ersatz in `filename`, der echte Name
@@ -321,15 +326,21 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 		})
 		return lauf
 	}
-	const quotaError = {
-		error: `Speicherplatz des Raums erschöpft (höchstens ${mb(roomQuota)} MB Dateien)`,
+	const quotaError = () => ({
+		error: t(
+			`This room has no storage space left (at most ${mb(roomQuota)} MB of files)`,
+			`Speicherplatz des Raums erschöpft (höchstens ${mb(roomQuota)} MB Dateien)`,
+		),
 		grund: 'raum-voll',
 		grenzeBytes: roomQuota,
-	}
+	})
 	const zuGross = (art: DateiArt) => {
-		const { grenzeBytes, inMeldung } = GRUPPEN[art.gruppe]
+		const { grenzeBytes, inMeldung, inMeldungEn } = GRUPPEN[art.gruppe]
 		return {
-			error: `Datei zu groß: Bei ${inMeldung} sind höchstens ${mib(grenzeBytes)} MB erlaubt.`,
+			error: t(
+				`File too big: the limit for ${inMeldungEn} is ${mib(grenzeBytes)} MB.`,
+				`Datei zu groß: Bei ${inMeldung} sind höchstens ${mib(grenzeBytes)} MB erlaubt.`,
+			),
 			grund: 'zu-gross',
 			grenzeBytes,
 		}
@@ -341,16 +352,21 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 		if (endung === undefined) {
 			const ext = ENDUNG_FUER_MIME[declaredType(req)]
 			const art = ext ? artFuerEndung(ext) : undefined
-			if (!art) fehler(res, 415, 'art-nicht-erlaubt', NICHT_ERLAUBT)
+			if (!art) fehler(res, 415, 'art-nicht-erlaubt', nichtErlaubt())
 			return art ?? null
 		}
 		if (typeof endung !== 'string' || endung === '') {
-			fehler(res, 400, 'endung-ungueltig', 'Die Dateiendung fehlt oder ist ungültig.')
+			fehler(
+				res,
+				400,
+				'endung-ungueltig',
+				t('The file ending is missing or not valid.', 'Die Dateiendung fehlt oder ist ungültig.'),
+			)
 			return null
 		}
 		const art = artFuerEndung(endung)
 		if (!art) {
-			fehler(res, 415, 'art-nicht-erlaubt', NICHT_ERLAUBT)
+			fehler(res, 415, 'art-nicht-erlaubt', nichtErlaubt())
 			return null
 		}
 		if (declaredType(req) !== 'application/octet-stream') {
@@ -358,7 +374,10 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 				res,
 				415,
 				'typ-ungueltig',
-				'Die Datei muss als application/octet-stream gesendet werden.',
+				t(
+					'The file must be sent as application/octet-stream.',
+					'Die Datei muss als application/octet-stream gesendet werden.',
+				),
 			)
 			return null
 		}
@@ -369,18 +388,18 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 		// Erst prüfen, dann den Rumpf lesen: kein 50-MB-Upload für Unberechtigte oder falsche Typen.
 		const who = member(req)
 		if (!who) {
-			fehler(res, 401, 'nicht-angemeldet', 'Nicht authentifiziert')
+			fehler(res, 401, 'nicht-angemeldet', t('Not signed in', 'Nicht authentifiziert'))
 			return
 		}
 		// Zielraum: ?raum= (genau einmal, gültig) oder der eigene Raum
 		const raum = req.query.raum
 		if (raum !== undefined && (typeof raum !== 'string' || !isValidCourseId(raum))) {
-			fehler(res, 400, 'raum-ungueltig', 'Ungültiger Raum')
+			fehler(res, 400, 'raum-ungueltig', t('Invalid room', 'Ungültiger Raum'))
 			return
 		}
 		const courseId = raum ?? who.courseId
 		if (!isValidCourseId(courseId) || raumRecht(who.user, courseId) !== 'schreiben') {
-			fehler(res, 403, 'keine-berechtigung', 'Keine Berechtigung')
+			fehler(res, 403, 'keine-berechtigung', t('You do not have permission', 'Keine Berechtigung'))
 			return
 		}
 		const art = uploadArt(req, res)
@@ -399,7 +418,10 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 				res,
 				429,
 				'zu-viele',
-				`Zu viele Uploads: höchstens ${uploadLimit.max} in ${Math.round(uploadLimit.windowMs / 60_000)} Minuten. Bitte später erneut versuchen.`,
+				t(
+					`Too many uploads: at most ${uploadLimit.max} in ${Math.round(uploadLimit.windowMs / 60_000)} minutes. Please try again later.`,
+					`Zu viele Uploads: höchstens ${uploadLimit.max} in ${Math.round(uploadLimit.windowMs / 60_000)} Minuten. Bitte später erneut versuchen.`,
+				),
 			)
 			return
 		}
@@ -414,7 +436,10 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 		}
 		let reservierung = 0
 		const falscherInhalt = {
-			error: 'Der Inhalt der Datei passt nicht zu ihrer Endung.',
+			error: t(
+				'The content of the file does not match its ending.',
+				'Der Inhalt der Datei passt nicht zu ihrer Endung.',
+			),
 			grund: 'inhalt-passt-nicht',
 		}
 		try {
@@ -432,7 +457,7 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 				return true
 			})
 			if (!platz) {
-				await finish(413, quotaError)
+				await finish(413, quotaError())
 				return
 			}
 			tmp = path.join(dir, `.upload-${randomBytes(8).toString('hex')}.tmp`)
@@ -457,7 +482,7 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 				throw err
 			}
 			if (body.bytes === 0) {
-				await finish(400, { error: 'Leere Datei', grund: 'leer' })
+				await finish(400, { error: t('Empty file', 'Leere Datei'), grund: 'leer' })
 				return
 			}
 			if (art.gruppe !== 'text' && !kopfPasst(art, body.head)) {
@@ -501,27 +526,37 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 			const courseId = String(req.params.courseId)
 			const file = String(req.params.file)
 			if (!isValidCourseId(courseId) || !FILE_PATTERN.test(file)) {
-				fehler(res, 400, 'pfad-ungueltig', 'Ungültiger Pfad')
+				fehler(res, 400, 'pfad-ungueltig', t('Invalid path', 'Ungültiger Pfad'))
 				return
 			}
 			const download = req.query.download
 			if (download !== undefined && typeof download !== 'string') {
-				fehler(res, 400, 'download-ungueltig', 'Ungültiger Download-Name')
+				fehler(
+					res,
+					400,
+					'download-ungueltig',
+					t('Invalid download name', 'Ungültiger Download-Name'),
+				)
 				return
 			}
 			const who = member(req)
 			if (!who) {
-				fehler(res, 401, 'nicht-angemeldet', 'Nicht authentifiziert')
+				fehler(res, 401, 'nicht-angemeldet', t('Not signed in', 'Nicht authentifiziert'))
 				return
 			}
 			if (!raumRecht(who.user, courseId)) {
-				fehler(res, 403, 'keine-berechtigung', 'Keine Berechtigung')
+				fehler(
+					res,
+					403,
+					'keine-berechtigung',
+					t('You do not have permission', 'Keine Berechtigung'),
+				)
 				return
 			}
 			const full = path.join(dataDir, courseId, 'assets', file)
 			const art = artFuerSpeicherEndung(path.extname(file).slice(1))
 			if (!full.startsWith(dataDir + path.sep) || !art) {
-				fehler(res, 400, 'pfad-ungueltig', 'Ungültiger Pfad')
+				fehler(res, 400, 'pfad-ungueltig', t('Invalid path', 'Ungültiger Pfad'))
 				return
 			}
 			const headers: Record<string, string> = {
@@ -530,7 +565,9 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 				'Cache-Control': 'private, max-age=31536000, immutable',
 			}
 			if (download !== undefined) {
-				headers['Content-Disposition'] = anhangKopf(downloadName(download, art.speicherEndung))
+				headers['Content-Disposition'] = anhangKopf(
+					downloadName(download, art.speicherEndung, currentLanguage()),
+				)
 			} else if (art.anhang) {
 				headers['Content-Disposition'] = 'attachment'
 			}
@@ -552,8 +589,15 @@ export function createBoardAssetsRouter(options: BoardAssetsOptions): Router {
 					res.removeHeader(name)
 				}
 				res.setHeader('Cache-Control', 'no-store')
-				if (fehlerStatus === 404) fehler(res, 404, 'nicht-gefunden', 'Nicht gefunden')
-				else fehler(res, fehlerStatus, 'anfrage-nicht-erfuellbar', 'Anfrage nicht erfüllbar')
+				if (fehlerStatus === 404)
+					fehler(res, 404, 'nicht-gefunden', t('Not found', 'Nicht gefunden'))
+				else
+					fehler(
+						res,
+						fehlerStatus,
+						'anfrage-nicht-erfuellbar',
+						t('Range not satisfiable', 'Anfrage nicht erfüllbar'),
+					)
 			})
 		},
 	)

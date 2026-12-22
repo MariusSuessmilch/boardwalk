@@ -23,6 +23,7 @@
  * eingefrorenen Folien (`GET /board/inhalt/…`, inhalte.ts) hängt sync.ts getrennt ein, hinter authMiddleware.
  */
 
+import { t } from '../language.js'
 import { rm } from 'node:fs/promises'
 import path from 'node:path'
 import { Router, type NextFunction, type Request, type Response } from 'express'
@@ -149,11 +150,11 @@ type MitKonto = Response & { locals: { konto: Konto } }
 function staffKonto(req: Request, res: Response, next: NextFunction): void {
 	const konto = req.user ?? null
 	if (!konto) {
-		res.status(401).json({ error: 'Nicht authentifiziert' })
+		res.status(401).json({ error: t('Not signed in', 'Nicht authentifiziert') })
 		return
 	}
 	if (!istStaff(konto) || konto.gast) {
-		res.status(403).json({ error: 'Keine Berechtigung' })
+		res.status(403).json({ error: t('You do not have permission', 'Keine Berechtigung') })
 		return
 	}
 	res.locals.konto = konto
@@ -174,14 +175,20 @@ function pruefeEingabe(
 		return {
 			ok: false,
 			feld: 'modul',
-			error: `Bitte ein Modul wählen (${angeboten.join(', ')}).`,
+			error: t(
+				`Please choose a course (${angeboten.join(', ')}).`,
+				`Bitte ein Modul wählen (${angeboten.join(', ')}).`,
+			),
 		}
 	}
 	if (!gueltigesDatum(rumpf.datum)) {
 		return {
 			ok: false,
 			feld: 'datum',
-			error: 'Bitte ein gültiges Datum im Format JJJJ-MM-TT angeben.',
+			error: t(
+				'Please enter a valid date as YYYY-MM-DD.',
+				'Bitte ein gültiges Datum im Format JJJJ-MM-TT angeben.',
+			),
 		}
 	}
 	const trainer = textFeld(rumpf.trainer)
@@ -189,8 +196,10 @@ function pruefeEingabe(
 		return {
 			ok: false,
 			feld: 'trainer',
-			error:
+			error: t(
+				'The trainer name must be 1 to 40 characters long, without line breaks or control characters.',
 				'Der Name des Trainers muss 1 bis 40 Zeichen lang sein, ohne Zeilenumbrüche und Steuerzeichen.',
+			),
 		}
 	}
 	const gruppe = textFeld(rumpf.gruppe)
@@ -198,7 +207,10 @@ function pruefeEingabe(
 		return {
 			ok: false,
 			feld: 'gruppe',
-			error: 'Die Gruppe muss 1 bis 40 Zeichen lang sein, ohne Zeilenumbrüche und Steuerzeichen.',
+			error: t(
+				'The group must be 1 to 40 characters long, without line breaks or control characters.',
+				'Die Gruppe muss 1 bis 40 Zeichen lang sein, ohne Zeilenumbrüche und Steuerzeichen.',
+			),
 		}
 	}
 	return { ok: true, modul: rumpf.modul, datum: rumpf.datum, trainer, gruppe }
@@ -264,8 +276,16 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 			const konto = (res as MitKonto).locals.konto
 			// Ohne Kursindex weiß der Server nicht, welche Kurse es gibt: keine neuen Boards
 			if (!courses().ok) {
-				log(req).error({ problem: courses().problem }, 'Kurs-Board nicht angelegt: Kursindex unbrauchbar')
-				res.status(503).json({ error: 'Der Kursindex fehlt oder ist ungültig; Boards können nicht angelegt werden.' })
+				log(req).error(
+					{ problem: courses().problem },
+					'Kurs-Board nicht angelegt: Kursindex unbrauchbar',
+				)
+				res.status(503).json({
+					error: t(
+						'The course list is missing or broken, so boards cannot be created.',
+						'Der Kursindex fehlt oder ist ungültig; Boards können nicht angelegt werden.',
+					),
+				})
 				return
 			}
 			const eingabe = pruefeEingabe(req.body)
@@ -287,8 +307,10 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 				} catch (err) {
 					log(req).error({ err, modul }, 'Kurs-Board: Folien einfrieren fehlgeschlagen')
 					res.status(502).json({
-						error:
+						error: t(
+							'Could not fetch the slides of this course. Please try again later.',
 							'Die Folien des Moduls konnten nicht geholt werden. Bitte später noch einmal versuchen.',
+						),
 					})
 					return
 				}
@@ -310,12 +332,17 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 							zugriff,
 							logger: log(req),
 						})
-						hinweise = kopie.fehlendeAssets.map((datei) => `Datei in der Vorlage fehlt: ${datei}`)
+						hinweise = kopie.fehlendeAssets.map((datei) =>
+							t(`File missing in the template: ${datei}`, `Datei in der Vorlage fehlt: ${datei}`),
+						)
 					} catch (err) {
 						log(req).error({ err, modul, id }, 'Kurs-Board: Kopie der Vorlage fehlgeschlagen')
-						res
-							.status(500)
-							.json({ error: 'Das Board konnte nicht aus der Vorlage angelegt werden.' })
+						res.status(500).json({
+							error: t(
+								'Could not create the board from the template.',
+								'Das Board konnte nicht aus der Vorlage angelegt werden.',
+							),
+						})
 						return
 					}
 
@@ -335,7 +362,9 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 						await rm(path.join(dataDir, id), { recursive: true, force: true }).catch((e: unknown) =>
 							log(req).error({ err: e, id }, 'Kurs-Board: Raumordner nicht entfernt'),
 						)
-						res.status(500).json({ error: 'Das Board konnte nicht angelegt werden.' })
+						res.status(500).json({
+							error: t('Could not create the board.', 'Das Board konnte nicht angelegt werden.'),
+						})
 						return
 					}
 
@@ -373,19 +402,22 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 			const id = String(req.params.id)
 			const vorhanden = store().get(id)
 			if (!vorhanden) {
-				res.status(404).json({ error: 'Kurs-Board nicht gefunden' })
+				res.status(404).json({ error: t('Course board not found', 'Kurs-Board nicht gefunden') })
 				return
 			}
 			if (!darfLinkErneuern(vorhanden, konto)) {
-				res
-					.status(403)
-					.json({ error: 'Nur Trainer oder wer das Board angelegt hat, darf den Link erneuern' })
+				res.status(403).json({
+					error: t(
+						'Only trainers or the person who created the board can renew the link',
+						'Nur Trainer oder wer das Board angelegt hat, darf den Link erneuern',
+					),
+				})
 				return
 			}
 			try {
 				const neu = store().linkErneuern(id)
 				if (!neu) {
-					res.status(404).json({ error: 'Kurs-Board nicht gefunden' })
+					res.status(404).json({ error: t('Course board not found', 'Kurs-Board nicht gefunden') })
 					return
 				}
 				const geschlossen = schliesseGaeste(id)
@@ -393,7 +425,9 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 				res.json({ link: neu.link })
 			} catch (err) {
 				log(req).error({ err, id }, 'Kurs-Board: Link erneuern fehlgeschlagen')
-				res.status(500).json({ error: 'Der Link konnte nicht erneuert werden.' })
+				res
+					.status(500)
+					.json({ error: t('Could not renew the link.', 'Der Link konnte nicht erneuert werden.') })
 			}
 		},
 	)
@@ -406,18 +440,23 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 			const konto = (res as MitKonto).locals.konto
 			const id = String(req.params.id)
 			if (istVorlageRaum(id.toLowerCase())) {
-				res.status(403).json({ error: 'Vorlagen können nicht gelöscht werden' })
+				res.status(403).json({
+					error: t('Templates cannot be deleted', 'Vorlagen können nicht gelöscht werden'),
+				})
 				return
 			}
 			const vorhanden = KURS_BOARD_ID.test(id) ? store().get(id) : null
 			if (!vorhanden) {
-				res.status(404).json({ error: 'Kurs-Board nicht gefunden' })
+				res.status(404).json({ error: t('Course board not found', 'Kurs-Board nicht gefunden') })
 				return
 			}
 			if (!darfLoeschen(vorhanden, konto)) {
-				res
-					.status(403)
-					.json({ error: 'Nur Trainer oder wer das Board angelegt hat, darf es löschen' })
+				res.status(403).json({
+					error: t(
+						'Only trainers or the person who created the board can delete it',
+						'Nur Trainer oder wer das Board angelegt hat, darf es löschen',
+					),
+				})
 				return
 			}
 			const rumpf = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<
@@ -426,7 +465,10 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 			>
 			if (rumpf.name !== vorhanden.name) {
 				res.status(400).json({
-					error: 'Der eingegebene Name stimmt nicht mit dem Namen des Boards überein.',
+					error: t(
+						'The name you entered does not match the name of the board.',
+						'Der eingegebene Name stimmt nicht mit dem Namen des Boards überein.',
+					),
 					feld: 'name',
 				})
 				return
@@ -437,7 +479,7 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 			try {
 				const entfernt = store().loeschen(id)
 				if (!entfernt) {
-					res.status(404).json({ error: 'Kurs-Board nicht gefunden' })
+					res.status(404).json({ error: t('Course board not found', 'Kurs-Board nicht gefunden') })
 					return
 				}
 			} catch (err) {
@@ -446,7 +488,9 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 					{ id, modul: vorhanden.modul, rolle, ergebnis: 'fehlgeschlagen' },
 					'Kurs-Board gelöscht',
 				)
-				res.status(500).json({ error: 'Das Board konnte nicht gelöscht werden.' })
+				res.status(500).json({
+					error: t('Could not delete the board.', 'Das Board konnte nicht gelöscht werden.'),
+				})
 				return
 			}
 
@@ -487,8 +531,10 @@ export function createKursBoardRoutes(options: KursBoardRoutesOptions): Router {
 					: {
 							id,
 							dateienEntfernt: false,
-							hinweis:
+							hinweis: t(
+								'The board is deleted, but its files could not be removed. Please ask your administrator to remove the folder.',
 								'Das Board ist gelöscht, aber seine Dateien konnten nicht entfernt werden. Bitte die Administration bitten, den Ordner zu entfernen.',
+							),
 						},
 			)
 		},

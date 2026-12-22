@@ -20,6 +20,7 @@
  * server/). Der Stand-Ordner entsteht vollständig in einem temporären Nachbarordner und wird dann umbenannt.
  */
 
+import { t } from '../language.js'
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
@@ -319,7 +320,7 @@ export function createInhalteRouter(options: InhalteRouterOptions = {}): Router 
 	router.get('/board/inhalt/:stand/*pfad', async (req: Request, res: Response) => {
 		res.set(INHALT_SECURITY_HEADERS) // every answer, errors too
 		const nichtGefunden = () => {
-			res.status(404).json({ error: 'Nicht gefunden' })
+			res.status(404).json({ error: t('Not found', 'Nicht gefunden') })
 		}
 		try {
 			const stand = String(req.params.stand)
@@ -357,7 +358,7 @@ export function createInhalteRouter(options: InhalteRouterOptions = {}): Router 
 			)
 		} catch (err) {
 			;(req.log ?? options.logger)?.error({ err }, 'Inhalt-Stand: Auslieferung fehlgeschlagen')
-			if (!res.headersSent) res.status(500).json({ error: 'Fehler' })
+			if (!res.headersSent) res.status(500).json({ error: t('Error', 'Fehler') })
 		}
 	})
 
