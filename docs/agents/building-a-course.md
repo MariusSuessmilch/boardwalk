@@ -12,20 +12,20 @@ The person has probably read the [picture guide](../guide/README.md). It shows e
 - **Say what you did in plain words.** No file names, no commands, no HTML. The person wants to know what is on the slides and which link to open.
 - **Do not invent facts.** If a number, a name or a rule matters and you are not sure of it, say so at the end, with the slide.
 
-| The person says                            | What you do                                                                                                               |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| "Build a board for my workshop"            | The whole guide below, from "Start a new course" to "Show the course to the person"                                       |
-| "Add a quiz, a video, a file, an exercise" | "The ready-made elements"; a quiz and a video each get a slide of their own                                               |
-| "Room for sticky notes"                    | "A slide the group works on"                                                                                              |
-| "Slide 4 is too full", "change the text"   | Change `folie.html`, import, look at the picture. Boards that run with `npm start` take the new slides over by themselves |
-| "Use our colours and our logo"             | "The look of the slides"                                                                                                  |
-| "A board for the next group", "the links"  | `npm start -- --course <id> --group "<name>"`; without arguments it prints the links of all boards                        |
-| "People outside my network"                | `npm start -- --share`                                                                                                    |
-| "Put it on my server"                      | [`docs/self-hosting.md`](../self-hosting.md), later "Put it on a running server"                                          |
-| "The menus in German"                      | `BOARD_LANGUAGE=de npm start`                                                                                             |
-| "Stop the board"                           | `npm start -- --stop`                                                                                                     |
-| "Is there a newer version?"                | `git pull`, `npm install`, then stop and start again. Boards and links stay                                               |
-| "I lost my trainer link"                   | `npm start` prints it again                                                                                               |
+| The person says                            | What you do                                                                                                                                                                                                                  |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Build a board for my workshop"            | The whole guide below, from "Start a new course" to "Show the course to the person"                                                                                                                                          |
+| "Add a quiz, a video, a file, an exercise" | "The ready-made elements"; a quiz and a video each get a slide of their own                                                                                                                                                  |
+| "Room for sticky notes"                    | "A slide the group works on"                                                                                                                                                                                                 |
+| "Slide 4 is too full", "change the text"   | Change `folie.html`, import, look at the picture. Boards that run with `npm start` take the new slides over by themselves                                                                                                    |
+| "Use our colours and our logo"             | "The look of the slides"                                                                                                                                                                                                     |
+| "A board for the next group", "the links"  | `npm start -- --course <id> --group "<name>"`; without arguments it prints the links of all boards                                                                                                                           |
+| "People outside my network"                | `npm start -- --share`                                                                                                                                                                                                       |
+| "Put it on my server"                      | [`docs/self-hosting.md`](../self-hosting.md), later "Put it on a running server"                                                                                                                                             |
+| "The menus in German"                      | `BOARD_LANGUAGE=de npm start`                                                                                                                                                                                                |
+| "Stop the board"                           | `npm start -- --stop`                                                                                                                                                                                                        |
+| "Is there a newer version?"                | Commit the person's courses, then `git pull --no-rebase --no-edit`, `npm install`, stop and start again. Boards and links stay. On a conflict in `courses.json` keep either side and import a course again, that rebuilds it |
+| "I lost my trainer link"                   | `npm start` prints it again                                                                                                                                                                                                  |
 
 ## What you need on the machine
 
