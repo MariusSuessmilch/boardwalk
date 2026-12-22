@@ -23,6 +23,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createSocket } from 'node:dgram'
+import { Resolver, resolve4, resolveNs } from 'node:dns/promises'
 import {
 	closeSync,
 	existsSync,
@@ -163,6 +164,25 @@ function openTunnel(port: number): Promise<{ url: string; process: ChildProcess 
 			done({ url, process: child })
 		})
 	})
+}
+
+/**
+ * Waits until the new address of the tunnel is known. A computer that asks for it too early is told that it does not
+ * exist and remembers this for minutes, so this asks the name servers of the tunnel directly, which nobody caches.
+ */
+async function addressIsKnown(url: string): Promise<void> {
+	const { hostname } = new URL(url)
+	const end = Date.now() + 30_000
+	const names = await resolveNs(hostname.split('.').slice(-2).join('.')).catch(() => [])
+	const servers = (await Promise.all(names.map((name) => resolve4(name).catch(() => [])))).flat()
+	// Without an answer from outside there is nothing to ask: the usual time has to do
+	if (servers.length === 0) return wait(10_000)
+	const resolver = new Resolver({ timeout: 2000, tries: 1 })
+	resolver.setServers(servers)
+	while (Date.now() < end) {
+		if (await resolver.resolve4(hostname).catch(() => null)) return
+		await wait(500)
+	}
 }
 
 interface BoardInfo {
@@ -336,6 +356,7 @@ async function main() {
 			console.log('Opening the tunnel …')
 			try {
 				const tunnel = await openTunnel(port)
+				await addressIsKnown(tunnel.url)
 				shared = tunnel.url
 				process.once('exit', () => tunnel.process.kill())
 				tunnel.process.once('exit', () =>
