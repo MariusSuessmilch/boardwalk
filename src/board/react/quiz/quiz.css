@@ -583,7 +583,7 @@
 }
 /* Gesendet: blau, denn Grün heißt „richtig“ */
 .quiz-status[data-quiz-status='gesendet'] {
-	color: var(--ui-accent-text, #1d56c9);
+	color: var(--quiz-dunkel);
 	font-weight: 600;
 }
 .quiz-status[data-quiz-status='offline'],
@@ -613,8 +613,8 @@
 }
 .quiz-knopf[data-primaer] {
 	padding: 0 30px;
-	background: var(--ui-brand, #1d56c9);
-	color: var(--ui-on-brand, #fff);
+	background: var(--quiz-dunkel);
+	color: #fff;
 }
 .quiz-knopf[data-primaer][data-quiz-aktion='bestaetigen'] {
 	background: var(--quiz-wrong);
@@ -628,7 +628,7 @@
 	background: #e2e0dc;
 }
 .quiz-knopf[data-primaer]:not(:disabled):hover {
-	background: var(--ui-brand-hover, #1949ab);
+	background: #413e39;
 }
 .quiz-knopf[data-primaer][data-quiz-aktion='bestaetigen']:not(:disabled):hover {
 	background: #a32722;
