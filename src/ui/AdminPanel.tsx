@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useState, useEffect, useCallback } from 'react'
 import { isTrainer, isStaff } from '../auth'
 import { standardModul } from '../board/content/modul'
@@ -35,7 +36,10 @@ class ApiFehler extends Error {
 	}
 }
 
-const NEU_ANMELDEN = 'Sitzung abgelaufen oder beendet. Bitte über den Einladungslink neu anmelden.'
+const NEU_ANMELDEN = t(
+	'Your session has expired or ended. Please sign in again with your invite link.',
+	'Sitzung abgelaufen oder beendet. Bitte über den Einladungslink neu anmelden.',
+)
 
 /**
  * fetch mit Prüfung von res.ok: liefert den JSON-Körper oder wirft ApiFehler mit deutscher Meldung
@@ -52,8 +56,11 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 	throw new ApiFehler(
 		res.status,
 		res.status >= 500
-			? `Serverfehler (Status ${res.status}). Bitte später noch einmal versuchen.`
-			: `Anfrage abgelehnt (Status ${res.status}).`,
+			? t(
+					`Server error (status ${res.status}). Please try again later.`,
+					`Serverfehler (Status ${res.status}). Bitte später noch einmal versuchen.`,
+				)
+			: t(`Request refused (status ${res.status}).`, `Anfrage abgelehnt (Status ${res.status}).`),
 	)
 }
 
@@ -114,7 +121,12 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 			const data = await api<{ users: User[] }>('/auth/users')
 			setUsers(data.users)
 		} catch (err) {
-			setError(fehlerText(err, 'Nutzer konnten nicht geladen werden'))
+			setError(
+				fehlerText(
+					err,
+					t('Could not load the list of people', 'Nutzer konnten nicht geladen werden'),
+				),
+			)
 		} finally {
 			setLoading(false)
 		}
@@ -152,7 +164,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 			setNewRole('teilnehmer')
 			fetchUsers()
 		} catch (err) {
-			setError(fehlerText(err, 'Fehler beim Anlegen'))
+			setError(fehlerText(err, t('Could not add this person', 'Fehler beim Anlegen')))
 		}
 	}
 
@@ -171,11 +183,21 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 			.filter(Boolean)
 
 		if (emails.length === 0 || names.length === 0) {
-			setError('E-Mails und Namen eingeben (kommagetrennt)')
+			setError(
+				t(
+					'Enter emails and names (separated by commas)',
+					'E-Mails und Namen eingeben (kommagetrennt)',
+				),
+			)
 			return
 		}
 		if (emails.length !== names.length) {
-			setError(`Anzahl stimmt nicht überein: ${emails.length} E-Mails, ${names.length} Namen`)
+			setError(
+				t(
+					`The numbers do not match: ${emails.length} ${emails.length === 1 ? 'email' : 'emails'}, ${names.length} ${names.length === 1 ? 'name' : 'names'}`,
+					`Anzahl stimmt nicht überein: ${emails.length} E-Mails, ${names.length} Namen`,
+				),
+			)
 			return
 		}
 
@@ -197,7 +219,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 				})
 				results.push({ name: names[i], email: emails[i], link: `${base}${data.inviteUrl}` })
 			} catch (err) {
-				const error = fehlerText(err, 'Netzwerkfehler')
+				const error = fehlerText(err, t('Network error', 'Netzwerkfehler'))
 				results.push({ name: names[i], email: emails[i], link: '', error })
 			}
 		}
@@ -224,7 +246,10 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 		if (!board) return
 		if (
 			!confirm(
-				`Board „${board.name}“ in Raum ${board.courseId} zurücksetzen? Alle Notizen, Zeichnungen und Bilder dieses Boards verschwinden für alle (ein Archiv bleibt auf dem Server).`,
+				t(
+					`Reset the board “${board.name}” in room ${board.courseId}? All notes, drawings and images on this board disappear for everyone (an archive stays on the server).`,
+					`Board „${board.name}“ in Raum ${board.courseId} zurücksetzen? Alle Notizen, Zeichnungen und Bilder dieses Boards verschwinden für alle (ein Archiv bleibt auf dem Server).`,
+				),
 			)
 		) {
 			return
@@ -234,30 +259,37 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 		try {
 			const res = await fetch(resetAdresse(board.courseId, board.modul), { method: 'POST' })
 			if (!res.ok) {
-				setError(await fehlerAusAntwort(res, 'Zurücksetzen fehlgeschlagen'))
+				setError(await fehlerAusAntwort(res, t('Reset failed', 'Zurücksetzen fehlgeschlagen')))
 				return
 			}
 			setError('')
-			setResetMeldung(`Board „${board.name}“ zurückgesetzt.`)
+			setResetMeldung(t(`Board “${board.name}” was reset.`, `Board „${board.name}“ zurückgesetzt.`))
 		} catch {
-			setError('Zurücksetzen fehlgeschlagen')
+			setError(t('Reset failed', 'Zurücksetzen fehlgeschlagen'))
 		} finally {
 			setResetLaeuft(false)
 		}
 	}
 
 	const handleDelete = async (email: string) => {
-		if (!confirm(`"${email}" wirklich entfernen?`)) return
+		if (!confirm(t(`Remove "${email}"?`, `"${email}" wirklich entfernen?`))) return
 		try {
 			await api(`/auth/users/${encodeURIComponent(email)}`, { method: 'DELETE' })
 			fetchUsers()
 		} catch (err) {
-			setError(fehlerText(err, 'Fehler beim Löschen'))
+			setError(fehlerText(err, t('Could not remove this person', 'Fehler beim Löschen')))
 		}
 	}
 
 	const handleReissue = async (email: string) => {
-		if (!confirm(`Neuen Link für "${email}" ausstellen? Alter Link und Sitzungen enden sofort.`))
+		if (
+			!confirm(
+				t(
+					`Create a new link for "${email}"? The old link and all sessions end at once.`,
+					`Neuen Link für "${email}" ausstellen? Alter Link und Sitzungen enden sofort.`,
+				),
+			)
+		)
 			return
 		setError('')
 		setInviteLink('')
@@ -269,7 +301,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 			setMode('single')
 			setInviteLink(`${window.location.protocol}//${window.location.host}${data.inviteUrl}`)
 		} catch (err) {
-			setError(fehlerText(err, 'Fehler beim Ausstellen'))
+			setError(fehlerText(err, t('Could not create the link', 'Fehler beim Ausstellen')))
 		}
 	}
 
@@ -283,7 +315,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 			setError('')
 			fetchUsers()
 		} catch (err) {
-			setError(fehlerText(err, 'Fehler beim Ändern'))
+			setError(fehlerText(err, t('Could not save the change', 'Fehler beim Ändern')))
 		}
 	}
 
@@ -296,7 +328,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 			})
 			fetchUsers()
 		} catch (err) {
-			setError(fehlerText(err, 'Fehler beim Ändern'))
+			setError(fehlerText(err, t('Could not save the change', 'Fehler beim Ändern')))
 		}
 	}
 
@@ -326,7 +358,11 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 	if (!open) {
 		if (controlled) return null
 		return (
-			<button onClick={() => setOpen(true)} style={fabStyle} title="Nutzerverwaltung">
+			<button
+				onClick={() => setOpen(true)}
+				style={fabStyle}
+				title={t('People and access', 'Nutzerverwaltung')}
+			>
 				👥
 			</button>
 		)
@@ -336,7 +372,9 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 		<div style={panelStyle}>
 			{/* Header */}
 			<div style={headerStyle}>
-				<span style={{ fontSize: 15, fontWeight: 700 }}>Nutzerverwaltung</span>
+				<span style={{ fontSize: 15, fontWeight: 700 }}>
+					{t('People and access', 'Nutzerverwaltung')}
+				</span>
 				<div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
 					<button onClick={() => setOpen(false)} style={closeBtnStyle}>
 						×
@@ -359,14 +397,20 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 						}}
 					>
 						<span>
-							Board <strong style={{ color: '#212121' }}>{board.name}</strong> · Raum{' '}
+							Board <strong style={{ color: '#212121' }}>{board.name}</strong> · {t('Room', 'Raum')}{' '}
 							{board.courseId}
 						</span>
 						{board.art && board.art !== 'raum' ? (
 							<span data-board-reset-hinweis="" style={{ textAlign: 'right' }}>
 								{board.art === 'vorlage'
-									? 'Die Vorlage lässt sich nicht zurücksetzen. Sie bleibt dauerhaft erhalten.'
-									: 'Kurs-Boards lassen sich nicht zurücksetzen. Sie bleiben dauerhaft erhalten.'}
+									? t(
+											'You cannot reset the template. It is kept permanently.',
+											'Die Vorlage lässt sich nicht zurücksetzen. Sie bleibt dauerhaft erhalten.',
+										)
+									: t(
+											'You cannot reset course boards. They are kept permanently.',
+											'Kurs-Boards lassen sich nicht zurücksetzen. Sie bleiben dauerhaft erhalten.',
+										)}
 							</span>
 						) : (
 							<button
@@ -383,9 +427,14 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 									whiteSpace: 'nowrap',
 									fontFamily: 'var(--board-font)',
 								}}
-								title="Neue, leere Generation dieses Boards; andere Boards des Raums bleiben"
+								title={t(
+									'Start this board again, empty. Other boards of the room stay.',
+									'Neue, leere Generation dieses Boards; andere Boards des Raums bleiben',
+								)}
 							>
-								{resetLaeuft ? 'Setze zurück …' : 'Board zurücksetzen'}
+								{resetLaeuft
+									? t('Resetting …', 'Setze zurück …')
+									: t('Reset board', 'Board zurücksetzen')}
 							</button>
 						)}
 					</div>
@@ -408,7 +457,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 								...(mode === 'single' ? tabActiveStyle : {}),
 							}}
 						>
-							Einzeln
+							{t('One person', 'Einzeln')}
 						</button>
 						<button
 							onClick={() => {
@@ -421,7 +470,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 								...(mode === 'batch' ? tabActiveStyle : {}),
 							}}
 						>
-							Batch
+							{t('Several people', 'Batch')}
 						</button>
 					</div>
 				)}
@@ -431,7 +480,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 						{/* Single User Form */}
 						<form onSubmit={handleAddUser} style={formStyle}>
 							<input
-								placeholder="E-Mail"
+								placeholder={t('Email', 'E-Mail')}
 								value={newEmail}
 								onChange={(e) => setNewEmail(e.target.value)}
 								style={inputStyle}
@@ -449,7 +498,10 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 								value={newModul}
 								onChange={(e) => setNewModul(e.target.value)}
 								style={inputStyle}
-								title="Kurs dieses Nutzers: bestimmt, welches Board des Raums er sieht"
+								title={t(
+									'Course of this person: decides which board of the room they see',
+									'Kurs dieses Nutzers: bestimmt, welches Board des Raums er sieht',
+								)}
 							>
 								{kursOptionen().map((k) => (
 									<option key={k.id} value={k.id}>
@@ -463,7 +515,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 									onChange={(e) => setNewRole(e.target.value as User['role'])}
 									style={{ ...inputStyle, flex: 1 }}
 								>
-									<option value="teilnehmer">Teilnehmer</option>
+									<option value="teilnehmer">{t('Participant', 'Teilnehmer')}</option>
 									<option value="freelancer">Freelancer</option>
 									<option value="trainer">Trainer</option>
 								</select>
@@ -478,10 +530,10 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 										if (e.target.value) setNewCourseId(e.target.value.padStart(3, '0'))
 									}}
 									style={{ ...inputStyle, width: 64, textAlign: 'center', fontWeight: 700 }}
-									title="Kurs-ID (000–010)"
+									title={t('Group number (000–010)', 'Kurs-ID (000–010)')}
 								/>
 								<button type="submit" style={addBtnStyle}>
-									+ Einladen
+									{t('+ Invite', '+ Einladen')}
 								</button>
 							</div>
 						</form>
@@ -489,7 +541,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 						{inviteLink && (
 							<div style={inviteBoxStyle}>
 								<div style={{ fontSize: 11, fontWeight: 700, color: '#87cdcb', marginBottom: 4 }}>
-									Einladungslink erstellt:
+									{t('Invite link created:', 'Einladungslink erstellt:')}
 								</div>
 								<div style={{ display: 'flex', gap: 4 }}>
 									<input
@@ -505,13 +557,16 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 											background: copiedId === 'single' ? '#d4edda' : '#f0f0f0',
 											transition: 'background 0.2s',
 										}}
-										title="Kopieren"
+										title={t('Copy', 'Kopieren')}
 									>
 										{copiedId === 'single' ? '✅' : '📋'}
 									</button>
 								</div>
 								<div style={{ fontSize: 10, color: '#999', marginTop: 4 }}>
-									Link an den Nutzer senden — einmaliger Klick loggt ein.
+									{t(
+										'Send the link to this person. One click signs them in.',
+										'Link an den Nutzer senden — einmaliger Klick loggt ein.',
+									)}
 								</div>
 							</div>
 						)}
@@ -521,14 +576,20 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 						{/* Batch Form */}
 						<form onSubmit={handleBatchInvite} style={formStyle}>
 							<textarea
-								placeholder="E-Mails (kommagetrennt)&#10;z.B. anna@firma.de, ben@firma.de, clara@firma.de"
+								placeholder={t(
+									'Emails (separated by commas)\ne.g. anna@company.com, ben@company.com, clara@company.com',
+									'E-Mails (kommagetrennt)\nz.B. anna@firma.de, ben@firma.de, clara@firma.de',
+								)}
 								value={batchEmails}
 								onChange={(e) => setBatchEmails(e.target.value)}
 								style={{ ...inputStyle, minHeight: 56, resize: 'vertical' }}
 								required
 							/>
 							<textarea
-								placeholder="Namen (kommagetrennt, gleiche Reihenfolge)&#10;z.B. Anna Müller, Ben Schmidt, Clara Weber"
+								placeholder={t(
+									'Names (separated by commas, same order)\ne.g. Anna Miller, Ben Smith, Clara Weber',
+									'Namen (kommagetrennt, gleiche Reihenfolge)\nz.B. Anna Müller, Ben Schmidt, Clara Weber',
+								)}
 								value={batchNames}
 								onChange={(e) => setBatchNames(e.target.value)}
 								style={{ ...inputStyle, minHeight: 56, resize: 'vertical' }}
@@ -538,7 +599,10 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 								value={batchModul}
 								onChange={(e) => setBatchModul(e.target.value)}
 								style={inputStyle}
-								title="Kurs dieses Nutzers: bestimmt, welches Board des Raums er sieht"
+								title={t(
+									'Course of this person: decides which board of the room they see',
+									'Kurs dieses Nutzers: bestimmt, welches Board des Raums er sieht',
+								)}
 							>
 								{kursOptionen().map((k) => (
 									<option key={k.id} value={k.id}>
@@ -552,7 +616,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 									onChange={(e) => setBatchRole(e.target.value as User['role'])}
 									style={{ ...inputStyle, flex: 1 }}
 								>
-									<option value="teilnehmer">Teilnehmer</option>
+									<option value="teilnehmer">{t('Participant', 'Teilnehmer')}</option>
 									<option value="freelancer">Freelancer</option>
 									<option value="trainer">Trainer</option>
 								</select>
@@ -567,10 +631,10 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 										if (e.target.value) setBatchCourseId(e.target.value.padStart(3, '0'))
 									}}
 									style={{ ...inputStyle, width: 64, textAlign: 'center', fontWeight: 700 }}
-									title="Kurs-ID (000–010)"
+									title={t('Group number (000–010)', 'Kurs-ID (000–010)')}
 								/>
 								<button type="submit" style={addBtnStyle}>
-									Alle einladen
+									{t('Invite all', 'Alle einladen')}
 								</button>
 							</div>
 						</form>
@@ -586,7 +650,10 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 									}}
 								>
 									<div style={{ fontSize: 11, fontWeight: 700, color: '#87cdcb' }}>
-										{batchResults.filter((r) => r.link).length}/{batchResults.length} erstellt
+										{t(
+											`${batchResults.filter((r) => r.link).length}/${batchResults.length} created`,
+											`${batchResults.filter((r) => r.link).length}/${batchResults.length} erstellt`,
+										)}
 									</div>
 									<button
 										onClick={() => copyAllLinks(batchResults, 'batch-all')}
@@ -595,9 +662,11 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 											background: copiedId === 'batch-all' ? '#d4edda' : '#f0f0f0',
 											transition: 'background 0.2s',
 										}}
-										title="Alle Links kopieren"
+										title={t('Copy all links', 'Alle Links kopieren')}
 									>
-										{copiedId === 'batch-all' ? '✅ Kopiert' : '📋 Alle kopieren'}
+										{copiedId === 'batch-all'
+											? t('✅ Copied', '✅ Kopiert')
+											: t('📋 Copy all', '📋 Alle kopieren')}
 									</button>
 								</div>
 								{batchResults.map((r, i) => (
@@ -650,7 +719,12 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 							marginBottom: 6,
 						}}
 					>
-						{loading ? 'Laden...' : `${users.length} Nutzer`}
+						{loading
+							? t('Loading...', 'Laden...')
+							: t(
+									`${users.length} ${users.length === 1 ? 'person' : 'people'}`,
+									`${users.length} Nutzer`,
+								)}
 					</div>
 
 					<div style={{ display: 'flex', gap: 10, overflowX: 'auto', flex: 1, minHeight: 0 }}>
@@ -690,7 +764,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 											borderRadius: '10px 10px 0 0',
 										}}
 									>
-										Gruppe {courseId}
+										{t('Group', 'Gruppe')} {courseId}
 										<span style={{ fontWeight: 400, color: '#999', marginLeft: 6 }}>
 											({courseUsers.length})
 										</span>
@@ -742,7 +816,10 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 														</div>
 														<div
 															style={{ fontSize: 10, color: '#666' }}
-															title="Kurs: bestimmt, welches Board des Raums der Nutzer sieht"
+															title={t(
+																'Course: decides which board of the room this person sees',
+																'Kurs: bestimmt, welches Board des Raums der Nutzer sieht',
+															)}
 														>
 															{kursName(u.modul)}
 														</div>
@@ -751,8 +828,8 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 														<button
 															onClick={() => handleReissue(u.email)}
 															style={{ ...deleteBtnStyle, fontSize: 12, padding: '0 2px' }}
-															title="Neuen Link ausstellen"
-															aria-label="Neuen Link ausstellen"
+															title={t('Create a new link', 'Neuen Link ausstellen')}
+															aria-label={t('Create a new link', 'Neuen Link ausstellen')}
 														>
 															🔗
 														</button>
@@ -761,7 +838,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 														<button
 															onClick={() => handleDelete(u.email)}
 															style={{ ...deleteBtnStyle, fontSize: 14, padding: '0 2px' }}
-															title="Entfernen"
+															title={t('Remove', 'Entfernen')}
 														>
 															×
 														</button>
@@ -772,7 +849,7 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 														value={u.courseId || '000'}
 														onChange={(e) => handleCourseChange(u.email, e.target.value)}
 														style={{ ...courseSelectStyle, flex: 1 }}
-														title="Kurs-ID (000–010)"
+														title={t('Group number (000–010)', 'Kurs-ID (000–010)')}
 													>
 														{Array.from({ length: 11 }, (_, i) => String(i).padStart(3, '0')).map(
 															(id) => (
@@ -790,13 +867,17 @@ export function AdminPanel({ open: controlledOpen, onOpenChange, board }: AdminP
 															}
 															style={roleSelectStyle}
 														>
-															<option value="teilnehmer">TN</option>
-															<option value="freelancer">FL</option>
-															<option value="trainer">TR</option>
+															<option value="teilnehmer">{t('Participant', 'TN')}</option>
+															<option value="freelancer">{t('Freelancer', 'FL')}</option>
+															<option value="trainer">{t('Trainer', 'TR')}</option>
 														</select>
 													) : (
 														<span style={{ fontSize: 10, color: '#999', padding: '4px 6px' }}>
-															{u.role === 'trainer' ? 'TR' : u.role === 'freelancer' ? 'FL' : 'TN'}
+															{u.role === 'trainer'
+																? t('Trainer', 'TR')
+																: u.role === 'freelancer'
+																	? t('Freelancer', 'FL')
+																	: t('Participant', 'TN')}
 														</span>
 													)}
 												</div>
