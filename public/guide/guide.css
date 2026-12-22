@@ -177,6 +177,7 @@ video {
 	aspect-ratio: 8 / 5;
 	border-bottom: 1px solid var(--border);
 	object-fit: contain;
+	background: #efeeeb;
 	object-position: center;
 }
 .slide__title {
