@@ -135,11 +135,11 @@ async function open(account: Account, board?: string, phone = false): Promise<Pa
 }
 
 /** The still parts of a scene: everything around the window with the caption, and the phone around its screen. */
-const HOLE = `position: absolute; left: ${WINDOW.x}px; top: ${WINDOW.y}px; width: ${WINDOW.width}px; height: ${WINDOW.height}px; border-radius: 14px; box-shadow: 0 0 0 1.500px #cfcac4, 0 0 0 2000px #efeeeb`
+const HOLE = `position: absolute; left: ${WINDOW.x}px; top: ${WINDOW.y}px; width: ${WINDOW.width}px; height: ${WINDOW.height}px; border-radius: 4px; box-shadow: 0 0 0 1.500px #cddbf7, 0 0 0 2000px #eaf0fc`
 async function around(name: string, caption: string): Promise<string> {
 	const page = await composed(
 		name,
-		`html, body { background: transparent; overflow: hidden } div { ${HOLE} } p { position: absolute; left: 0; right: 0; top: 0; height: ${WINDOW.y}px; display: grid; place-content: center; font-size: 34px; font-weight: 700 }`,
+		`html, body { background: transparent; overflow: hidden } div { ${HOLE} } p { position: absolute; left: 0; right: 0; top: 0; height: ${WINDOW.y}px; display: grid; place-content: center; font: 700 38px/1 'Guide heading' }`,
 		`<div></div><p>${caption}</p>`,
 		FILM,
 	)
@@ -173,7 +173,7 @@ try {
 	// 1 The prompt
 	const chat = await composed(
 		'prompt',
-		'body { height: 540px; padding: 56px 90px; display: flex; flex-direction: column; gap: 26px; background: #fff } .you { align-self: flex-end; width: 690px; min-height: 252px; background: #e8effc; border-radius: 20px 20px 4px 20px; padding: 26px 32px; font-size: 29px } .agent { align-self: flex-start; background: #f4f3f0; border-radius: 20px 20px 20px 4px; padding: 20px 28px; font-size: 27px; opacity: 0; transition: opacity 0.3s }',
+		'body { height: 540px; padding: 56px 90px; display: flex; flex-direction: column; gap: 26px; background: #fff } .you { align-self: flex-end; width: 700px; min-height: 252px; background: #eaf0fc; border-radius: 4px; padding: 26px 32px; font-size: 28px } .agent { align-self: flex-start; border: 2px solid #cddbf7; border-radius: 4px; padding: 20px 28px; font-size: 27px; opacity: 0; transition: opacity 0.3s }',
 		'<div class="you"></div><div class="agent">I am planning the slides and will look at a picture of each one.</div>',
 	)
 	scenes.push({
@@ -203,7 +203,7 @@ try {
 	)
 	const grid = await composed(
 		'slides',
-		'body { height: 540px; padding: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-content: center } img { width: 100%; display: block; border-radius: 6px; box-shadow: 0 2px 8px #0002; opacity: 0; transform: scale(0.9); transition: opacity 0.35s, transform 0.35s } img.on { opacity: 1; transform: none }',
+		'body { height: 540px; padding: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-content: center } img { width: 100%; display: block; box-shadow: 0 1px 6px #11214a33; opacity: 0; transform: scale(0.9); transition: opacity 0.35s, transform 0.35s } img.on { opacity: 1; transform: none }',
 		slides.map((url) => `<img src="${url}" alt="">`).join(''),
 	)
 	scenes.push({
@@ -265,20 +265,20 @@ try {
 		clip: await record(trainer, async () => {
 			await Promise.all([
 				write(ben, 200, [
-					[0.12, 0.56, 'Flat as a pancake', 'black'],
-					[0.51, 0.78, 'No steam in my oven', 'black'],
+					[0.13, 0.48, 'Flat as a pancake', 'black'],
+					[0.51, 0.7, 'No steam in my oven', 'black'],
 				]),
 				write(chloe, 700, [
-					[0.23, 0.6, 'It stuck to everything', 'light-green'],
-					[0.86, 0.6, 'Big holes on one side', 'light-green'],
+					[0.25, 0.51, 'It stuck to everything', 'light-green'],
+					[0.87, 0.51, 'Big holes on one side', 'light-green'],
 				]),
 				write(david, 1000, [
-					[0.44, 0.57, 'Burnt at the bottom', 'blue'],
-					[0.75, 0.56, 'Sour as vinegar', 'blue'],
+					[0.44, 0.49, 'Burnt at the bottom', 'blue'],
+					[0.75, 0.48, 'Sour as vinegar', 'blue'],
 				]),
 				write(emma, 1500, [
-					[0.55, 0.55, 'Pale crust', 'orange'],
-					[0.14, 0.78, 'Far too wet', 'orange'],
+					[0.56, 0.47, 'Pale crust', 'orange'],
+					[0.15, 0.7, 'Far too wet', 'orange'],
 				]),
 			])
 			await pause(1300)
@@ -366,7 +366,7 @@ try {
 	const logo = pathToFileURL(join(ROOT, 'docs/boardwalk/logo.svg'))
 	const end = await composed(
 		'end',
-		'body { height: 720px; display: grid; place-content: center; justify-items: center; gap: 34px } img { width: 520px } p { font-size: 34px }',
+		"body { height: 720px; display: grid; place-content: center; justify-items: center; gap: 34px } img { width: 520px } p { font: 700 40px/1 'Guide heading' }",
 		`<img src="${logo}" alt=""><p>Copy a prompt and start your own board.</p>`,
 		FILM,
 	)

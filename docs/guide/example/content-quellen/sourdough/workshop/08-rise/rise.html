@@ -2,29 +2,47 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rising time</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;background:#f7f6f4;color:#1d1c1a}
-body{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:64px;padding:16px 56px}
-label{display:block;font-size:40px;font-weight:700;margin:18px 0 6px}
-input{width:100%;height:72px;margin:0;accent-color:#8A4513}
-output.big{display:block;text-align:center;font-size:104px;font-weight:700;line-height:1.05;color:#8A4513}
-p{margin:12px 0 0;text-align:center;font-size:28px;color:#4a4742}
+html,body{margin:0;height:100%;font-family:"Work Sans",system-ui,sans-serif;background:#f2f2f0;color:#1d1c1a}
+body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:0 72px;align-items:center;padding:32px 64px 40px}
+.controls{display:grid;gap:36px}
+label{display:flex;justify-content:space-between;font-size:34px;font-weight:700}
+input{appearance:none;-webkit-appearance:none;display:block;width:100%;height:64px;margin:0;background:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(#b23a0e,#b23a0e) 0/var(--p) 100% no-repeat #c9c6c0}
+input::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(#b23a0e,#b23a0e) 0/var(--p) 100% no-repeat #c9c6c0}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;margin-top:-21px;border-radius:50%;background:#b23a0e}
+input::-moz-range-thumb{width:52px;height:52px;border:0;border-radius:50%;background:#b23a0e}
+input:focus-visible{outline:4px solid #1d1c1a;outline-offset:4px;border-radius:8px}
+output{display:block;padding-top:44px;font-size:112px;font-weight:700;line-height:1;letter-spacing:-.035em}
+output small{margin-left:14px;font-size:44px;letter-spacing:-.015em}
+p{margin:18px 0 0;font-size:30px;line-height:1.35}
+.scale{grid-column:1/-1;position:relative;height:84px;font-size:28px}
+.scale i{position:absolute;left:0;top:0;width:100%;height:28px;background:#dcd9d3}
+.scale i+i{width:var(--h);background:#b23a0e}
+.scale span{position:absolute;white-space:nowrap;top:42px;transform:translateX(-50%)}
+.scale span:first-of-type{transform:none}
+.scale span:last-of-type{transform:translateX(-100%)}
 </style></head><body>
 <div class="controls">
-<div><label for="t">Room temperature: <span id="tv"></span></label><input id="t" type="range" min="16" max="30" step="1" value="22"></div>
-<div><label for="s">Starter for 500 g flour: <span id="sv"></span></label><input id="s" type="range" min="30" max="200" step="10" value="100"></div>
+<div><label for="t">Room temperature <span id="tv"></span></label><input id="t" type="range" min="16" max="30" step="1" value="22"></div>
+<div><label for="s">Starter for 500 g of flour <span id="sv"></span></label><input id="s" type="range" min="30" max="200" step="10" value="100"></div>
 </div>
-<div class="result">
-<output class="big" id="h" aria-live="polite"></output>
-<p>Hours from adding the starter until the dough is ready to shape. A rough guide: watch your dough.</p>
+<div>
+<output id="h" aria-live="polite"></output>
+<p>until the dough is ready to shape. This is a rough guide, so watch your dough.</p>
 </div>
+<div class="scale" aria-hidden="true"><i></i><i id="bar"></i><span style="left:0">0</span><span style="left:33.333%">6 hours</span><span style="left:66.666%">12 hours</span><span style="left:100%">18 hours</span></div>
 <script>
 const t = document.getElementById('t'), s = document.getElementById('s')
+const part = (input) => input.style.setProperty('--p', (100 * (input.value - input.min)) / (input.max - input.min) + '%')
 function show() {
   const hours = 5 * Math.pow(2, (22 - t.value) / 8) * Math.pow(100 / s.value, 0.6)
   const half = Math.round(hours * 2) / 2
   document.getElementById('tv').textContent = t.value + ' \u00b0C'
   document.getElementById('sv').textContent = s.value + ' g'
-  document.getElementById('h').textContent = 'about ' + half + ' hours'
+  document.getElementById('h').innerHTML = half + '<small>hours</small>'
+  document.getElementById('bar').style.setProperty('--h', (100 * half) / 18 + '%')
+  part(t)
+  part(s)
 }
 t.oninput = s.oninput = show
 show()

@@ -7,7 +7,7 @@ A slide can leave room for the group. You ask a question, and everyone puts thei
 ## Say this to your agent
 
 ```text
-Add a slide with the question [“What went wrong with your last bread?”] and a large empty area where the group puts sticky notes. Divide the area into the columns [Dough], [Oven] and [No idea yet].
+Add a slide with the question [“What went wrong last time?”] and a large empty area where the group puts sticky notes. Divide the area into the columns [Dough], [Oven] and [No idea yet].
 ```
 
 ## What happens

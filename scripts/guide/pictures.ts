@@ -133,47 +133,42 @@ async function drop(page: Page, files: string[], at: { x: number; y: number }) {
 	)
 }
 
-/** The three ways to run a board, for the picture "anywhere". */
-const LAPTOP =
-	'<rect x="8" y="14" width="84" height="54" rx="6" fill="#fff"/><path d="M0 76h100l-6 10H6z" fill="#1d1c1a"/><rect x="22" y="28" width="34" height="8" rx="3" fill="#1d56c9" stroke="none"/><rect x="22" y="44" width="56" height="8" rx="3" fill="#cfcac4" stroke="none"/>'
-const PERSON =
-	'<circle cx="24" cy="16" r="13" fill="#fff"/><path d="M2 60c0-16 9-25 22-25s22 9 22 25z" fill="#fff"/>'
-const put = (x: number, y: number, shape: string, scale = 1) =>
-	`<g transform="translate(${x} ${y}) scale(${scale})">${shape}</g>`
-const LINE = 'fill="none" stroke="#1d56c9" stroke-width="5" stroke-dasharray="2 12"'
+/** The three ways to run a board, for the picture "anywhere": where the board runs, and who reaches it from where. */
+const LAPTOP = (fill: string) =>
+	`<rect x="-44" y="-38" width="88" height="58" rx="5" fill="${fill}"/><path d="M-60 30H60"/>`
+const PHONE_ICON = '<rect x="-17" y="-34" width="34" height="64" rx="6" fill="#fff"/>'
+const SERVER =
+	'<g fill="#1d56c9"><rect x="-54" y="-42" width="108" height="34" rx="4"/><rect x="-54" y="-4" width="108" height="34" rx="4"/></g><path d="M-36 -25h.1M-36 13h.1" stroke="#fff" stroke-width="9"/>'
+const at = (x: number, y: number, shape: string) =>
+	`<g transform="translate(${x} ${y})">${shape}</g>`
+const label = (x: number, y: number, text: string) => `<text x="${x}" y="${y}">${text}</text>`
+const area = (y: number, height: number) =>
+	`<rect x="2" y="${y}" width="436" height="${height}" fill="#eaf0fc" stroke="none"/>`
 const WAYS = [
 	{
 		title: 'In your network',
 		text: 'Everyone sits in the same room or uses the same Wi-Fi.',
-		drawing:
-			`<path d="M20 116 220 18l200 98v156H20z" fill="#e8effc" stroke="none"/><path d="M134 176h64M242 176h64" ${LINE}/>` +
-			put(28, 142, PERSON, 1.2) +
-			put(170, 134, LAPTOP) +
-			put(330, 142, PERSON, 1.2),
+		areas: area(2, 316) + label(20, 38, 'Your Wi-Fi'),
+		host: LAPTOP('#1d56c9'),
 	},
 	{
 		title: 'With a temporary link',
 		text: 'For one online workshop. Your computer stays on.',
-		drawing:
-			`<path d="M128 206c50 0 46-84 92-96M250 110c50 12 40 96 92 96" ${LINE}/>` +
-			'<path d="M178 122a30 30 0 0 1 4-60 46 46 0 0 1 86-6 34 34 0 0 1 2 66z" fill="#e8effc"/>' +
-			put(16, 162, LAPTOP) +
-			put(346, 164, PERSON, 1.2),
+		areas:
+			area(2, 126) + area(172, 146) + label(20, 38, 'At your place') + label(20, 302, 'Anywhere'),
+		host: LAPTOP('#1d56c9'),
 	},
 	{
 		title: 'On a server of your own',
 		text: 'For courses that last. A fixed address, day and night.',
-		drawing:
-			`<path d="M96 176h78M266 176h78" ${LINE}/>` +
-			'<rect x="176" y="70" width="88" height="194" rx="10" fill="#e8effc"/><path d="M176 134h88M176 200h88"/><g fill="#147a43" stroke="none"><circle cx="198" cy="102" r="8"/><circle cx="198" cy="167" r="8"/><circle cx="198" cy="232" r="8"/></g>' +
-			put(24, 142, PERSON, 1.2) +
-			put(354, 142, PERSON, 1.2),
+		areas: area(172, 146) + label(20, 302, 'Anywhere'),
+		host: SERVER,
 	},
 ]
-const way = ({ title, text, drawing }: (typeof WAYS)[number]) =>
-	`<section><svg viewBox="0 0 440 280" stroke="#1d1c1a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${drawing}</svg><h2>${title}</h2><p>${text}</p></section>`
+const way = ({ title, text, areas, host }: (typeof WAYS)[number]) =>
+	`<section><svg viewBox="0 0 440 320" fill="none" stroke="#11214a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${areas}<path d="M220 118V190M90 190V152H350V190" stroke="#1d56c9"/>${at(220, 76, host)}${at(90, 234, LAPTOP('#fff'))}${at(220, 234, PHONE_ICON)}${at(350, 234, LAPTOP('#fff'))}</svg><h2>${title}</h2><p>${text}</p></section>`
 const WAYS_CSS =
-	'body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 40px } section { background: #fff; border-radius: 16px; padding: 36px 36px 30px } svg { display: block; width: 100%; margin-bottom: 28px } h2 { font-size: 36px; line-height: 1.2; margin-bottom: 12px }'
+	"body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; padding: 48px 56px; background: #fff } svg { display: block; width: 100%; margin-bottom: 30px } text { font-size: 21px; fill: #4b5a80; stroke: none } h2 { font: 700 38px/1.15 'Guide heading'; margin-bottom: 10px } p { font-size: 28px }"
 
 try {
 	const anna = await createStaff(stack, 'trainer', 'Anna')
@@ -193,14 +188,14 @@ try {
 
 	// Start
 	await all('01-welcome')
-	const point = await place(ben, '01-welcome', 0.42, 0.62)
+	const point = await place(ben, '01-welcome', 0.4, 0.7)
 	await ben.mouse.move(point.x, point.y)
 	await shot('start', trainer)
 	if (wanted('build'))
 		await compose(
 			'build',
 			790,
-			'body { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; padding: 40px; align-content: center } img { width: 100%; display: block; border-radius: 8px; box-shadow: 0 2px 10px #0002 }',
+			'body { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; padding: 40px; align-content: center } img { width: 100%; display: block; box-shadow: 0 1px 6px #11214a33 }',
 			stage.frames
 				.map((frame) => slidePicture(join(stage.temp, 'course'), frame.folie!.replace('/', '-')))
 				.join(''),
@@ -221,7 +216,7 @@ try {
 		await compose(
 			'your-look',
 			820,
-			'body { position: relative } img { position: absolute; width: 1000px; border-radius: 12px; box-shadow: 0 4px 24px #0003 } img:first-of-type { left: 48px; top: 48px } img:last-of-type { right: 48px; bottom: 48px }',
+			'body { position: relative } img { position: absolute; width: 1000px; box-shadow: 0 2px 18px #11214a40 } img:first-of-type { left: 48px; top: 48px } img:last-of-type { right: 48px; bottom: 48px }',
 			slidePicture(join(stage.temp, 'course'), slide) + slidePicture(folder, slide),
 		)
 	}
@@ -258,22 +253,22 @@ try {
 		const slide = '02-lastbread'
 		await all(slide)
 		const notes: [Page, number, number, string, Color][] = [
-			[ben, 0.12, 0.56, 'Flat as a pancake', 'black'],
-			[chloe, 0.23, 0.6, 'It stuck to everything', 'light-green'],
-			[emma, 0.14, 0.77, 'Far too wet', 'orange'],
-			[david, 0.44, 0.57, 'Burnt at the bottom', 'blue'],
-			[emma, 0.55, 0.55, 'Pale crust', 'orange'],
-			[ben, 0.51, 0.77, 'No steam in my oven', 'black'],
-			[david, 0.75, 0.56, 'Sour as vinegar', 'blue'],
-			[chloe, 0.86, 0.6, 'Big holes on one side', 'light-green'],
+			[ben, 0.13, 0.48, 'Flat as a pancake', 'black'],
+			[chloe, 0.25, 0.51, 'It stuck to everything', 'light-green'],
+			[emma, 0.15, 0.7, 'Far too wet', 'orange'],
+			[david, 0.44, 0.49, 'Burnt at the bottom', 'blue'],
+			[emma, 0.56, 0.47, 'Pale crust', 'orange'],
+			[ben, 0.51, 0.7, 'No steam in my oven', 'black'],
+			[david, 0.75, 0.48, 'Sour as vinegar', 'blue'],
+			[chloe, 0.87, 0.51, 'Big holes on one side', 'light-green'],
 		]
 		for (const [page, x, y, text, color] of notes)
 			await note(page, await place(page, slide, x, y), text, color)
 		for (const [page, x, y] of [
-			[ben, 0.57, 0.83],
-			[chloe, 0.87, 0.76],
-			[david, 0.71, 0.72],
-			[emma, 0.22, 0.76],
+			[ben, 0.57, 0.76],
+			[chloe, 0.9, 0.67],
+			[david, 0.72, 0.65],
+			[emma, 0.23, 0.72],
 		] as const) {
 			const to = await place(page, slide, x, y)
 			await page.mouse.move(to.x, to.y)
@@ -492,7 +487,7 @@ try {
 		await compose(
 			'pdf',
 			760,
-			'body { position: relative } img { position: absolute; width: 900px; border: 1px solid #cfcac4; background: #fff; box-shadow: 0 4px 24px #0003 } img:nth-of-type(1) { right: 48px; top: 48px } img:nth-of-type(2) { left: 350px; top: 120px } img:nth-of-type(3) { left: 48px; bottom: 48px }',
+			'body { position: relative } img { position: absolute; width: 900px; background: #fff; box-shadow: 0 2px 18px #11214a40 } img:nth-of-type(1) { right: 48px; top: 48px } img:nth-of-type(2) { left: 350px; top: 120px } img:nth-of-type(3) { left: 48px; bottom: 48px }',
 			pages.reverse().join(''),
 		)
 		await page.close()

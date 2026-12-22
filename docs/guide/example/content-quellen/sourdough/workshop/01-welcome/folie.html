@@ -10,37 +10,25 @@
 <link rel="stylesheet" href="../../course.css" />
 <style>
 body { margin: 0; }
-.bw-slide__body { flex-direction: column; gap: 28px; }
-.top { flex: 1; display: flex; gap: var(--slide-gap); min-height: 0; }
-.goals { flex: none; width: 800px; display: flex; flex-direction: column; gap: 24px; }
-.goals p { font-size: 36px; }
-.goal { flex: 1; flex-direction: row; justify-content: flex-start; align-items: center; gap: 36px; padding: 0 40px; font-size: 52px; font-weight: 700; }
-.goal b { display: grid; place-items: center; flex: none; width: 96px; height: 96px; border-radius: 50%; background: var(--module-accent-dark); color: var(--slide-on-accent); font-size: 52px; }
-.pic { flex: 1; align-items: center; }
-.agenda { display: flex; justify-content: space-between; gap: 12px; }
-.agenda span { flex: 1; padding: 18px 0; border-bottom: 8px solid var(--module-accent); background: var(--slide-card-bg); text-align: center; font-size: 30px; font-weight: 700; }
+.bw-slide { position: relative; }
+.text { display: flex; flex: 1; flex-direction: column; width: 720px; padding: 72px 0 72px var(--slide-margin); }
+h1 { font-size: 112px; font-weight: 700; line-height: 0.98; letter-spacing: -0.035em; }
+.bw-slide .goal { width: 640px; margin-top: 36px; font-size: 38px; line-height: 1.35; }
+.plan { margin-top: auto; }
+.plan h2 { padding-bottom: 14px; font-size: 32px; }
+.plan ol { display: grid; grid-template-rows: repeat(3, auto); grid-auto-columns: 260px; grid-auto-flow: column; margin: 0; padding: 0; font-size: 32px; line-height: 1.5; list-style: none; }
+.photo { width: 800px; }
 </style>
 </head>
-<body class="bw-slide ">
-<header class="bw-slide__titlebar">
-<div class="bw-slide__heading">
-<span class="bw-slide__section">Welcome</span>
-<h1 class="bw-slide__title">Your first sourdough loaf</h1>
+<body class="bw-slide">
+<main class="text">
+<h1>Your first sourdough loaf</h1>
+<p class="goal">After today you can look after a starter and bake a loaf at home.</p>
+<div class="plan">
+<h2>Our two hours</h2>
+<ol><li>The starter</li><li>Feeding it</li><li>Problems</li><li>The recipe</li><li>Timing</li><li>Quiz</li></ol>
 </div>
-<span class="bw-slide__meta">1 / 12</span>
-</header>
-<main class="bw-slide__body">
-<div class="top">
-<div class="goals">
-<p>Two things you can do at home after today:</p>
-<div class="tile goal"><b>1</b>Look after a starter</div>
-<div class="tile goal"><b>2</b>Bake a first loaf</div>
-</div>
-<div class="tile pic"><svg viewBox="20 40 380 230" width="560" height="340" role="img" aria-label="A loaf of bread">
-<path d="M30 230c-10-110 70-180 180-180s190 70 180 180c-2 20-20 30-40 30H70c-22 0-38-10-40-30z" style="fill:#D9984F"/>
-<path d="M120 100c30 20 50 60 55 100M200 75c30 25 50 75 55 125M285 100c25 20 40 55 45 90" style="stroke:#F6E3C3;stroke-width:14"/></svg></div>
-</div>
-<div class="agenda"><span>Starter</span><span>Feeding</span><span>Problems</span><span>Recipe</span><span>Timing</span><span>Quiz</span></div>
 </main>
+<div class="photo"><img src="loaf.jpg" alt="A round loaf of sourdough bread with a dark crust and one long cut" /></div>
 </body>
 </html>

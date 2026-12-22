@@ -10,6 +10,7 @@
 		"guide": "tsx scripts/guide/build.ts",
 		"guide:pictures": "tsx scripts/guide/pictures.ts",
 		"guide:film": "tsx scripts/guide/film.ts",
+		"guide:folding": "tsx scripts/guide/folding.ts",
 		"dev": "vite",
 		"sync": "tsx server/sync.ts",
 		"dev:all": "tsx server/sync.ts & vite",

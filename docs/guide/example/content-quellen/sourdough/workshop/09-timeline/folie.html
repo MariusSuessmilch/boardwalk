@@ -10,36 +10,60 @@
 <link rel="stylesheet" href="../../course.css" />
 <style>
 body { margin: 0; }
-.bw-slide { --wait: #1F6A8A; --wait-soft: #DDEEF5; }
-.bw-slide__body { flex-direction: column; align-items: center; gap: 12px; padding: 26px var(--slide-margin) 28px; }
-.bw-slide svg.flow { overflow: visible; }
-.flow .way { fill: none; stroke: var(--color-border); stroke-width: 12; }
-.flow .dot { stroke: none; fill: var(--module-accent-dark); }
-.flow .icon { fill: none; stroke: #fff; stroke-width: 6; }
-.flow .wait .dot { fill: var(--wait-soft); stroke: var(--wait); stroke-width: 5; stroke-dasharray: 14 10; }
-.flow .wait .icon { stroke: var(--wait); }
-.flow text { stroke: none; fill: var(--slide-text); text-anchor: middle; font-family: var(--font-sans); }
-.flow .name { font-size: 34px; font-weight: 700; }
-.flow .time { font-size: 30px; }
-.flow .wait text { fill: var(--wait); }
-.legend { display: flex; gap: 64px; font-size: 28px; font-weight: 700; }
-.legend span { display: flex; align-items: center; gap: 16px; }
-.legend i { width: 34px; height: 34px; border-radius: 50%; background: var(--module-accent-dark); }
-.legend .w { color: var(--wait); }
-.legend .w i { background: var(--wait-soft); border: 4px dashed var(--wait); }
+.bw-slide__body { flex-direction: column; justify-content: space-between; padding-top: 40px; }
+.bw-slide svg { stroke: none; overflow: visible; }
+svg text { fill: var(--slide-text); font-size: 32px; }
+svg .day, svg .b { font-weight: 700; }
+svg .in { fill: #4A4742; font-size: 30px; }
+svg .tick { stroke: var(--slide-text); stroke-width: 3; }
+.key { display: flex; gap: 56px; font-size: 32px; }
+.key span { display: flex; align-items: center; gap: 16px; }
+.key i { width: 32px; height: 32px; background: var(--module-accent); }
+.key .wait i { background: #DCD9D3; }
 </style>
 </head>
-<body class="bw-slide ">
+<body class="bw-slide">
 <header class="bw-slide__titlebar">
-<div class="bw-slide__heading">
-<span class="bw-slide__section">The loaf</span>
 <h1 class="bw-slide__title">From starter to bread</h1>
-</div>
 <span class="bw-slide__meta">9 / 12</span>
 </header>
 <main class="bw-slide__body">
-<svg class="flow" viewBox="0 0 1440 575" width="1440" height="575" role="img" aria-label="From feeding the starter to baking in ten steps"><path class="way" d="M144 90H1380C1500 90 1500 288 1380 288H90C10 288 10 390 90 390H1296"/><g class="work" transform="translate(144 90)"><circle class="dot" r="76"/><g class="icon"><rect x="-24" y="-20" width="48" height="56" rx="8"/><rect x="-20" y="-36" width="40" height="14" rx="3"/><path d="M-24 8H24"/></g><text class="name" y="122">Feed starter</text><text class="time" y="160">Fri 8 pm</text></g><g class="wait" transform="translate(432 90)"><circle class="dot" r="76"/><g class="icon"><path d="M14 -34A36 36 0 1 0 34 18A30 30 0 0 1 14 -34Z"/></g><text class="name" y="122">Starter grows</text><text class="time" y="160">overnight</text></g><g class="work" transform="translate(720 90)"><circle class="dot" r="76"/><g class="icon"><path d="M-38 -4H38C36 22 20 34 0 34S-36 22 -38 -4Z"/><path d="M6 -4L28 -36"/></g><text class="name" y="122">Mix dough</text><text class="time" y="160">Sat 9 am</text></g><g class="wait" transform="translate(1008 90)"><circle class="dot" r="76"/><g class="icon"><circle r="34"/><path d="M0 -20V0L16 10"/></g><text class="name" y="122">Rest</text><text class="time" y="160">1 hour</text></g><g class="work" transform="translate(1296 90)"><circle class="dot" r="76"/><g class="icon"><path d="M-38 0H38C36 24 20 36 0 36S-36 24 -38 0Z"/><path d="M0 -40V-14M-13 -27H13"/></g><text class="name" y="122">Add salt + starter</text><text class="time" y="160">10 am</text></g><g class="work" transform="translate(144 390)"><circle class="dot" r="76"/><g class="icon"><path d="M-36 24C-36 4 -18 -6 0 -6S36 4 36 24Z"/><path d="M-30 -16C-22 -40 14 -42 24 -18M10 -22L25 -17L30 -32"/></g><text class="name" y="122">Stretch + fold</text><text class="time" y="160">10:30 to 12</text></g><g class="wait" transform="translate(432 390)"><circle class="dot" r="76"/><g class="icon"><path d="M-36 34C-36 6 -18 -6 0 -6S36 6 36 34Z"/><path d="M0 -18V-42M-12 -30L0 -42L12 -30"/></g><text class="name" y="122">Rise</text><text class="time" y="160">until 3 pm</text></g><g class="work" transform="translate(720 390)"><circle class="dot" r="76"/><g class="icon"><path d="M-38 24C-38 -8 -20 -26 0 -26S38 -8 38 24C38 30 32 34 24 34H-24C-32 34 -38 30 -38 24Z"/><path d="M-12 -12C0 -2 6 10 8 22"/></g><text class="name" y="122">Shape</text><text class="time" y="160">Sat 3 pm</text></g><g class="wait" transform="translate(1008 390)"><circle class="dot" r="76"/><g class="icon"><rect x="-24" y="-40" width="48" height="80" rx="8"/><path d="M-24 -10H24M-12 -28V-20M-12 4V18"/></g><text class="name" y="122">Fridge</text><text class="time" y="160">overnight</text></g><g class="work" transform="translate(1296 390)"><circle class="dot" r="76"/><g class="icon"><path d="M-34 -8H34V22C34 30 28 34 20 34H-20C-28 34 -34 30 -34 22Z"/><path d="M-44 -8H44M-8 -20H8M-14 -30C-20 -36 -10 -38 -16 -44M16 -30C10 -36 20 -38 14 -44"/></g><text class="name" y="122">Bake</text><text class="time" y="160">Sun 9 am</text></g></svg>
-<div class="legend"><span><i></i>You do something</span><span class="w"><i></i>You only wait</span></div>
+<svg viewBox="0 0 1440 560" width="1440" height="560" role="img" aria-label="Timeline from Friday 8 pm to Sunday 10 am. Most of the time the baker only waits. Saturday from 9 am to 3 pm is shown enlarged.">
+<path d="M492.6 126L733.3 126L1440 290L0 290Z" fill="#F2F2F0"/>
+<rect x="0" y="62" width="1440" height="64" fill="#DCD9D3"/>
+<rect x="0.0" y="62" width="13.3" height="64" fill="var(--module-accent)"/>
+<rect x="492.6" y="62" width="13.3" height="64" fill="var(--module-accent)"/>
+<rect x="530.5" y="62" width="9.5" height="64" fill="var(--module-accent)"/>
+<rect x="549.5" y="62" width="9.4" height="64" fill="var(--module-accent)"/>
+<rect x="568.4" y="62" width="9.5" height="64" fill="var(--module-accent)"/>
+<rect x="587.4" y="62" width="9.4" height="64" fill="var(--module-accent)"/>
+<rect x="606.3" y="62" width="9.5" height="64" fill="var(--module-accent)"/>
+<rect x="720.0" y="62" width="13.3" height="64" fill="var(--module-accent)"/>
+<rect x="1402.1" y="62" width="37.9" height="64" fill="var(--module-accent)"/>
+<text x="0.0" y="42" class="day">Friday</text>
+<text x="163.6" y="42" class="day">Saturday</text>
+<text x="1073.1" y="42" class="day">Sunday</text>
+<path d="M151.6 12V126" class="tick"/>
+<path d="M1061.1 12V126" class="tick"/>
+<text x="0" y="172"><tspan class="b">8 pm</tspan> Feed the starter</text>
+<text x="1440" y="172" text-anchor="end"><tspan class="b">9 am</tspan> Bake</text>
+<text x="894.3" y="104" class="in" text-anchor="middle">Fridge</text><text x="322.1" y="104" class="in" text-anchor="middle">Starter grows</text>
+<rect x="0" y="290" width="1440" height="96" fill="#DCD9D3"/>
+<rect x="0.0" y="290" width="79.4" height="96" fill="var(--module-accent)"/>
+<rect x="226.8" y="290" width="56.7" height="96" fill="var(--module-accent)"/>
+<rect x="340.2" y="290" width="40.8" height="96" fill="var(--module-accent)"/>
+<rect x="453.5" y="290" width="40.9" height="96" fill="var(--module-accent)"/>
+<rect x="566.9" y="290" width="40.8" height="96" fill="var(--module-accent)"/>
+<rect x="680.3" y="290" width="40.8" height="96" fill="var(--module-accent)"/>
+<rect x="1360.6" y="290" width="79.4" height="96" fill="var(--module-accent)"/>
+<text x="153.10000000000002" y="349" class="in" text-anchor="middle">Rest</text><text x="1040.85" y="349" class="in" text-anchor="middle">Rise</text>
+<text x="0.0" y="432" class="b">9 am</text><text x="0.0" y="472">Mix dough</text>
+<path d="M228.8 386V478" class="tick"/>
+<text x="240.8" y="516" class="b">10 am</text><text x="240.8" y="556">Add salt and starter</text>
+<text x="340.2" y="432" class="b">10:30 to 12</text><text x="340.2" y="472">Stretch and fold four times</text>
+<text x="1440" y="432" class="b" text-anchor="end">3 pm</text><text x="1440" y="472" text-anchor="end">Shape</text>
+</svg>
+<p class="key"><span><i></i>You do something</span><span class="wait"><i></i>You only wait</span></p>
 </main>
 </body>
 </html>

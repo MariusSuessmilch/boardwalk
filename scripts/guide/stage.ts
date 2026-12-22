@@ -60,15 +60,20 @@ export async function buildCourse(
 	return join(folder, 'public/board-content', COURSE)
 }
 
-/** The start of a page that is composed for a picture or for the film: the font of the board and no margins. */
+/** The start of a page that is composed for a picture or for the film: fonts and colours of the guide, no margins. */
 export const composedPage = (css: string) => {
-	const folder = join(ROOT, 'public/fonts-ofl/atkinson-hyperlegible-next')
-	const fonts = [400, 600, 700].map((weight) => {
-		const file = join(folder, `atkinson-hyperlegible-next-latin-${weight}-normal.woff2`)
-		return `@font-face { font-family: Guide; font-weight: ${weight}; src: url(${pathToFileURL(file)}) }`
+	const fonts = (
+		[
+			['Guide', 400, 'work-sans/work-sans-400'],
+			['Guide', 700, 'work-sans/work-sans-700'],
+			['Guide heading', 700, 'national-park/national-park-700'],
+		] as const
+	).map(([family, weight, name]) => {
+		const file = join(ROOT, `public/fonts-ofl/${name}-normal.woff2`)
+		return `@font-face { font-family: '${family}'; font-weight: ${weight}; src: url(${pathToFileURL(file)}) }`
 	})
 	const base =
-		'* { box-sizing: border-box; margin: 0 } body { font: 400 30px/1.35 Guide; color: #1d1c1a; background: #efeeeb }'
+		'* { box-sizing: border-box; margin: 0 } body { font: 400 30px/1.35 Guide; color: #11214a; background: #eaf0fc }'
 	return `<!doctype html><meta charset="utf-8"><style>${fonts.join('')}${base}${css}</style>`
 }
 

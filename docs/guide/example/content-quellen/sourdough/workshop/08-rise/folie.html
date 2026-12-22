@@ -10,34 +10,33 @@
 <link rel="stylesheet" href="../../course.css" />
 <style>
 body { margin: 0; }
-.bw-slide__body { flex-direction: column; gap: 28px; }
-.area { flex: 1; display: flex; align-items: center; justify-content: center; gap: 80px; border: 2px solid var(--slide-card-border); border-radius: var(--slide-radius); background: var(--slide-card-bg); }
-.say { display: flex; flex-direction: column; align-items: flex-start; gap: 36px; }
-.big { font-size: 46px; line-height: 1.3; }
-.bw-slide-button { min-height: 100px; padding: 0 72px; font-size: 42px; }
-.question { flex: none; margin: 0; padding: 28px 40px; border-radius: var(--slide-radius); background: var(--module-accent-dark); color: var(--slide-on-accent); font-size: 42px; font-weight: 700; line-height: 1.3; }
+.bw-slide__body { flex-direction: column; gap: 40px; padding-top: 36px; }
+.question { width: 1240px; font-size: 42px; line-height: 1.3; }
+.exercise { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 72px; padding: 0 64px; border-radius: var(--slide-radius); background: var(--slide-card-bg); }
+.exercise p { font-size: 46px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.go { display: flex; flex-direction: column; align-items: flex-start; gap: 44px; }
+.bw-slide-button { min-height: 96px; padding: 0 60px; font-size: 38px; }
+.bw-slide .exercise svg { width: 100%; height: auto; stroke: none; }
+.exercise text { fill: var(--slide-text); font-size: 34px; font-weight: 700; }
 </style>
 </head>
 <body class="bw-slide">
 <header class="bw-slide__titlebar">
-<div class="bw-slide__heading">
-<span class="bw-slide__section">Try it</span>
 <h1 class="bw-slide__title">How long will your dough need?</h1>
-</div>
 <span class="bw-slide__meta">8 / 12</span>
 </header>
 <main class="bw-slide__body">
-<div class="area" data-interaktiv="rise.html" data-interaktiv-titel="Rising time">
-<svg viewBox="0 0 100 300" width="120" height="340" aria-hidden="true">
-<path d="M32 40a18 18 0 0 1 36 0V200a44 44 0 1 1 -36 0Z" style="fill:#fff;stroke-width:6"/>
-<circle cx="50" cy="236" r="28" style="fill:var(--module-accent-dark);stroke:none"/><rect x="42" y="100" width="16" height="130" style="fill:var(--module-accent-dark);stroke:none"/>
-<path d="M76 70H92M76 110H92M76 150H92" style="stroke-width:6"/></svg>
-<div class="say">
-<p class="big">Warmer room, more starter:<br>how much faster is your dough?</p>
+<p class="question">Your kitchen is 18 °C and you want to shape the dough after 6 hours. How much starter do you need?</p>
+<div class="exercise" data-interaktiv="rise.html" data-interaktiv-titel="Rising time">
+<div class="go">
+<p>Change the room and the starter and see how the time changes.</p>
 <button class="bw-slide-button" type="button" data-interaktiv-start>Try it</button>
 </div>
+<svg viewBox="0 0 620 330" aria-hidden="true">
+<text x="0" y="40">Room temperature</text><rect y="80" width="620" height="10" rx="5" fill="#C9C6C0"/><rect y="80" width="266" height="10" rx="5" fill="var(--module-accent)"/><circle cx="266" cy="85" r="26" fill="var(--module-accent)"/>
+<text x="0" y="210">Starter</text><rect y="250" width="620" height="10" rx="5" fill="#C9C6C0"/><rect y="250" width="255" height="10" rx="5" fill="var(--module-accent)"/><circle cx="255" cy="255" r="26" fill="var(--module-accent)"/>
+</svg>
 </div>
-<p class="question">Your kitchen is 18 °C and you want to shape after 6 hours.<br>How much starter do you need?</p>
 </main>
 </body>
 </html>

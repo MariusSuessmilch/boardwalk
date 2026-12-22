@@ -10,36 +10,41 @@
 <link rel="stylesheet" href="../../course.css" />
 <style>
 body { margin: 0; }
-.bw-slide__body { flex-direction: column; gap: 28px; }
-.sum { display: flex; align-items: center; gap: 24px; }
-.sum .tile { flex: 1; height: 230px; align-items: center; gap: 8px; }
-.sum .tile span + span { font-size: 36px; font-weight: 700; }
-.plus { font-size: 72px; font-weight: 700; color: var(--module-accent-dark); }
-.cards { flex: 1; display: flex; gap: var(--slide-gap); min-height: 0; }
-.cards .tile { flex: 1; justify-content: flex-start; gap: 22px; padding: 30px 40px; }
-.cards .ready { border: 5px solid var(--module-accent); }
-h2 { margin: 0; font-size: 44px; }
-.cards ul { font-size: 34px; gap: 14px; }
-.cards p { font-size: 30px; }
+.bw-slide__body { gap: 100px; }
+.sum { flex: none; width: 640px; margin: 0; border-collapse: collapse; }
+.sum td { padding: 14px 0; font-size: 44px; vertical-align: baseline; }
+.sum .g { width: 290px; padding-right: 36px; font-size: 104px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; text-align: right; white-space: nowrap; }
+.sum tr:nth-child(3) td { padding-bottom: 28px; }
+.sum tr:last-child td { padding-top: 28px; border-top: 6px solid var(--slide-text); color: var(--module-accent-dark); font-weight: 700; }
+.more { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding-top: 14px; }
+.more h2 { padding-bottom: 16px; }
+.rows > div { grid-template-columns: 310px 1fr; padding: 12px 0; }
+.signs { margin: 0; padding: 0; list-style: none; }
+.signs li { padding: 12px 0; border-top: 2px solid var(--line); }
+.signs li:last-child { border-bottom: 2px solid var(--line); }
 </style>
 </head>
-<body class="bw-slide ">
+<body class="bw-slide">
 <header class="bw-slide__titlebar">
-<div class="bw-slide__heading">
-<span class="bw-slide__section">Looking after it</span>
 <h1 class="bw-slide__title">Feed it: equal parts by weight</h1>
-</div>
 <span class="bw-slide__meta">4 / 12</span>
 </header>
 <main class="bw-slide__body">
-<div class="sum">
-<div class="tile accent"><span class="huge">50 g</span><span>old starter</span></div><span class="plus">+</span>
-<div class="tile accent"><span class="huge">50 g</span><span>flour</span></div><span class="plus">+</span>
-<div class="tile accent"><span class="huge">50 g</span><span>water</span></div>
-</div>
-<div class="cards">
-<div class="tile"><h2>How often</h2><ul><li><strong>Counter:</strong> once a day</li><li><strong>Fridge:</strong> once a week</li><li><strong>Before baking:</strong> once or twice</li></ul><p>The rest: bake with it or throw it away.</p></div>
-<div class="tile ready"><h2>Ready to bake when</h2><ul><li>it has about doubled</li><li>it is full of bubbles</li><li>it smells pleasantly sour</li></ul><p>Often 4 to 8 hours after a feed.</p></div>
+<table class="sum">
+<tr><td class="g">50 g</td><td>old starter</td></tr>
+<tr><td class="g">50 g</td><td>flour</td></tr>
+<tr><td class="g">50 g</td><td>water</td></tr>
+<tr><td class="g">150 g</td><td>fed starter</td></tr>
+</table>
+<div class="more">
+<section><h2>How often</h2>
+<dl class="rows">
+<div><dt>On the counter</dt><dd>once a day</dd></div>
+<div><dt>In the fridge</dt><dd>once a week</dd></div>
+<div><dt>Before baking</dt><dd>once or twice</dd></div>
+</dl></section>
+<section><h2>Ready to bake after 4 to 8 hours</h2>
+<ul class="signs"><li>It has about doubled.</li><li>It is full of bubbles.</li><li>It smells pleasantly sour.</li></ul></section>
 </div>
 </main>
 </body>

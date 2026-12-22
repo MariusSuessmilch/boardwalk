@@ -16,16 +16,16 @@
   /* ------------------------------------------------------------------
    * 1. Rebrand tokens
    * ------------------------------------------------------------------ */
-  --color-brand: #8A4513;            /* needs 4.5:1 against --color-surface */
+  --color-brand: #B23A0E;            /* needs 4.5:1 against --color-surface */
   --color-on-brand: #FFFFFF;         /* text and icons on the brand colour */
 
-  --module-accent: #B8672B;          /* per course, decorative, needs 3:1 on white */
-  --module-accent-dark: #8A4513;     /* per course, text and fills, needs 4.5:1 on white */
+  --module-accent: #B23A0E;          /* per course, decorative, needs 3:1 on white */
+  --module-accent-dark: #B23A0E;     /* per course, text and fills, needs 4.5:1 on white */
 
-  --font-sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Work Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --radius-base: 10px;               /* every other radius is derived from this */
+  --radius-base: 4px;                /* every other radius is derived from this */
 
   --logo-icon: url("icon.svg");
   --logo-wordmark: url("logo.svg");
@@ -118,7 +118,7 @@
 
   --slide-bg: var(--color-surface);
   --slide-text: var(--color-text);
-  --slide-card-bg: var(--color-surface-muted);
+  --slide-card-bg: #F2F2F0;
   --slide-card-border: var(--color-border);
   --slide-on-accent: #FFFFFF;
   --slide-radius: calc(var(--radius-base) * 2.4);

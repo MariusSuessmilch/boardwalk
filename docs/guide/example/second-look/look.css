@@ -5,28 +5,14 @@
 	--module-accent-dark: #1f5c3a;
 	--slide-bg: #efe6d5;
 	--slide-card-bg: #fbf8f2;
-	--slide-card-border: #d6c7a6;
-	position: relative;
-}
-.bw-slide .bw-slide__titlebar {
-	background: #1f5c3a;
-	color: #efe6d5;
-	border-bottom: 0;
-}
-.bw-slide .bw-slide__section {
-	background: #efe6d5;
-	color: #1f5c3a;
-}
-.bw-slide .bw-slide__meta {
-	color: #efe6d5;
-}
-.bw-slide .bw-slide__body {
-	padding-bottom: 80px;
+	--slide-text: #1f5c3a;
+	--line: #cdbf9f;
 }
 .bw-slide .logo {
 	position: absolute;
-	right: 36px;
-	bottom: 16px;
-	width: 180px;
-	height: 44px;
+	right: 48px;
+	bottom: 40px;
+	width: 236px;
+	padding: 14px 18px;
+	background: #efe6d5;
 }

@@ -1,7 +1,27 @@
-/* Shared by all slides of this course. */
-.bw-slide { --slide-text-body: 36px; --slide-text-lead: 46px; --slide-text-h2: 52px; --slide-text-h1: 68px; }
-.bw-slide__body { padding-top: 32px; padding-bottom: 40px; }
-.bw-slide ul { margin: 0; padding-left: 38px; display: flex; flex-direction: column; gap: 18px; }
-.tile { display: flex; flex-direction: column; justify-content: center; border: 2px solid var(--slide-card-border); border-radius: var(--slide-radius); background: var(--slide-card-bg); }
-.accent { background: var(--module-accent-dark); border-color: var(--module-accent-dark); color: var(--slide-on-accent); }
-.huge { font-size: 96px; font-weight: 700; line-height: 1; }
+/*
+ * The look of this course: white slides, black type, one colour, and photos that run to the edge of the slide.
+ * Shared by all slides; what only one slide needs stands in its own <style>.
+ */
+.bw-slide { --slide-text-body: 34px; --slide-text-h1: 68px; --line: #D6D4D0; --quiet: #625F58; }
+.bw-slide__titlebar { padding: 64px var(--slide-margin) 0; border: 0; background: none; }
+.bw-slide__title { letter-spacing: -0.025em; line-height: 1.05; }
+.bw-slide__meta { padding-bottom: 6px; font-size: 26px; }
+.bw-slide__body { gap: 24px; padding: 52px var(--slide-margin) 64px; }
+.bw-slide h2 { margin: 0; font-size: 40px; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+.bw-slide .quiet { color: var(--quiet); }
+
+/* A place where the group puts up notes */
+.area { flex: 1; min-width: 0; padding: 32px 36px; border-radius: var(--slide-radius); background: var(--slide-card-bg); }
+.area p { margin-top: 8px; font-size: 30px; color: var(--quiet); }
+.todo { flex: none; padding: 0 var(--slide-margin) 60px; font-size: 32px; }
+
+/* A photo on the right half of the slide, from edge to edge */
+.photo { position: absolute; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Rows with a line between them */
+.rows { display: grid; margin: 0; }
+.rows > div { display: grid; align-items: baseline; padding: 20px 0; border-top: 2px solid var(--line); }
+.rows > div:last-child { border-bottom: 2px solid var(--line); }
+.rows dt { font-weight: 700; }
+.rows dd { margin: 0; }
