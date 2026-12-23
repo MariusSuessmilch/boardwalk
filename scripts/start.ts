@@ -383,7 +383,9 @@ async function main() {
 
 	const outside = shared?.startsWith('https:') ?? false
 	const reach = outside
-		? 'Anyone with a group link can join, from anywhere, as long as Boardwalk is running.\nThe address is new at every start, so send the link again after a restart.'
+		? 'Anyone with a group link can join, from anywhere, as long as Boardwalk is running.\nThe address is new at every start, so send the link again after a restart.\n' +
+			'Sharing is made for a single workshop: the free tunnel can close at any time, and the board on this computer can\n' +
+			'be reached from the internet until you stop it. For a longer course, use a server: docs/self-hosting.md'
 		: shared
 			? 'People in the same network (for example the same Wi-Fi) can join, as long as Boardwalk is running.\nFor people elsewhere, start with: npm start -- --share'
 			: 'This computer is in no network, so only this computer reaches the board.'
