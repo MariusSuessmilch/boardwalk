@@ -2,7 +2,7 @@
 	"name": "boardwalk",
 	"private": true,
 	"license": "AGPL-3.0-only",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"type": "module",
 	"scripts": {
 		"start": "node --disable-warning=DEP0205 --disable-warning=ExperimentalWarning --import tsx scripts/start.ts",
