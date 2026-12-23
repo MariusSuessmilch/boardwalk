@@ -68,12 +68,22 @@ describe('picture guide', () => {
 
 	it('README.md: same first prompts as the guide, links and pictures exist', () => {
 		const readme = readFileSync(join(ROOT, 'README.md'), 'utf8')
+		const oneLine = (text: string) => text.split(/\s+/).join(' ')
+		const prompts = promptsOf(readme)
 		for (const name of ['start', 'build'])
-			expect(readme).toContain(promptsOf(readFileSync(join(SOURCE, `${name}.md`), 'utf8'))[0])
-		const links = [...readme.matchAll(/\]\(([^)\s]+)\)/g)].map(([, address]) => address)
-		for (const address of [...localAddresses(readme), ...links]) {
-			if (/^(https?:|#)/.test(address)) continue
-			expect(existsSync(join(ROOT, address)), `README.md refers to ${address}`).toBe(true)
+			expect(prompts.map(oneLine)).toContain(
+				oneLine(promptsOf(readFileSync(join(SOURCE, `${name}.md`), 'utf8'))[0]),
+			)
+		// GitHub does not wrap a code block: a longer line is cut off on a laptop
+		for (const line of prompts.flatMap((prompt) => prompt.split('\n')))
+			expect(line.length, line).toBeLessThanOrEqual(90)
+		const website = 'https://mariussuessmilch.github.io/boardwalk/'
+		const links = [...readme.matchAll(/\]\(([^)\s]+)\)|href="([^"]+)"/g)].map(([, a, b]) => a ?? b)
+		for (const link of [...localAddresses(readme), ...links]) {
+			const [address, id] = link.replace(website, 'public/').split('#')
+			if (/^https?:/.test(address) || !address) continue
+			expect(existsSync(join(ROOT, address)), `README.md refers to ${link}`).toBe(true)
+			if (id) expect(files.get(address), `README.md refers to ${link}`).toContain(`id="${id}"`)
 		}
 	})
 

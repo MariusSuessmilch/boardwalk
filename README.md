@@ -6,31 +6,41 @@
 </p>
 
 <p align="center">
-  <strong>Walk your group through a workshop.</strong><br>
-  A self-hosted, real-time whiteboard for guided courses, built so an AI agent can set it up.
+  <strong>A free whiteboard for workshops. Your AI agent builds the board.</strong>
 </p>
-
----
-
-Boardwalk is a whiteboard for workshops and courses. A course is a path of slides on an infinite canvas. You walk your group along it, and everyone adds notes, drawings and files and answers quizzes at the same time.
-
-You do not need to be a programmer. You describe your workshop to a coding agent such as Claude Code or Codex. The agent builds the slides, starts the board and gives you a link for your group.
 
 <p align="center">
-  <a href="docs/guide/README.md"><img src="public/guide/pictures/start.webp" alt="A board on the screen of the trainer, with a slide in the middle and the tools on the left" width="820"></a>
+  <a href="https://mariussuessmilch.github.io/boardwalk/guide/index.html">Guide with pictures</a> ·
+  <a href="https://mariussuessmilch.github.io/boardwalk/guide/build.html#watch-how-it-goes">Film (35 seconds)</a> ·
+  <a href="#start-with-one-prompt">Start</a> ·
+  <a href="#for-developers">For developers</a>
 </p>
+
+<p align="center">
+  <a href="https://mariussuessmilch.github.io/boardwalk/guide/index.html"><img src="public/guide/pictures/start.webp" alt="The first slide of a baking course on the board: a photo of a loaf, the title and the plan for two hours" width="72%"></a>
+  <a href="https://mariussuessmilch.github.io/boardwalk/guide/invite.html"><img src="public/guide/pictures/start-phone.webp" alt="The same slide on a phone" width="22.5%"></a>
+</p>
+
+You describe your workshop to an AI agent such as Claude Code or Codex, and the agent builds the board: the slides, a quiz, exercises and notes for you as the trainer. You do not need to be a programmer.
+
+Your group joins with a link. Everyone adds notes, drawings and files and answers the quiz at the same time, while you walk them from slide to slide.
+
+Boardwalk is optimised for AI agents: it brings the instructions an agent needs and checks every slide the agent builds. In the browser it uses 5 to 10 times less memory than Miro ([how we measured](https://mariussuessmilch.github.io/boardwalk/guide/index.html#memory)).
 
 ## Start with one prompt
 
-You need a coding agent, for example [Claude Code](https://code.claude.com/docs/en/quickstart), and Google Chrome or Microsoft Edge. Create an empty folder, open your agent in it and paste this:
+You need an AI agent that can work on your computer, for example [Claude Code](https://code.claude.com/docs/en/quickstart), and Google Chrome or Microsoft Edge. Create an empty folder, open your agent in it and paste this:
 
 ```text
-Get Boardwalk from https://github.com/MariusSuessmilch/boardwalk into this folder, install it and start it with the demo course. My name is [Anna]. If something is missing on my computer, tell me what it is and install it with me. At the end give me my own link and the link for my group.
+Get Boardwalk from https://github.com/MariusSuessmilch/boardwalk into this folder,
+install it and start it with the demo course. My name is [Anna]. If something is
+missing on my computer, tell me what it is and install it with me. At the end give
+me my own link and the link for my group.
 ```
 
-You get two links. Yours opens the board as its trainer. The other one is for your group: each person opens it, types a name and is on the board, without an account. Devices in the same Wi-Fi can join, and [people elsewhere can join too](docs/guide/anywhere.md).
+You get two links. Yours opens the board as its trainer. The other one is for your group: each person opens it, types a name and is on the board, without an account. Devices in the same Wi-Fi can join, and [people elsewhere can join too](https://mariussuessmilch.github.io/boardwalk/guide/anywhere.html).
 
-Then ask for your own board:
+Then ask for your own board. The [first page of the guide](https://mariussuessmilch.github.io/boardwalk/guide/index.html) has a form that fills in this prompt for you:
 
 ```text
 Build a board for my workshop with Boardwalk.
@@ -39,25 +49,42 @@ Topic: [baking sourdough bread at home]
 Group: [12 beginners, two hours]
 Afterwards everyone should be able to: [look after a starter and bake a first loaf alone]
 
-Make about [8] slides. Include a quiz, an exercise where the group puts up sticky notes, and short notes for me as the trainer. Ask me when you need facts that you do not have. When you are done, start the board and give me two links: one for me and one for my group.
+Make about [8] slides. Include a quiz, an exercise where the group puts up sticky
+notes, and short notes for me as the trainer. Ask me when you need facts that you
+do not have. When you are done, start the board and give me two links: one for me
+and one for my group.
 ```
 
 ## What you can ask for
 
-The **[picture guide](docs/guide/README.md)** shows every feature with a picture and a prompt that you can copy. While your board is running, you find the same guide in its menu ☰ under **Ideas and prompts**.
+The **[guide](https://mariussuessmilch.github.io/boardwalk/guide/index.html#contents)** shows every feature with a picture and a prompt that you can copy. While your board is running, you find the same guide in its menu ☰ under **Ideas and prompts**.
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="docs/guide/quiz.md"><img src="public/guide/pictures/quiz.webp" alt="A quiz question on a slide with the number of votes for each answer"></a><br><a href="docs/guide/quiz.md"><b>A quiz</b></a><br>Everyone answers on their own device. You see the result.</td>
-<td width="33%" valign="top"><a href="docs/guide/sticky-notes.md"><img src="public/guide/pictures/sticky-notes.webp" alt="A slide with three columns full of sticky notes"></a><br><a href="docs/guide/sticky-notes.md"><b>Sticky notes</b></a><br>An area where the group collects ideas.</td>
-<td width="33%" valign="top"><a href="docs/guide/video.md"><img src="public/guide/pictures/video.webp" alt="A slide with a film and a play button"></a><br><a href="docs/guide/video.md"><b>A video</b></a><br>A film that plays on the slide.</td>
+<td width="33%" valign="top"><a href="https://mariussuessmilch.github.io/boardwalk/guide/quiz.html"><img src="public/guide/pictures/quiz.webp" alt="A quiz question on a slide with the number of votes for each answer"></a><br><a href="https://mariussuessmilch.github.io/boardwalk/guide/quiz.html"><b>A quiz</b></a><br>Everyone answers on their own device. You see the result.</td>
+<td width="33%" valign="top"><a href="https://mariussuessmilch.github.io/boardwalk/guide/sticky-notes.html"><img src="public/guide/pictures/sticky-notes.webp" alt="A slide with three columns full of sticky notes"></a><br><a href="https://mariussuessmilch.github.io/boardwalk/guide/sticky-notes.html"><b>Sticky notes</b></a><br>An area where the group collects ideas.</td>
+<td width="33%" valign="top"><a href="https://mariussuessmilch.github.io/boardwalk/guide/video.html"><img src="public/guide/pictures/video.webp" alt="A slide with a film and a play button"></a><br><a href="https://mariussuessmilch.github.io/boardwalk/guide/video.html"><b>A video</b></a><br>A film that plays on the slide.</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="docs/guide/exercise.md"><img src="public/guide/pictures/exercise.webp" alt="A slide with an exercise to try out"></a><br><a href="docs/guide/exercise.md"><b>An exercise</b></a><br>Something to try out, for each person on their own screen.</td>
-<td width="33%" valign="top"><a href="docs/guide/your-look.md"><img src="public/guide/pictures/your-look.webp" alt="The same slide in two different looks"></a><br><a href="docs/guide/your-look.md"><b>Your look</b></a><br>Your colours, your font and your logo on every slide.</td>
-<td width="33%" valign="top"><a href="docs/guide/trainer-notes.md"><img src="public/guide/pictures/trainer-notes.webp" alt="The trainer guide next to a slide"></a><br><a href="docs/guide/trainer-notes.md"><b>Notes for you</b></a><br>What to say and what to ask, next to each slide.</td>
+<td width="33%" valign="top"><a href="https://mariussuessmilch.github.io/boardwalk/guide/exercise.html"><img src="public/guide/pictures/exercise.webp" alt="A slide with an exercise to try out"></a><br><a href="https://mariussuessmilch.github.io/boardwalk/guide/exercise.html"><b>An exercise</b></a><br>Something to try out, for each person on their own screen.</td>
+<td width="33%" valign="top"><a href="https://mariussuessmilch.github.io/boardwalk/guide/your-look.html"><img src="public/guide/pictures/your-look.webp" alt="The same slide in two different looks"></a><br><a href="https://mariussuessmilch.github.io/boardwalk/guide/your-look.html"><b>Your look</b></a><br>Your colours, your font and your logo on every slide.</td>
+<td width="33%" valign="top"><a href="https://mariussuessmilch.github.io/boardwalk/guide/trainer-notes.html"><img src="public/guide/pictures/trainer-notes.webp" alt="The trainer guide next to a slide"></a><br><a href="https://mariussuessmilch.github.io/boardwalk/guide/trainer-notes.html"><b>Notes for you</b></a><br>What to say and what to ask, next to each slide.</td>
 </tr>
 </table>
+
+## How the slides are checked
+
+The agent gets [rules for good slides](docs/agents/good-slides.md): how to write a title, when a photo helps, how large a text has to be. Each time it builds the slides, Boardwalk measures them and gives the agent a list of what to correct:
+
+- **Language:** too many words, empty phrases, leftover placeholders
+- **Pictures:** blurry or stretched, or without a description
+- **Design:** small or pale text, texts on top of each other, headings that are not in line
+
+No program can judge whether a sentence says something. The rules therefore tell the agent to look at a picture of every slide, read every text and improve the two weakest slides before it hands over the board. You can [ask for this check again](https://mariussuessmilch.github.io/boardwalk/guide/check-slides.html) at any time.
+
+<p align="center">
+  <a href="https://mariussuessmilch.github.io/boardwalk/guide/check-slides.html"><img src="public/guide/pictures/check-slides.webp" alt="The same slide before and after the check" width="820"></a>
+</p>
 
 > [!NOTE]
 > **Status, December 2026.** Boardwalk works and is used for real courses, but it is young. There is no hosted version: it runs on your computer or on your own server.
@@ -82,7 +109,9 @@ The demo course has 17 slides in two rows: “Tour” shows what the board can d
 A board on your computer is available while the computer is on. For courses that last for weeks, put Boardwalk on a small Linux server with a domain name of your own:
 
 ```text
-Read docs/self-hosting.md and set up Boardwalk on my server. The address of the server is [203.0.113.10] and the domain name is [board.my-company.com]. Explain every step before you do it, and ask me for everything else you need.
+Read docs/self-hosting.md and set up Boardwalk on my server. The address of the
+server is [203.0.113.10] and the domain name is [board.my-company.com]. Explain
+every step before you do it, and ask me for everything else you need.
 ```
 
 - The agent needs access to the server. Your hosting provider tells you how to log in.
@@ -125,7 +154,7 @@ flowchart LR
   S --> D[(Data volume)]
 ```
 
-- **Client:** React and an own canvas engine on the DOM, under `src/board/`
+- **Client:** React and a canvas engine of its own on the DOM, under `src/board/`
 - **Server:** Express and Hocuspocus (Yjs), under `server/`. Each board has two documents: one only staff can write (hidden slides, timer, quiz control) and one for everyone's work
 - **Content:** slides, thumbnails and quiz files per course under `public/board-content/`, written by the import in `scripts/board-content/` from the sources in `content-quellen/<course>/`, or uploaded to a running server through the HTTP API (`npm run push`)
 - **On one computer:** `npm start` runs everything in one process, `scripts/start.ts`
@@ -134,7 +163,7 @@ flowchart LR
 
 | Document                                                               | Content                                                                        |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [`docs/guide/`](docs/guide/README.md)                                  | The picture guide: every feature with a picture and a prompt                   |
+| [`docs/guide/`](docs/guide/README.md)                                  | The source of the guide: every feature with a picture and a prompt             |
 | [`docs/agents/building-a-course.md`](docs/agents/building-a-course.md) | Guide for a coding agent that builds a course: files, elements, import, checks |
 | [`docs/agents/good-slides.md`](docs/agents/good-slides.md)             | Rules for wording, pictures and design of slides, and how to review them       |
 | [`docs/self-hosting.md`](docs/self-hosting.md)                         | Running Boardwalk on your own server: settings, HTTPS, updates, backup         |
