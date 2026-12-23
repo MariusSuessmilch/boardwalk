@@ -1,12 +1,12 @@
 /* Eigenes Board – Darstellung. Die Schrift kommt aus fonts.css (--board-font), global, damit sie auch in den Shadow Roots der Folien gilt. */
 .board-root {
 	--board-dark: #1d1c1a;
-	/* Akzent: Auswahl, Griffe, Hover-Rahmen, Ablegen (3,5:1 auf --board-canvas, 4,0:1 auf Weiß, nicht für Text) */
+	/* Akzent: Auswahl, Griffe, Hover-Rahmen, Ablegen (3,6:1 auf --board-canvas, 4,0:1 auf Weiß, nicht für Text) */
 	--board-teal: #3d7beb;
 	/* zweiter, dunkler Akzent: Fokusrahmen auf Karten und Medien (6,5:1 auf Weiß) */
 	--board-pink: #1d56c9;
 	--board-light: #f7f6f4;
-	--board-canvas: #efeeeb;
+	--board-canvas: #f4f3f1;
 	position: fixed;
 	inset: 0;
 	overflow: hidden;
