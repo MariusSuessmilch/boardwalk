@@ -198,6 +198,8 @@ export class BoardEditor {
 	/** Frames, deren Shapes nicht bedienbar sind (Teilnehmer: ausgeblendete Folien) */
 	private blockedFrames: ReadonlySet<string> = new Set()
 	private readonly shapeListeners = new Set<() => void>()
+	/** Folie, die ein einfacher Klick ausgewählt hat; `null` bei jeder anderen Folienauswahl */
+	private clickedFrameId: string | null = null
 	private readonly frameDoubleClickListeners = new Set<(frameId: string) => void>()
 	private shapesVersion = 0
 	private unsubscribeStore: (() => void) | null = null
@@ -824,11 +826,27 @@ export class BoardEditor {
 
 	/** Folien auswählen (nur Staff; sonst immer leer). Rein lokal. */
 	selectFrames(ids: readonly string[]) {
+		this.clickedFrameId = null
 		const known = new Set(this.frames.map((f) => f.id))
 		const next = this.isStaff() ? [...new Set(ids)].filter((id) => known.has(id)) : []
 		const prev = this.current.selectedFrameIds
 		if (next.length === prev.length && next.every((id, i) => id === prev[i])) return
 		this.setState({ selectedFrameIds: next })
+	}
+
+	/** Einfacher Klick auf eine Folie: nur sie ist ausgewählt, bis eine andere die aktuelle wird. */
+	selectClickedFrame(id: string) {
+		this.selectFrames([id])
+		this.clickedFrameId = id
+	}
+
+	/**
+	 * Eine Folie ist die aktuelle geworden (Navigation, Verschieben, Zoomen). War eine andere nur angeklickt, endet
+	 * deren Auswahl: Sonst träfe das Auge eine Folie, die nicht mehr im Bild ist. Eine Auswahl mit Shift oder Rahmen
+	 * bleibt, damit sich Folien über mehrere Bildausschnitte sammeln lassen.
+	 */
+	frameBecameCurrent(id: string) {
+		if (this.clickedFrameId !== null && this.clickedFrameId !== id) this.selectFrames([])
 	}
 
 	// --- Stil ---------------------------------------------------------------------------

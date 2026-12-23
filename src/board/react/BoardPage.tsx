@@ -688,6 +688,10 @@ function BoardView({
 	}, [controller, editor, frames, index, kurs, quiz, follow, goTo, showAll, fitBox])
 
 	const current = index >= 0 ? frames[index] : undefined
+	const currentId = current?.id
+	useEffect(() => {
+		if (currentId) editor.frameBecameCurrent(currentId)
+	}, [editor, currentId])
 	// Quiz: Kontext für die Karten (liegen tief in FrameView) und Hinweis „Quiz läuft“ auf anderen Folien.
 	const dev = user === null
 	const schreibbar = kurs ? !kurs.readOnly : false

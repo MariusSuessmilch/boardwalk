@@ -6,11 +6,11 @@ You can cover slides that your group should not see yet. When the moment comes, 
 
 ## This is how it works
 
-1. Go to the slide.
+1. Go to the slide, or click it when you see several slides. A blue line shows which slide you clicked.
 2. Click the eye at the top right. The slide is covered for the group. You still see it.
 3. Click the eye again to show it.
 
-To cover several slides at once, hold **Shift**, click each slide and then click the eye.
+To cover several slides at once, click the first one, hold **Shift** and click the others. Then click the eye.
 
 ## Say this to your agent
 
