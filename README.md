@@ -102,6 +102,8 @@ npm start -- --course demo --group "Team"
 
 The command prints your link and the link of the group. `npm start -- --share` also lets people outside your network join, `--background` keeps the board running after the command has ended, `npm start -- --stop` stops it. Everything on the boards is saved in `server/data/`.
 
+`--share` is made for a single workshop. It uses a free Cloudflare tunnel that is [meant for testing and has no uptime guarantee](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/), and the board on your computer can be reached from the internet while it runs. Stop the board after the workshop. For a longer course, [put it on a server](#keep-it-online).
+
 The demo course has 17 slides in two rows: “Tour” shows what the board can do, “Build with your agent” shows how a course is made.
 
 ## Keep it online
