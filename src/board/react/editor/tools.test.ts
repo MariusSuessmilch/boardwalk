@@ -448,8 +448,53 @@ describe('Folienauswahl (Staff)', () => {
 		expect(editor.state.selectedFrameIds).toEqual([B.id])
 	})
 
-	it('bei Teilnehmern wählt Shift-Klick keine Folie aus', () => {
+	it('Klick auf eine freie Stelle wählt genau diese Folie aus, Shift-Klick nimmt weitere dazu', () => {
+		const { editor, store } = staff()
+		store.create(note({ id: 'shape:n', parentId: FRAME.id, x: 1000, y: 1000 }))
+		click(editor, 6050, 1050)
+		click(editor, 5100, 2300)
+		expect(editor.state.selectedFrameIds).toEqual([FRAME.id])
+		expect(editor.state.selectedIds).toEqual([])
+		click(editor, 8600, 100)
+		expect(editor.state.selectedFrameIds).toEqual([B.id])
+		click(editor, 5100, 2800, shift)
+		expect(editor.state.selectedFrameIds).toEqual([B.id, C.id])
+		// ein einfacher Klick beginnt wieder bei einer
+		click(editor, 5100, 2800)
+		expect(editor.state.selectedFrameIds).toEqual([C.id])
+	})
+
+	it('eine nur angeklickte Folie bleibt nicht ausgewählt, wenn eine andere die aktuelle wird', () => {
+		const { editor } = staff()
+		click(editor, 5100, 2300)
+		editor.frameBecameCurrent(FRAME.id)
+		expect(editor.state.selectedFrameIds).toEqual([FRAME.id])
+		editor.frameBecameCurrent(B.id)
+		expect(editor.state.selectedFrameIds).toEqual([])
+	})
+
+	it('eine Auswahl mit Shift oder Rahmen bleibt beim Wechsel der aktuellen Folie', () => {
+		const { editor } = staff()
+		click(editor, 5100, 2300)
+		click(editor, 8600, 100, shift)
+		editor.frameBecameCurrent(C.id)
+		expect(editor.state.selectedFrameIds).toEqual([FRAME.id, B.id])
+		drag(editor, [8400, -100], [11800, 2500])
+		editor.frameBecameCurrent(C.id)
+		expect(editor.state.selectedFrameIds).toEqual([B.id])
+	})
+
+	it('Doppelklick macht die Folie zur aktuellen und lässt sie ohne Auswahl zurück', () => {
+		const { editor } = staff()
+		click(editor, 5100, 2300)
+		editor.doubleClick(ptr(5100, 2300))
+		expect(editor.state.selectedFrameIds).toEqual([])
+	})
+
+	it('bei Teilnehmern wählt weder Klick noch Shift-Klick eine Folie aus', () => {
 		const { editor } = setup('teilnehmer', new Y.Doc(), [FRAME, B, C])
+		click(editor, 5100, 2300)
+		expect(editor.state.selectedFrameIds).toEqual([])
 		click(editor, 5100, 2300, shift)
 		expect(editor.state.selectedFrameIds).toEqual([])
 		editor.selectFrames([FRAME.id])

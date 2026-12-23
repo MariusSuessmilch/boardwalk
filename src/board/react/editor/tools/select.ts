@@ -63,8 +63,8 @@ function pullablePad(editor: BoardEditor, hit: AnyShape | undefined, e: BoardPoi
 /**
  * Auswahl (V): Klick, Shift-Klick, Auswahlrahmen, Verschieben mit Einrasten, Skalieren über 8 Griffe,
  * Doppelklick startet die Textbearbeitung. Folien sind keine Shapes; nur Staff wählt sie, getrennt von den Shapes
- * (`selectedFrameIds`): Shift-Klick auf eine freie Stelle einer Folie schaltet sie um, der Auswahlrahmen nimmt die
- * vollständig umschlossenen Folien mit. Verschoben, gelöscht oder kopiert werden sie nie.
+ * (`selectedFrameIds`): Ein Klick auf eine freie Stelle einer Folie wählt genau sie aus, Shift-Klick schaltet sie um,
+ * der Auswahlrahmen nimmt die vollständig umschlossenen Folien mit. Verschoben, gelöscht oder kopiert werden sie nie.
  *
  * Notizblock: Ziehen auf einem nicht ausgewählten Block zieht eine neue Note ab (sie folgt dem Zeiger, danach ist sie
  * ausgewählt), ein Klick ohne Ziehen wählt den Block aus. Ein ausgewählter Block (auch in einer Mehrfachauswahl)
@@ -236,15 +236,15 @@ class SelectTool implements Tool {
 					editor.select([state.selectOnlyOnUp])
 				} else if (state.clearOnUp) {
 					editor.selectNone()
-				} else if (state.onCanvas && state.down.shiftKey) {
-					// Shift-Klick auf eine freie Stelle einer Folie: Folie in die Folienauswahl bzw. wieder heraus
+				} else if (state.onCanvas) {
+					// Freie Stelle einer Folie: Klick wählt nur sie aus, Shift-Klick nimmt sie dazu bzw. wieder heraus
 					const frame = getFrameAt(editor.frames, state.down.pagePoint)
-					if (frame) {
+					if (frame && state.down.shiftKey) {
 						const sel = editor.state.selectedFrameIds
 						editor.selectFrames(
 							sel.includes(frame.id) ? sel.filter((id) => id !== frame.id) : [...sel, frame.id],
 						)
-					}
+					} else if (frame) editor.selectClickedFrame(frame.id)
 				}
 				return
 			case 'translating':
@@ -268,7 +268,9 @@ class SelectTool implements Tool {
 		}
 		// Freie Stelle einer Folie: Folie wird die aktuelle (Navigation und Leitfaden springen mit)
 		const frame = getFrameAt(this.editor.frames, e.pagePoint)
-		if (frame) this.editor.frameDoubleClicked(frame.id)
+		if (!frame) return
+		this.editor.selectFrames([])
+		this.editor.frameDoubleClicked(frame.id)
 	}
 
 	onKeyDown(e: KeyInput): boolean {

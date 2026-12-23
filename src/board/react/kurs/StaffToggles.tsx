@@ -45,7 +45,7 @@ export function HideToggle({
 			data-kurs-hide=""
 			aria-pressed={isHidden}
 			aria-label={label}
-			title={targets.length > 0 ? label : t('Go to a slide first', 'Erst eine Folie ansteuern')}
+			title={targets.length > 0 ? label : t('Click a slide first', 'Erst eine Folie anklicken')}
 			disabled={targets.length === 0}
 			onClick={() => targets.length > 0 && kursWrite(() => kurs.setHiddenMany(targets, !isHidden))}
 		>
