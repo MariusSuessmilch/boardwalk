@@ -146,11 +146,11 @@ Because slides come from an agent, each one is checked before it reaches a parti
 ## For developers
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#E8EEFA", "primaryBorderColor": "#1D56C9", "primaryTextColor": "#1D1C1A", "lineColor": "#86827A", "edgeLabelBackground": "#F7F6F4", "fontFamily": "system-ui, sans-serif"}}}%%
-flowchart LR
-  B[Browser] -- HTTPS --> C[Caddy]
-  C --> W[Web server<br>static app and slides]
-  W -- "API and WebSocket" --> S[Sync server<br>auth, real-time documents,<br>files, quiz]
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#E8EEFA", "primaryBorderColor": "#1D56C9", "primaryTextColor": "#1D1C1A", "lineColor": "#86827A"}}}%%
+flowchart TB
+  B[Browser] --> C[Caddy: HTTPS]
+  C --> W[Web server: app and slides]
+  W --> S[Sync server: API, WebSocket, accounts, files, quiz]
   S --> D[(Data volume)]
 ```
 
