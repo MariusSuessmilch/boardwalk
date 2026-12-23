@@ -12,8 +12,8 @@
  *   3. The trainer hides a slide: the guest sees the cover (on top, opaque) and skips it with →/←; the trainer sees
  *      it dimmed with a note
  *   3b. The trainer selects two slides with a selection rectangle (counter "2"), one click on the eye icon hides both,
- *      a second shows them; Shift-click gives a third selection, Escape clears; the guest cannot select a slide with
- *      Shift-click
+ *      a second shows them; Shift-click gives a third selection, Escape clears; a click selects one slide until another
+ *      slide becomes the current one; the guest cannot select a slide with a click or Shift-click
  *   4. The trainer starts the timer: the guest sees the same remaining time (±1 s); expiry: alarm at both, no new
  *      alarm after reloading
  *   5. "Alle folgen mir" and the trainer navigates: the guest camera follows; the guest zooms: following ends,
@@ -416,15 +416,45 @@ async function main() {
 				none instanceof Error ? none.message : '',
 			)
 
-			// Guest: Shift-click selects no slide
+			// A click selects one slide; it does not stay selected after going on to another one
+			await tPage.mouse.click(mid.x, mid.y)
+			const one = await waitFor(
+				'one selection rectangle',
+				() => tPage.locator(`[data-frame-selected="${fc.id}"]`).count(),
+				(n) => n === 1,
+				4000,
+			).catch((e: Error) => e)
+			check.expect(
+				'A click selects one slide',
+				!(one instanceof Error) && (await selectedCount(tPage)) === 1,
+				one instanceof Error ? one.message : `${await selectedCount(tPage)} rectangles`,
+			)
+			await tPage.evaluate(
+				(i) => (window as unknown as DevWindow).__board!.goTo(i, false),
+				boxes.indexOf(fa),
+			)
+			const left = await waitFor(
+				'no selection rectangles',
+				() => selectedCount(tPage),
+				(n) => n === 0,
+				4000,
+			).catch((e: Error) => e)
+			check.expect(
+				'Going on to another slide ends the selection by click',
+				!(left instanceof Error),
+				left instanceof Error ? left.message : '',
+			)
+
+			// Guest: neither a click nor Shift-click selects a slide
 			await fitTo(gPage, [fa])
 			const aMid = await toScreen(gPage, fa.x + fa.w / 2, fa.y + fa.h / 2)
+			await gPage.mouse.click(aMid.x, aMid.y)
 			await gPage.keyboard.down('Shift')
 			await gPage.mouse.click(aMid.x, aMid.y)
 			await gPage.keyboard.up('Shift')
 			await gPage.waitForTimeout(300)
 			check.expect(
-				'Shift-click of the guest selects no slide',
+				'A click or Shift-click of the guest selects no slide',
 				(await selectedCount(gPage)) === 0 &&
 					(await gPage.locator('[data-kurs-hide]').count()) === 0,
 				`${await selectedCount(gPage)} rectangles`,

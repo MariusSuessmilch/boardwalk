@@ -17,7 +17,7 @@ body {
 	--board-teal: #3d7beb;
 	--board-pink: #1d56c9;
 	--board-light: #f7f6f4;
-	--board-canvas: #efeeeb;
+	--board-canvas: #f4f3f1;
 	color: var(--board-dark);
 	font-family: var(--board-font);
 	-webkit-print-color-adjust: exact;
