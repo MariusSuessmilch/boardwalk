@@ -51,7 +51,7 @@
 		]
 	},
 	"dependencies": {
-		"@asteasolutions/zod-to-openapi": "^8.5.0",
+		"@asteasolutions/zod-to-openapi": "^9.3.0",
 		"@hocuspocus/provider": "^4.11.0",
 		"@hocuspocus/server": "^4.11.0",
 		"@tiptap/core": "^3.22.2",
